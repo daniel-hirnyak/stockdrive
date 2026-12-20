@@ -139,15 +139,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON gastos            TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON historial_estados TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ventas            TO authenticated;
 
--- ventas.id es IDENTITY: permiso explícito sobre su secuencia para quien
--- inserta (authenticated). anon no inserta en ventas.
-DO $$
-DECLARE seq text := pg_get_serial_sequence('public.ventas', 'id');
-BEGIN
-  EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', seq);
-  EXECUTE format('GRANT USAGE ON SEQUENCE %s TO authenticated', seq);
-END $$;
-
 -- ── EVENTOS_CATALOGO ─────────────────────────────────────────
 -- anon: INSERT para el tracking. El SELECT se concede pero RLS lo
 -- bloquea (no hay política de lectura para anon).
@@ -158,6 +149,6 @@ GRANT SELECT, INSERT ON eventos_catalogo TO authenticated;
 GRANT INSERT         ON busquedas_catalogo TO anon;
 GRANT SELECT, INSERT ON busquedas_catalogo TO authenticated;
 
--- El resto de tablas (vehiculos, gastos, historial_estados,
--- busquedas_catalogo, eventos_catalogo) usan UUID con gen_random_uuid():
--- no tienen secuencias.
+-- Ninguna tabla necesita permisos sobre secuencias: todas usan UUID con
+-- gen_random_uuid() salvo ventas.id, que es IDENTITY, y una columna
+-- identity no exige USAGE sobre su secuencia para insertar.
