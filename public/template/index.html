@@ -1093,12 +1093,12 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
     <form class="login-form" onsubmit="handleLogin(event)">
       <div class="fg">
         <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" placeholder="correo@empresa.com" required autocomplete="email">
+        <input type="email" id="loginEmail" name="email" placeholder="correo@empresa.com" required autocomplete="username">
       </div>
       <div class="fg">
         <label for="loginPassword">Contraseña</label>
         <div style="position:relative">
-          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" style="padding-right:36px">
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:36px">
           <button type="button" onclick="togglePassVis('loginPassword',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);display:flex;align-items:center;padding:0;transition:color .15s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-2)'" aria-label="Mostrar contraseña">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -1107,7 +1107,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
       <button type="submit" class="btn-login-submit" id="loginBtn">Iniciar sesión</button>
       <div class="login-remember">
         <input type="checkbox" id="loginRemember" class="login-remember-inp">
-        <label for="loginRemember" class="login-remember-label">Recordar sesión</label>
+        <label for="loginRemember" class="login-remember-label">Recordar mi email</label>
       </div>
     </form>
   </div>
@@ -1516,7 +1516,11 @@ async function initApp() {
   const sc = document.getElementById('sidebarClientName');
   if (sc) sc.textContent = CLIENT_CONFIG.businessName;
 
-  // Pre-rellena el formulario si hay email guardado (sea cual sea el resultado del auto-login)
+  // Versiones anteriores guardaban la contraseña en Base64: se elimina en cada carga.
+  localStorage.removeItem('sd_password');
+  localStorage.removeItem('sd_remember');
+
+  // Pre-rellena el email si el usuario marcó "Recordar mi email"
   const _savedEmail = localStorage.getItem('sd_email');
   if (_savedEmail) {
     const _eEl = document.getElementById('loginEmail');
@@ -1535,21 +1539,6 @@ async function initApp() {
   const { data: { session }, error: _se } = await sb.auth.getSession();
   if (_se && await handleAuthError(_se)) return;
   if (session) { showApp(); syncSidebarActive(S.homeTab); await loadData(); return; }
-
-  // 2. Auto-login si el usuario marcó "Recordar sesión" en el último login
-  const _savedPw = localStorage.getItem('sd_password');
-  if (localStorage.getItem('sd_remember') === 'true' && _savedEmail && _savedPw) {
-    const { error: _ae } = await sb.auth.signInWithPassword({ email: _savedEmail, password: atob(_savedPw) });
-    if (_ae) {
-      if (await handleAuthError(_ae)) return;
-      // Credenciales inválidas (contraseña cambiada, etc.) — limpia y muestra login
-      // El formulario ya tiene el email pre-rellenado desde arriba
-      localStorage.removeItem('sd_remember');
-      localStorage.removeItem('sd_email');
-      localStorage.removeItem('sd_password');
-    }
-    // Si éxito: onAuthStateChange dispara SIGNED_IN → showApp() + loadData()
-  }
 }
 
 function showApp() {
@@ -1569,22 +1558,13 @@ async function handleLogin(e) {
     errEl.textContent=(error.message||'').includes('Invalid login credentials')?'Email o contraseña incorrectos':(error.message||'Error al iniciar sesión');
     errEl.classList.remove('hidden');
   } else {
-    if (remember) {
-      localStorage.setItem('sd_remember', 'true');
-      localStorage.setItem('sd_email', email);
-      localStorage.setItem('sd_password', btoa(password));
-    } else {
-      localStorage.removeItem('sd_remember');
-      localStorage.removeItem('sd_email');
-      localStorage.removeItem('sd_password');
-    }
+    if (remember) localStorage.setItem('sd_email', email);
+    else localStorage.removeItem('sd_email');
   }
 }
 
 async function handleLogout() {
-  localStorage.removeItem('sd_remember');
   localStorage.removeItem('sd_email');
-  localStorage.removeItem('sd_password');
   await sb.auth.signOut();
 }
 
