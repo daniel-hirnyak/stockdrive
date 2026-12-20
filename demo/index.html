@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ARCHIVO GENERADO desde template/index.html por npm run sync:panels. No lo edites: edita template/index.html. -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3029,7 +3030,7 @@ function renderHomeContent() {
 
   // KPI computations
   const dayOf       = v=>v.entryDate?Math.floor((now-new Date(v.entryDate))/86400000):null;
-  const pvpAnunciado= active.filter(v=>v.salePrice>0).reduce((s,v)=>s+v.salePrice,0);
+  const pvpAnunciado= active.filter(v=>v.publicado&&v.salePrice>0).reduce((s,v)=>s+v.salePrice,0);
   const margenPotencial = pvpAnunciado - sm.invested;
   const daysArr     = active.filter(v=>v.entryDate).map(dayOf);
   const avgPerm     = daysArr.length?daysArr.reduce((a,b)=>a+b,0)/daysArr.length:null;
@@ -5195,7 +5196,7 @@ function generateContractPDF(v, buyerName, buyerDni, buyerAddr, price, payMethod
     ['',CLIENT_CONFIG.businessName],
     ['CIF:','_______________'],
     ['',CLIENT_CONFIG.address],
-    ['','Polígono Industrial'],
+    ['',CLIENT_CONFIG.addressLine2 || ''],
     ['',CLIENT_CONFIG.city],
     ['','Barcelona'],
     ['Tel.:', CLIENT_CONFIG.phone || ''],

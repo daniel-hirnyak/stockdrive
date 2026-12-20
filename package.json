@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "sync:panels": "cp -r demo/. public/demo/ && cp -r template/. public/template/ && rm -f public/template/schema.sql public/template/rls.sql && (cp -rn assets/. public/assets/ || true)",
+    "sync:panels": "{ head -n 1 template/index.html; echo '<!-- ARCHIVO GENERADO desde template/index.html por npm run sync:panels. No lo edites: edita template/index.html. -->'; tail -n +2 template/index.html; } > demo/index.html && cp -r demo/. public/demo/ && cp -r template/. public/template/ && rm -f public/template/schema.sql public/template/rls.sql && (cp -rn assets/. public/assets/ || true)",
     "prebuild": "npm run sync:panels",
     "build": "vite build",
     "lint": "oxlint",
