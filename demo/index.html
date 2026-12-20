@@ -3695,7 +3695,6 @@ function setVentasPeriod(p) {
   const c=document.getElementById('homeContent'); if(c) c.innerHTML=renderHomeContent();
 }
 function openVentasDetail(saleId) {
-  console.log('[openVentasDetail] called with', saleId, '| homeTab:', S.homeTab, '| cacheSize:', ventasCache.length);
   S.ventasDetail = saleId;
   S.homeTab = 'ventas';
   const c = document.getElementById('homeContent');
@@ -3839,7 +3838,6 @@ async function loadWebAnalytics() {
     const { data: ev, error: ee } = await sb.from('eventos_catalogo').select('tipo,vehiculo_id,timestamp');
     if (ee) throw ee;
     _webEvCache = ev || [];
-    console.log('Eventos cargados:', _webEvCache.length, _webEvCache.slice(0,3));
     applyWebPeriod('week');
   } catch(err) {
     console.error('Web analytics:', err);
@@ -3887,8 +3885,6 @@ function applyWebPeriod(p) {
   }
 
   const inCur  = e => { const d=new Date(e.timestamp); return d>=start&&d<=now; };
-  const eventosEnPeriodo = _webEvCache.filter(inCur);
-  console.log('Período actual:', p, 'Start:', start, 'Now:', now, 'Eventos en período:', eventosEnPeriodo.length);
   const inPrev = e => { const d=new Date(e.timestamp); return d>=prevStart&&d<=prevEnd; };
 
   // KPIs período actual
@@ -5200,7 +5196,7 @@ function generateContractPDF(v, buyerName, buyerDni, buyerAddr, price, payMethod
     ['',CLIENT_CONFIG.city],
     ['','Barcelona'],
     ['Tel.:', CLIENT_CONFIG.phone || ''],
-  ].forEach(([label,val])=>{
+  ].filter(([,val])=>val!==undefined&&val!==null&&String(val).trim()!=='').forEach(([label,val])=>{
     if(label){
       doc.setFont('helvetica','bold');doc.text(label,ML,yL);
       doc.setFont('helvetica','normal');doc.text(val,ML+10,yL);

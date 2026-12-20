@@ -10,7 +10,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:template": "node scripts/test-template.mjs"
+    "test:template": "node scripts/test-template.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
