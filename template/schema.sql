@@ -105,3 +105,59 @@ CREATE TABLE IF NOT EXISTS eventos_catalogo (
   vehiculo_id UUID        REFERENCES vehiculos(id) ON DELETE SET NULL,
   timestamp   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ============================================
+-- PERMISOS (GRANT) — obligatorios desde el 30-oct-2026
+-- Supabase ya no concede permisos automáticos a anon/authenticated
+-- sobre las tablas nuevas del schema public. Este bloque los fija de
+-- forma explícita. El GRANT se evalúa ANTES que RLS: sin permiso de
+-- tabla/columna la consulta falla aunque una política la permita.
+-- ============================================
+
+-- Punto de partida limpio: mismo resultado en proyectos antiguos (que
+-- recibieron permisos automáticos) y nuevos. REVOKE ALL a nivel de
+-- tabla también retira cualquier permiso por columna previo.
+REVOKE ALL ON TABLE
+  vehiculos, gastos, historial_estados, ventas, eventos_catalogo, busquedas_catalogo
+FROM anon, authenticated;
+
+-- ── VEHICULOS ────────────────────────────────────────────────
+-- anon (catálogo público): solo las 21 columnas que lee el catálogo,
+-- incluidas las usadas solo en filtros/orden (archivado, created_at).
+-- Quedan ocultas precio_compra, proveedor, notas, bastidor, matricula,
+-- importes y forma de pago de compra, etc.
+GRANT SELECT (
+  id, marca, modelo, anio, kilometraje, color, precio_venta, fotos, destacado,
+  combustible, cambio, potencia_cv, puertas, plazas, descripcion, etiqueta_dgt,
+  motor, precio_mas_iva, publicado, archivado, created_at
+) ON vehiculos TO anon;
+-- authenticated (panel de gestión): tabla completa.
+GRANT SELECT, INSERT, UPDATE, DELETE ON vehiculos TO authenticated;
+
+-- ── GASTOS / HISTORIAL_ESTADOS / VENTAS — sin acceso anónimo ─
+GRANT SELECT, INSERT, UPDATE, DELETE ON gastos            TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON historial_estados TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ventas            TO authenticated;
+
+-- ventas.id es IDENTITY: permiso explícito sobre su secuencia para quien
+-- inserta (authenticated). anon no inserta en ventas.
+DO $$
+DECLARE seq text := pg_get_serial_sequence('public.ventas', 'id');
+BEGIN
+  EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM anon, authenticated', seq);
+  EXECUTE format('GRANT USAGE ON SEQUENCE %s TO authenticated', seq);
+END $$;
+
+-- ── EVENTOS_CATALOGO ─────────────────────────────────────────
+-- anon: INSERT para el tracking. El SELECT se concede pero RLS lo
+-- bloquea (no hay política de lectura para anon).
+GRANT SELECT, INSERT ON eventos_catalogo TO anon;
+GRANT SELECT, INSERT ON eventos_catalogo TO authenticated;
+
+-- ── BUSQUEDAS_CATALOGO ───────────────────────────────────────
+GRANT INSERT         ON busquedas_catalogo TO anon;
+GRANT SELECT, INSERT ON busquedas_catalogo TO authenticated;
+
+-- El resto de tablas (vehiculos, gastos, historial_estados,
+-- busquedas_catalogo, eventos_catalogo) usan UUID con gen_random_uuid():
+-- no tienen secuencias.

@@ -8,6 +8,23 @@
 - [ ] Crear bucket de Storage llamado 'vehiculos-fotos' (público)
 - [ ] Copiar Project URL y anon key
 
+### 1b. Seguridad del proyecto nuevo — OBLIGATORIO antes de dar acceso al cliente
+No entregar credenciales al cliente hasta tener todos estos puntos marcados.
+- [ ] Ejecutar `template/schema.sql` COMPLETO (incluye los GRANT del final) y, después, `template/rls.sql`. En este orden.
+- [ ] Authentication > Sign In / Providers: desactivar **"Allow new users to sign up"**
+- [ ] Authentication > Sign In / Providers: desactivar **"Allow anonymous sign-ins"**
+- [ ] Crear el usuario del cliente a mano en Authentication > Users (nunca por registro público)
+- [ ] Probar con curl y la clave pública del proyecto que las columnas privadas NO son legibles (debe responder error `42501`):
+  ```bash
+  curl -s "$SUPABASE_URL/rest/v1/vehiculos?select=precio_compra&limit=1" \
+    -H "apikey: $CLAVE_PUBLICA"
+  ```
+- [ ] Probar que las columnas públicas SÍ funcionan (debe responder `200` con un array, aunque esté vacío):
+  ```bash
+  curl -s "$SUPABASE_URL/rest/v1/vehiculos?select=id,marca&limit=1" \
+    -H "apikey: $CLAVE_PUBLICA"
+  ```
+
 ## 2. Panel
 - [ ] Duplicar carpeta /template/ → /[slug]/
 - [ ] Rellenar /[slug]/config.js con los datos del cliente
