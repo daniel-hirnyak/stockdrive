@@ -28,3 +28,6 @@ dist-clientes/
 *.njsproj
 *.sln
 *.sw?
+
+# Copias de trabajo de Claude Code
+.claude/worktrees/
