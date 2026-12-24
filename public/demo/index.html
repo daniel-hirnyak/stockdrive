@@ -3030,8 +3030,10 @@ function renderHomeContent() {
 
   // KPI computations
   const dayOf       = v=>v.entryDate?Math.floor((now-new Date(v.entryDate))/86400000):null;
-  const pvpAnunciado= active.filter(v=>v.publicado&&v.salePrice>0).reduce((s,v)=>s+v.salePrice,0);
-  const margenPotencial = pvpAnunciado - sm.invested;
+  const anunciados  = active.filter(v=>v.publicado&&v.salePrice>0);
+  const pvpAnunciado= anunciados.reduce((s,v)=>s+v.salePrice,0);
+  const costeAnunciado  = anunciados.reduce((s,v)=>s+calc(v).totalCost,0);
+  const margenPotencial = pvpAnunciado - costeAnunciado;
   const daysArr     = active.filter(v=>v.entryDate).map(dayOf);
   const avgPerm     = daysArr.length?daysArr.reduce((a,b)=>a+b,0)/daysArr.length:null;
 
@@ -3161,7 +3163,7 @@ function renderHomeContent() {
         <div style="display:flex;align-items:flex-start;justify-content:space-between"><span style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em">Margen potencial</span><span class="db-kpi-icon">${icoTrend}</span></div>
         <div style="display:flex;flex-direction:column;align-items:flex-start;margin-top:8px">
           <div class="db-kpi-val" style="font-size:26px">${pvpAnunciado>0?eur(margenPotencial):'—'}</div>
-          ${pvpAnunciado>0?pctBadge(margenPotencial,sm.invested):''}
+          ${pvpAnunciado>0?pctBadge(margenPotencial,costeAnunciado):''}
         </div>
         <div style="font-size:13px;color:var(--text-2);margin-top:auto;padding-top:8px">Antes de gastos generales e impuestos</div>
       </div>
@@ -3718,7 +3720,7 @@ function redownloadContrato(saleId) {
   const saleDate=s.fecha_venta?s.fecha_venta.split('T')[0]:null;
   try {
     generateContractPDF(v,s.nombre_comprador||'',s.dni_comprador||'',s.direccion_comprador||'',
-      +s.precio_venta||null,s.forma_pago||'—',saleDate);
+      +s.precio_venta||null,s.forma_pago||'—',saleDate,s.tipo_iva||'rebu');
   } catch(err){toast('Error al regenerar el PDF',3000,'error');console.error(err);}
 }
 
