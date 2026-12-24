@@ -160,7 +160,7 @@ const V1 = '11111111-1111-4111-8111-111111111111';
 const FOTO_A = `vehiculos/${V1}/a.jpg`, FOTO_B = `vehiculos/${V1}/b.jpg`;
 function servidorConCoche({ ventaAnterior = false } = {}) {
   const s = new Servidor();
-  s.t.vehiculos.push({ id: V1, marca: 'Seat', modelo: 'Ibiza', matricula: '0000AAA', anio: 2020, estado: 'disponible', precio_compra: 5000, precio_venta: 8000,
+  s.t.vehiculos.push({ id: V1, marca: 'Seat', modelo: 'Ibiza', matricula: '0000AAA', anio: 2020, estado: 'disponible', precio_compra: 5000, precio_venta: 8000, publicado: true,
     fecha_entrada: '2026-01-10', fotos: [URL_BASE + FOTO_A, URL_BASE + FOTO_B], created_at: '2026-01-10T10:00:00Z' });
   s.archivos.add(FOTO_A); s.archivos.add(FOTO_B);
   s.insertar('gastos', [{ vehiculo_id: V1, concepto: 'ITV', importe: 50, categoria: null }, { vehiculo_id: V1, concepto: 'Pintura', importe: 300, categoria: 'Mantenimiento' }]);
@@ -242,6 +242,7 @@ const vender = (ventaAnterior) => ({
     const vendido = s.t.vehiculos[0].estado === 'vendido';
     exigir(n <= 1, 'venta duplicada');
     exigir(!vendido || n === 1, 'vehículo vendido sin su venta');
+    exigir(s.t.vehiculos[0].publicado === !vendido, vendido ? 'vendido pero sigue en el catálogo' : 'retirado del catálogo sin haberse vendido');
     if (ventaAnterior) exigir(s.t.ventas.some(v => v.nombre_comprador === 'Comprador antiguo' && v.precio_venta === 7000), 'se ha perdido la venta antigua');
     const exito = p.ofertaContrato.length > 0 || p.avisos.some(a => a.includes('Venta registrada'));
     exigir(!exito || (n === 1 && vendido), 'ofrece el contrato sin venta guardada');
@@ -356,6 +357,80 @@ for (const esc of [anadir, editar, vender(false)]) {
     exigir(guardados === 1, `se han lanzado ${guardados} guardados`);
   });
 }
+// ─── Publicado en el catálogo ─────────────────────────────────
+const fichaCoche = cambios => ({ brand: 'Seat', model: 'Ibiza', year: '2020', status: 'vendido', purchasePrice: '5000', salePrice: '8000', saleRealPrice: '7800', saleDate: '2026-03-15', publicado: 'false', entryDate: '2026-01-10', ...cambios });
+async function panelConVendido(publicado) {
+  const s = servidorConCoche();
+  Object.assign(s.t.vehiculos[0], { estado: 'vendido', publicado });
+  const p = await Panel.abrir(s);
+  p.avisa = texto => p.avisos.some(a => a.includes(texto));
+  return { s, p, coche: () => s.t.vehiculos[0] };
+}
+await prueba('Catálogo: al vender se retira en la misma operación que lo marca como vendido', async () => {
+  const esc = vender(false), s = esc.servidor(), p = await Panel.abrir(s);
+  const cambios = [];
+  esc.preparar(p); await p.reposo();
+  const pasoReal = s.paso.bind(s);
+  s.paso = async (nombre, accion) => { const r = await pasoReal(nombre, accion); if (nombre === 'vehiculos.update') cambios.push(clone(s.t.vehiculos[0])); return r; };
+  await intentar(esc, p);
+  exigir(cambios.length === 1 && cambios[0].estado === 'vendido' && cambios[0].publicado === false, 'no se retira en la misma operación');
+});
+await prueba('Catálogo: guardar la ficha de un vendido lo deja siempre sin publicar', async () => {
+  const { p, coche } = await panelConVendido(true);
+  p.js(`showEdit('${V1}')`); await p.reposo();
+  p.campos = fichaCoche({ publicado: 'true' });
+  await p.js('saveVehicle()'); await p.reposo();
+  exigir(coche().estado === 'vendido' && coche().publicado === false, 'sigue publicado');
+});
+await prueba('Catálogo: no se puede publicar un vendido desde el detalle, pero sí retirarlo', async () => {
+  const { s, p, coche } = await panelConVendido(false);
+  p.js(`showDetail('${V1}')`); await p.reposo();
+  p.els.app.innerHTML = ''; s.vigilar(null);
+  await p.js(`updatePublicado('${V1}',true)`); await p.reposo();
+  exigir(coche().publicado === false && !s.pasos.includes('vehiculos.update'), 'lo ha publicado');
+  exigir(p.avisa('está vendido'), 'no avisa');
+  exigir(/<input type="checkbox"\s+onchange="updatePublicado/.test(p.els.app.innerHTML), 'el interruptor no queda apagado');
+  const b = await panelConVendido(true);
+  await b.p.js(`updatePublicado('${V1}',false)`);
+  exigir(b.coche().publicado === false, 'no deja retirarlo');
+});
+await prueba('Catálogo: no se puede publicar un vendido desde el formulario de edición', async () => {
+  const { p } = await panelConVendido(true);
+  p.js(`showEdit('${V1}')`); await p.reposo();
+  exigir(/id="pubHidden" value="false"/.test(p.els.app.innerHTML), 'el interruptor sale encendido');
+  let estado = 'vendido';
+  p.ctx.document.querySelector = q => (q === '[name="status"]' ? { value: estado } : null);
+  p.els.pubCheck = Object.assign(new Elemento(), { checked: true }); p.els.pubHidden = new Elemento();
+  p.js('refreshPubDisplay()');
+  exigir(p.els.pubCheck.checked === false && p.els.pubHidden.value === 'false', 'el interruptor no queda apagado');
+  exigir(p.avisa('está vendido'), 'no avisa');
+  estado = 'disponible'; p.els.pubCheck.checked = true;
+  p.js('refreshPubDisplay()');
+  exigir(p.els.pubHidden.value === 'true', 'no deja publicar uno que ya no está vendido');
+  estado = 'vendido';
+  p.js("updateSoldFields('vendido')");
+  exigir(p.els.pubCheck.checked === false && p.els.pubHidden.value === 'false', 'al volver a vendido sigue encendido');
+});
+await prueba('Catálogo: un vendido que vuelve a otro estado no se publica solo y avisa', async () => {
+  for (const publicado of [false, true]) {
+    const a = await panelConVendido(publicado);
+    a.p.js(`changeStatus('${V1}','disponible')`); await a.p.reposo();
+    exigir(a.coche().estado === 'disponible' && a.coche().publicado === false, 'se publica solo desde el detalle');
+    exigir(a.p.avisa('Publícalo otra vez'), 'no avisa desde el detalle');
+  }
+  const b = await panelConVendido(false);
+  b.p.js(`showEdit('${V1}')`); await b.p.reposo();
+  b.p.campos = fichaCoche({ status: 'disponible' });
+  await b.p.js('saveVehicle()'); await b.p.reposo();
+  exigir(b.coche().estado === 'disponible' && b.coche().publicado === false, 'se publica solo desde la ficha');
+  exigir(b.p.avisa('Publícalo otra vez'), 'no avisa desde la ficha');
+});
+await prueba('Catálogo: cambiar entre estados sin venta no toca la publicación', async () => {
+  const s = servidorConCoche(), p = await Panel.abrir(s);
+  p.js(`changeStatus('${V1}','reservado')`); await p.reposo();
+  exigir(s.t.vehiculos[0].estado === 'reservado' && s.t.vehiculos[0].publicado === true, 'ha cambiado la publicación');
+  exigir(!p.avisos.some(a => a.includes('Publícalo')), 'avisa sin motivo');
+});
 await prueba('Ventas: "Descargar contrato" y el detalle funcionan con id numérico y con id de texto', async () => {
   for (const id of [7, '22222222-2222-4222-8222-222222222222']) {
     const s = servidorConCoche();

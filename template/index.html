@@ -2151,12 +2151,12 @@ function renderForm() {
     </div>
     <div class="fg" style="margin-top:10px">
       <label class="toggle-wrap">
-        <input type="checkbox" class="toggle-inp" id="pubCheck" ${fData.publicado?'checked':''}
+        <input type="checkbox" class="toggle-inp" id="pubCheck" ${fData.publicado&&!isSold?'checked':''}
                onchange="refreshPubDisplay()">
         <span class="toggle-track"><span class="toggle-thumb"></span></span>
         <span style="font-weight:500;font-size:12px;color:var(--text)">Publicar en la web</span>
       </label>
-      <input type="hidden" name="publicado" id="pubHidden" value="${fData.publicado?'true':'false'}">
+      <input type="hidden" name="publicado" id="pubHidden" value="${fData.publicado&&!isSold?'true':'false'}">
       <div class="input-hint" style="margin-top:4px">Cuando está activado, este vehículo aparece en tu catálogo público.</div>
     </div>
   </div>
@@ -2398,6 +2398,7 @@ function updateSoldFields(status) {
   }
   const el=document.getElementById('soldPriceFields');
   if (el) { if(status==='vendido') el.classList.remove('hidden'); else el.classList.add('hidden'); }
+  refreshPubDisplay();
   refreshPricing();
 }
 
@@ -2487,10 +2488,15 @@ function checkMixtoSum() {
 function refreshPubDisplay() {
   const cb=document.getElementById('pubCheck');
   const hidden=document.getElementById('pubHidden');
+  // Un vehículo vendido no puede estar en el catálogo.
+  if(cb?.checked&&document.querySelector('[name="status"]')?.value==='vendido'){ cb.checked=false; toast(AVISO_VENDIDO,4500,'error'); }
   if(cb&&hidden) hidden.value=cb.checked?'true':'false';
 }
+const AVISO_VENDIDO='Este vehículo está vendido: no se puede publicar en el catálogo.';
+const AVISO_REPUBLICAR='El vehículo ya no está vendido, pero no está publicado. Publícalo otra vez si quieres que salga en el catálogo.';
 
 async function updatePublicado(id, val) {
+  if(val&&vehiclesCache.find(x=>x.id===id)?.status==='vendido'){ toast(AVISO_VENDIDO,4500,'error'); render(); return; }
   try {
     const {error}=await sb.from('vehiculos').update({publicado:val,updated_at:new Date().toISOString()}).eq('id',id);
     if(error) throw error;
@@ -4723,7 +4729,7 @@ function buildVehicleRow(d, isSold, fotos) {
     precio_venta_final: isSold ? (+d.saleRealPrice || null) : null,
     fecha_venta:        isSold ? (d.saleDate || null) : null,
     estado:             d.status || 'en_preparacion',
-    publicado:          d.publicado === 'true',
+    publicado:          !isSold && d.publicado === 'true',
     notas:              d.notes?.trim() || null,
     combustible:        d.combustible || null,
     cambio:             d.cambio || null,
@@ -4815,6 +4821,7 @@ async function saveVehicle() {
     fRecargar=null;
     await loadData();
     toast(isNew?'Vehículo añadido al stock':'Vehículo actualizado',3500,'success');
+    if(prevStatus==='vendido'&&!isSold&&d.publicado!=='true') toast(AVISO_REPUBLICAR,7000);
     showDash();
   } catch(err) {
     const extra=creado?'. El vehículo ya se ha creado: pulsa guardar otra vez para completarlo.':'';
@@ -4964,6 +4971,8 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
     }
     const upd={estado:newSt,updated_at:new Date().toISOString()};
     if(newSt==='vendido'){upd.precio_venta_final=salePrice||null;upd.fecha_venta=saleDate||null;}
+    // Al vender sale del catálogo, y si deja de estar vendido no vuelve solo.
+    if(newSt==='vendido'||oldSt==='vendido') upd.publicado=false;
     const {error:ve}=await sb.from('vehiculos').update(upd).eq('id',id);
     if(ve){ if(ventaId===null) throw ve; await deshacerVenta(id,ventaId,ve); }
     if(ventaId!==null) sessionStorage.removeItem(_claveVenta(id));
@@ -4972,6 +4981,7 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
     if(newSt==='vendido'&&buyerData){S.view='home';S.homeTab='ventas';syncSidebarActive('ventas');}
     await loadData();
     toast(`Estado actualizado a "${STATUS_LABEL[newSt]}"`,3000,'success');
+    if(oldSt==='vendido') toast(AVISO_REPUBLICAR,7000);
     if(he) toast('El cambio está guardado, pero no se ha podido anotar en el historial del vehículo.',6000,'error');
     render();
     return true;
