@@ -1,4 +1,5 @@
-// Prueba que el panel no pierde ni duplica datos si falla la conexión a mitad de un guardado.
+// Prueba que el panel no pierde ni duplica datos si falla la conexión a mitad de un guardado,
+// y que cambiar de pestaña del navegador y volver no estropea lo que hay en pantalla.
 // Ejecuta el código real de template/index.html con una pantalla mínima simulada y un
 // Supabase en memoria. No se conecta a nada.
 // Uso: npm run test:guardado — sale con código 1 si algo falla.
@@ -31,16 +32,27 @@ class Servidor {
     this.t = { vehiculos: [], gastos: [], historial_estados: [], ventas: [], eventos_catalogo: [] };
     this.archivos = new Set();
     this.seq = 0;
+    this.sesion = {};
     this.vigilar(null);
+  }
+  // Las respuestas de los pasos indicados no llegan hasta llamar a la función que devuelve.
+  retener(...nombres) {
+    let soltar;
+    this.freno = { nombres, espera: new Promise(ok => { soltar = ok; }) };
+    return () => { this.freno = null; soltar(); };
   }
   vigilar(fallo) { this.pasos = []; this.fallo = fallo; }
   async paso(nombre, accion) {
     const n = this.pasos.push(nombre) - 1;
     await null;
     const f = this.fallo;
-    const cortado = { data: null, error: { message: 'Failed to fetch' } };
+    const cortado = { data: null, error: { message: f?.mensaje || 'Failed to fetch' } };
     const falla = f && (f.nombres ? f.nombres.includes(nombre) : n === f.en || (n > f.en && f.modo.startsWith('corte')));
-    if (!falla) return accion();
+    if (!falla) {
+      const freno = this.freno, r = await accion();
+      if (freno?.nombres.includes(nombre)) await freno.espera;
+      return r;
+    }
     if (n === f.en && f.modo.endsWith('sin respuesta')) await accion();
     return cortado;
   }
@@ -87,7 +99,7 @@ class Servidor {
     };
     return {
       from,
-      auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: {} }, error: null }), signOut: async () => ({}) },
+      auth: { onAuthStateChange(f) { srv.avisarSesion = f; }, getSession: async () => ({ data: { session: srv.sesion }, error: null }), signOut: async () => { srv.sesion = null; return {}; } },
       storage: { from: () => ({
         upload: ruta => srv.paso('foto.subir', () => { srv.archivos.add(ruta); return { data: {}, error: null }; }),
         remove: rutas => { const rs = [...rutas]; return srv.paso('foto.borrar', () => { rs.forEach(r => srv.archivos.delete(r)); return { data: [], error: null }; }); },
@@ -110,6 +122,9 @@ class Elemento {
   querySelector(s) { return (this.sub[s] ??= new Elemento()); }
   querySelectorAll() { return []; }
   addEventListener() {} removeEventListener() {} remove() {} focus() {} scrollIntoView() {}
+  closest() { return (this.padre ??= new Elemento()); }
+  setSelectionRange(...x) { this.cursor = x; }
+  getContext() { return new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true }); }
 }
 const memoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 
@@ -121,10 +136,28 @@ class Panel {
     els.vForm = Object.assign(new Elemento(), { querySelectorAll: () => Object.entries(p.campos).map(([name, value]) => ({ name, value })) });
     els._dashData = Object.assign(new Elemento(), { textContent: '{}' }); // datos de las gráficas del inicio
     p.body = new Elemento();
+    // Al redibujar un contenedor, lo que tenía dentro se pierde: se crea de nuevo, vacío. Se cuenta cada vez.
+    p.dibujos = { app: 0, homeContent: 0, webAnalyticsSection: 0 };
+    const contenedor = id => {
+      let actual = '';
+      return Object.defineProperty(new Elemento(), 'innerHTML', { get: () => actual, set: v => {
+        actual = v; p.dibujos[id]++;
+        if (id !== 'webAnalyticsSection' && v.includes('id="webAnalyticsSection"')) { els.webAnalyticsSection = contenedor('webAnalyticsSection'); els.webAnalyticsSection.innerHTML = 'Cargando datos...'; }
+        if (id === 'webAnalyticsSection') for (const x of ['webVehicleSearch', 'webVehicleSort', 'webVerTodosBtn', 'webVehicleTbody']) delete els[x];
+        for (const [, x] of v.matchAll(/id="(ventaAdjuntos-[^"]+)"/g)) els[x] = Object.assign(new Elemento(), { innerHTML: 'Cargando adjuntos…' });
+      } });
+    };
+    els.app = contenedor('app'); els.homeContent = contenedor('homeContent');
+    els.loadingOverlay = new Elemento(); p.esperas = 0;
+    const { remove } = els.loadingOverlay.classList;
+    els.loadingOverlay.classList.remove = (...x) => { p.esperas++; remove(...x); };
+    p.periodos = ['week', 'mes', '3m', '12m'].map(period => Object.assign(new Elemento(), { dataset: { period } }));
+    p.oyentes = {};
     const document = {
       body: p.body, title: '', visibilityState: 'visible', activeElement: null, documentElement: new Elemento(),
       getElementById: id => (els[id] ??= new Elemento()), createElement: () => new Elemento(),
-      querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
+      querySelector: () => null, querySelectorAll: q => (q === '.web-period-btn' ? p.periodos : []),
+      addEventListener: (tipo, f) => (p.oyentes[tipo] ??= []).push(f), removeEventListener() {},
     };
     class jsPDF {
       constructor() {
@@ -135,7 +168,7 @@ class Panel {
       document, CLIENT_CONFIG: { businessName: 'Prueba', bucket: BUCKET, address: '', city: '' },
       supabase: { createClient: () => srv.cliente() }, jspdf: { jsPDF },
       Chart: class { static getChart() {} destroy() {} update() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
-      localStorage: memoria(), sessionStorage: sesion, navigator: {}, confirm: () => true, scrollTo() {}, innerWidth: 1200,
+      localStorage: memoria(), sessionStorage: sesion, navigator: {}, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: 1200,
       addEventListener() {}, requestAnimationFrame: f => setImmediate(f), clearTimeout() {},
       setTimeout: (f, ms = 0) => { if (ms <= 100) setImmediate(f); }, // los avisos y esperas largas no hacen falta
       // Como en el móvil por la red local: sin crypto.randomUUID.
@@ -150,6 +183,14 @@ class Panel {
   }
   js(codigo) { return vm.runInContext(codigo, this.ctx); }
   async reposo() { for (let i = 0; i < 40; i++) await new Promise(r => setImmediate(r)); }
+  // Lo que ocurre de verdad al volver a la pestaña: avisa el navegador y también Supabase, que repite SIGNED_IN.
+  async volver() {
+    this.oyentes.visibilitychange.forEach(f => f());
+    if (this.srv.sesion) this.srv.avisarSesion('SIGNED_IN', this.srv.sesion);
+    else this.srv.avisarSesion('SIGNED_OUT', null);
+    await this.reposo();
+  }
+  visible(id) { return !this.els[id].classList.contains('hidden'); }
   get avisos() { return this.els.toasts ? this.els.toasts.hijos.map(t => t.textContent) : []; }
   get ventanaVenta() { return !this.els.soldModal.classList.contains('hidden'); }
   get ofertaContrato() { return this.body.hijos.filter(h => h.innerHTML.includes('contrato de compraventa')); }
@@ -451,6 +492,218 @@ await prueba('Identificador del vehículo: válido y distinto en cada formulario
   exigir(ids.size === 200, 'identificadores repetidos');
   exigir([...ids].every(i => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(i)), 'formato no válido');
 });
+
+// ─── Volver a la pestaña ──────────────────────────────────────
+const V2 = '33333333-3333-4333-8333-333333333333', DIA = 86400000;
+console.log('\n── Volver a la pestaña ──');
+// Mientras no se miraba, otra persona ha cambiado el precio y ha añadido un coche.
+const cambiosDeOtro = s => {
+  s.t.vehiculos[0].precio_venta = 9999;
+  s.t.vehiculos.push({ ...clone(s.t.vehiculos[0]), id: V2, modelo: 'León', matricula: '1111BBB', fotos: [] });
+};
+const alDia = p => p.js('vehiclesCache.length') === 2 && p.js(`vehiclesCache.find(v=>v.id==='${V1}').salePrice`) === 9999;
+async function panelEn(preparar = () => {}, s = servidorConCoche()) {
+  const p = await Panel.abrir(s);
+  preparar(p); await p.reposo();
+  p.esperas = 0;
+  return { s, p };
+}
+const conVisitas = () => {
+  const s = servidorConCoche(), hace = d => new Date(Date.now() - d * DIA).toISOString();
+  for (const d of [0, 0, 60, 200]) s.t.eventos_catalogo.push({ tipo: 'vista', vehiculo_id: V1, timestamp: hace(d) }, { tipo: 'visita_catalogo', vehiculo_id: null, timestamp: hace(d) });
+  return s;
+};
+const textoWeb = p => p.els.webAnalyticsSection.innerHTML;
+const periodosActivos = p => p.periodos.filter(b => b.classList.contains('active')).map(b => b.dataset.period).join();
+
+for (const periodo of ['week', 'mes', '3m', '12m']) {
+  await prueba(`Volver en Rendimiento web (${periodo}): se carga y conserva el periodo`, async () => {
+    const { s, p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
+    p.js(`applyWebPeriod('${periodo}')`);
+    const antes = textoWeb(p);
+    exigir(antes.includes('Rendimiento por vehículo'), 'la prueba no ha llegado a cargar la pantalla');
+    await p.volver();
+    exigir(!textoWeb(p).includes('Cargando datos'), 'se queda en "Cargando datos..."');
+    exigir(textoWeb(p) === antes && periodosActivos(p) === periodo, `ha cambiado de periodo (${periodosActivos(p)})`);
+    exigir(p.esperas === 0, 'tapa la pantalla');
+    s.t.eventos_catalogo.push({ tipo: 'vista', vehiculo_id: V1, timestamp: new Date().toISOString() });
+    await p.volver();
+    exigir(textoWeb(p) !== antes && periodosActivos(p) === periodo, 'no actualiza las visitas');
+  });
+}
+await prueba('Rendimiento web: se carga también si se llega redibujando toda la pantalla, con el periodo elegido', async () => {
+  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
+  p.js("applyWebPeriod('3m')");
+  p.js(`showDetail('${V1}')`); await p.reposo();
+  p.js("S.view='home'; render()"); await p.reposo();
+  exigir(textoWeb(p).includes('Rendimiento por vehículo') && periodosActivos(p) === '3m', 'no se carga o pierde el periodo');
+});
+await prueba('Volver en Rendimiento web: conserva la búsqueda, el orden y "Ver todos"', async () => {
+  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
+  p.els.webVehicleSearch = Object.assign(new Elemento(), { value: 'zzz' });
+  p.els.webVehicleSort = Object.assign(new Elemento(), { value: 'dias' });
+  p.els.webVerTodosBtn = new Elemento(); p.els.webVerTodosBtn.closest('div').style.display = 'none';
+  await p.volver();
+  exigir(p.els.webVehicleSearch.value === 'zzz' && p.els.webVehicleTbody.innerHTML.includes('Sin resultados para "zzz"'), 'pierde la búsqueda');
+  exigir(p.els.webVehicleSort.value === 'dias', 'pierde el orden');
+  exigir(p.els.webVerTodosBtn.closest('div').style.display === 'none', 'pierde "Ver todos"');
+});
+await prueba('Volver en Rendimiento web sin conexión: se queda lo que ya se veía', async () => {
+  const { s, p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
+  const antes = textoWeb(p);
+  s.vigilar({ nombres: ['eventos_catalogo.select'] });
+  await p.volver();
+  exigir(textoWeb(p) === antes, 'borra los datos de la pantalla');
+  exigir(p.avisos.some(a => a.includes('Error al cargar datos')), 'no avisa');
+});
+
+for (const esc of [anadir, editar]) {
+  await prueba(`Volver con el formulario a medio escribir (${esc.nombre}): no se redibuja y al salir se actualiza`, async () => {
+    const { s, p } = await panelEn(q => esc.preparar(q));
+    const dibujos = p.dibujos.app;
+    exigir(p.els.app.innerHTML.includes('id="vForm"'), 'la prueba no ha llegado al formulario');
+    cambiosDeOtro(s);
+    await p.volver(); await p.volver();
+    exigir(p.dibujos.app === dibujos, 'redibuja el formulario y se pierde lo escrito');
+    exigir(p.esperas === 0, 'tapa la pantalla');
+    p.js('showDash()'); await p.reposo();
+    exigir(alDia(p) && p.els.homeContent.innerHTML.includes('León'), 'al salir no actualiza los datos');
+    exigir(p.esperas === 0, 'al salir tapa la pantalla');
+  });
+  await prueba(`Volver con el formulario a medio escribir (${esc.nombre}) y guardar: queda bien guardado`, async () => {
+    const { s, p } = await panelEn(q => esc.preparar(q));
+    await p.volver();
+    await intentar(esc, p);
+    exigir(!esc.abierto(p), 'el formulario sigue abierto');
+    esc.final(s, p);
+  });
+}
+await prueba('Volver y abrir el formulario antes de que lleguen los datos: no se redibuja', async () => {
+  const { s, p } = await panelEn();
+  const soltar = s.retener('vehiculos.cargar');
+  cambiosDeOtro(s);
+  await p.volver();
+  editar.preparar(p); await p.reposo();
+  const dibujos = p.dibujos.app;
+  soltar(); await p.reposo();
+  exigir(p.dibujos.app === dibujos && p.js('S.view') === 'form', 'redibuja el formulario');
+  p.js('showDash()'); await p.reposo();
+  exigir(alDia(p), 'al salir no actualiza los datos');
+});
+await prueba('Volver con la ventana de venta abierta: no se toca nada y al cerrarla se actualiza', async () => {
+  const esc = vender(false), { s, p } = await panelEn(q => { q.js('render()'); esc.preparar(q); });
+  const dibujos = p.dibujos.homeContent, ventana = p.els.soldModalBody.innerHTML;
+  cambiosDeOtro(s);
+  await p.volver();
+  exigir(p.dibujos.homeContent === dibujos, 'redibuja la pantalla con la venta a medias');
+  exigir(p.esperas === 0, 'tapa la pantalla');
+  exigir(p.ventanaVenta && p.els.soldModalBody.innerHTML === ventana && p.js('_saleData.name') === 'Compradora Prueba', 'pierde los datos de la venta');
+  p.js('closeSoldModal()'); await p.reposo();
+  exigir(alDia(p) && p.dibujos.homeContent > dibujos, 'al cerrarla no actualiza los datos');
+  exigir(p.esperas === 0, 'al cerrarla tapa la pantalla');
+});
+await prueba('Volver con la ventana de venta abierta y confirmar: una sola venta, bien guardada', async () => {
+  const esc = vender(true), { s, p } = await panelEn(q => esc.preparar(q), servidorConCoche({ ventaAnterior: true }));
+  await p.volver();
+  await intentar(esc, p);
+  esc.final(s, p);
+});
+for (const [esc, paso] of [[anadir, 'vehiculos.upsert'], [editar, 'vehiculos.update'], [vender(false), 'ventas.insert'], [vender(false), 'vehiculos.update']]) {
+  await prueba(`Volver durante un guardado (${esc.nombre}, al ${nombrePaso(paso)}): sigue en marcha y se guarda una vez`, async () => {
+    const { s, p } = await panelEn(q => esc.preparar(q));
+    s.vigilar(null);
+    const soltar = s.retener(paso);
+    esc.hacer(p); await p.reposo();
+    exigir(s.pasos.includes(paso) && p.visible('loadingOverlay'), 'la prueba no ha llegado al guardado');
+    const dibujos = { ...p.dibujos };
+    await p.volver();
+    exigir(p.visible('loadingOverlay'), 'quita la espera con el guardado a medias');
+    exigir(igual({ ...p.dibujos }, dibujos) && esc.abierto(p), 'redibuja la pantalla con el guardado a medias');
+    esc.hacer(p); await p.reposo();
+    soltar(); await p.reposo();
+    exigir(!esc.abierto(p) && !p.visible('loadingOverlay'), 'no termina');
+    esc.final(s, p);
+    exigir(s.pasos.filter(x => x === 'historial_estados.insert').length === 1, 'se ha guardado más de una vez');
+  });
+}
+await prueba('Volver durante un guardado que falla: el formulario sigue ahí y se puede reintentar', async () => {
+  const { s, p } = await panelEn(q => editar.preparar(q));
+  const soltar = s.retener('gastos.select');
+  s.vigilar({ nombres: ['gastos.insert'] });
+  editar.hacer(p); await p.reposo();
+  const dibujos = p.dibujos.app;
+  await p.volver();
+  soltar(); await p.reposo();
+  exigir(p.dibujos.app === dibujos && editar.abierto(p), 'redibuja el formulario');
+  s.vigilar(null);
+  await intentar(editar, p);
+  editar.final(s, p);
+});
+await prueba('Volver durante un guardado sin pantalla de espera (publicar): no lo pisa una respuesta antigua', async () => {
+  const { s, p } = await panelEn(q => q.js(`showDetail('${V1}')`));
+  const soltar = s.retener('vehiculos.cargar'); // la respuesta lleva todavía "publicado"
+  await p.volver();
+  p.js(`updatePublicado('${V1}',false)`); await p.reposo();
+  exigir(s.t.vehiculos[0].publicado === false, 'la prueba no ha llegado a guardar');
+  s.t.vehiculos[0].precio_venta = 9999;
+  soltar(); await p.reposo();
+  exigir(p.js('vehiclesCache[0].publicado') === false, 'vuelve a salir como publicado');
+});
+
+for (const [nombre, abrir] of [['Inicio', "setHomeTab('metricas')"], ['Vehículos', "S.filter='all'; S.sortCol='pvp'; S.q='seat'; render()"], ['Ventas', "S.ventasPeriod='año'; setHomeTab('ventas')"], ['detalle del vehículo', `showDetail('${V1}')`]]) {
+  await prueba(`Volver en ${nombre}: actualiza sin tapar la pantalla y conserva el sitio y los filtros`, async () => {
+    const { s, p } = await panelEn(q => q.js(abrir));
+    const estado = () => p.js('JSON.stringify(S)'), antes = estado();
+    p.ctx.scrollY = 640;
+    cambiosDeOtro(s);
+    await p.volver();
+    exigir(alDia(p), 'no actualiza los datos');
+    exigir(p.esperas === 0, 'tapa la pantalla');
+    exigir(estado() === antes, 'cambia los filtros o la pantalla');
+    exigir(p.ctx.scrollY === 640 && !p.els.app.style.minHeight, 'mueve la pantalla');
+  });
+}
+await prueba('Volver mientras se escribe en el buscador: el cursor sigue en su sitio', async () => {
+  const { p } = await panelEn(q => q.js("S.q='se'; render()"));
+  p.ctx.document.activeElement = Object.assign(new Elemento(), { id: 'searchInp', selectionStart: 1, selectionEnd: 2 });
+  await p.volver();
+  exigir(igual(p.els.searchInp?.cursor, [1, 2]) && p.js('S.q') === 'se', 'pierde el cursor o lo escrito');
+});
+await prueba('Volver en el detalle de una venta: los adjuntos se cargan', async () => {
+  const s = servidorConCoche({ ventaAnterior: true }), id = s.t.ventas[0].id;
+  const { p } = await panelEn(q => q.js(`openVentasDetail('${id}')`), s);
+  const adjuntos = () => p.els[`ventaAdjuntos-${id}`].innerHTML;
+  exigir(adjuntos().includes('Sin documentos'), 'la prueba no ha llegado a cargarlos');
+  await p.volver();
+  exigir(adjuntos().includes('Sin documentos'), 'se quedan en "Cargando adjuntos…"');
+});
+await prueba('Volver sin conexión: avisa y la pantalla se queda como estaba', async () => {
+  const { s, p } = await panelEn(q => q.js('render()'));
+  const antes = p.els.homeContent.innerHTML;
+  s.vigilar({ nombres: ['vehiculos.cargar'] });
+  await p.volver();
+  exigir(p.els.homeContent.innerHTML === antes && p.js('vehiclesCache.length') === 1, 'pierde lo que se veía');
+  exigir(p.avisos.filter(a => a.includes('Error al cargar datos')).length >= 1, 'no avisa');
+});
+for (const [nombre, abrir] of [['en Vehículos', 'render()'], ['con el formulario abierto', `showEdit('${V1}')`]]) {
+  await prueba(`Sesión caducada al volver ${nombre}: pide entrar y al entrar carga todo`, async () => {
+    const { s, p } = await panelEn(q => q.js(abrir));
+    s.sesion = null;
+    await p.volver();
+    exigir(p.visible('loginScreen') && !p.visible('appContainer'), 'no muestra la pantalla de acceso');
+    cambiosDeOtro(s);
+    s.sesion = {}; s.avisarSesion('SIGNED_IN', s.sesion); await p.reposo();
+    exigir(!p.visible('loginScreen') && p.visible('appContainer') && alDia(p), 'al entrar no carga el panel');
+    exigir(p.esperas > 0 && !p.visible('loadingOverlay'), 'al entrar no se ve la carga o se queda puesta');
+  });
+  await prueba(`Sesión rechazada por el servidor al volver ${nombre}: pide entrar y lo explica`, async () => {
+    const { s, p } = await panelEn(q => q.js(abrir));
+    s.vigilar({ nombres: ['vehiculos.cargar'], mensaje: 'JWT expired' });
+    await p.volver();
+    exigir(p.visible('loginScreen') && !p.visible('appContainer'), 'no muestra la pantalla de acceso');
+    exigir(p.els.loginError.textContent.includes('ha caducado'), 'no lo explica');
+  });
+}
 
 const mal = resultados.filter(r => !r.ok).length;
 console.log(`\n${resultados.length - mal}/${resultados.length} pruebas pasan${version ? ` con el panel de la versión ${version}` : ''}.`);

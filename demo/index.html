@@ -1438,12 +1438,15 @@ let S = {
   view:'home', homeTab:'metricas', filter:'disponible', q:'', editId:null, detailId:null, delId:null,
   dashPeriod:'mes', alertVehicleIds:null,
   sortCol:null, sortDir:'desc', soldTargetId:null, importPending:null, expandedCard:null,
-  ventasPeriod:'mes', ventasDetail:null,
+  ventasPeriod:'mes', ventasDetail:null, webPeriod:'week',
 };
 let fData={}, fExp=[], fPhotos=[], fStorageToDelete=[];
 let fNewId=null;     // identifica el formulario abierto; al añadir es también el id del vehículo nuevo
 let fRecargar=null;  // formulario con un guardado a medias: al salir de él se recargan los datos
 let _guardandoVehiculo=false, _guardandoVenta=false, _ventaFallida=false;
+let _pendiente=false;             // al volver a la pestaña había algo a medias: los datos se actualizan al salir de ahí
+let _cargas=0, _aplicada=0;       // orden de las peticiones de datos: una respuesta antigua no pisa otra más nueva
+let _rapidos=0, _volviendo=0;     // guardados sin pantalla de espera y actualizaciones al volver que siguen en marcha
 let _saleStep=1, _saleVehicleId=null, _saleData={};
 let dragSrcIdx = null;
 let _webEvCache = null;
@@ -1495,7 +1498,7 @@ const newUuid = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c
 function setLoading(on, text) {
   const el = document.getElementById('loadingOverlay');
   if (on) { document.getElementById('loadingText').textContent = text||'Guardando...'; el.classList.remove('hidden'); }
-  else el.classList.add('hidden');
+  else { el.classList.add('hidden'); revisarPendiente(); }
 }
 
 // ─── AUTH ─────────────────────────────────────────────────────
@@ -1539,7 +1542,8 @@ async function initApp() {
 
   // Listener para cambios de estado futuros (login manual, logout, refresh)
   sb.auth.onAuthStateChange((event, _s) => {
-    if (event === 'SIGNED_IN')  { showApp(); syncSidebarActive(S.homeTab); loadData(); }
+    // Supabase repite SIGNED_IN cada vez que se vuelve a la pestaña: con el panel ya abierto no es una entrada nueva.
+    if (event === 'SIGNED_IN' && !panelAbierto()) { showApp(); syncSidebarActive(S.homeTab); loadData(); }
     if (event === 'SIGNED_OUT') { vehiclesCache=[]; document.getElementById('appContainer').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
   });
 
@@ -1549,6 +1553,7 @@ async function initApp() {
   if (session) { showApp(); syncSidebarActive(S.homeTab); await loadData(); return; }
 }
 
+const panelAbierto = () => !document.getElementById('appContainer').classList.contains('hidden');
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appContainer').classList.remove('hidden');
@@ -1736,29 +1741,94 @@ function normalizeV(row, allGastos, allHistorial) {
   };
 }
 
+async function pedirDatos() {
+  const [
+    { data:vehicles, error:ve },
+    { data:gastos,   error:ge },
+    { data:historial, error:he },
+    { data:ventas,   error:sae },
+  ] = await Promise.all([
+    sb.from('vehiculos').select('*').order('created_at',{ascending:false}),
+    sb.from('gastos').select('*'),
+    sb.from('historial_estados').select('*').order('created_at',{ascending:true}),
+    sb.from('ventas').select('*').order('fecha_venta',{ascending:false}),
+  ]);
+  if (ve) throw ve; if (ge) throw ge; if (he) throw he;
+  return {
+    vehiculos: (vehicles||[]).map(v => normalizeV(v, gastos||[], historial||[])),
+    ventas:    sae ? [] : (ventas||[]), // non-fatal: tabla puede no existir aún
+  };
+}
+function ponerDatos(datos, n) {
+  vehiclesCache = datos.vehiculos; ventasCache = datos.ventas;
+  _aplicada = n; _pendiente = false;
+}
+
 async function loadData() {
   setLoading(true, 'Cargando vehículos...');
+  const n = ++_cargas;
   try {
-    const [
-      { data:vehicles, error:ve },
-      { data:gastos,   error:ge },
-      { data:historial, error:he },
-      { data:ventas,   error:sae },
-    ] = await Promise.all([
-      sb.from('vehiculos').select('*').order('created_at',{ascending:false}),
-      sb.from('gastos').select('*'),
-      sb.from('historial_estados').select('*').order('created_at',{ascending:true}),
-      sb.from('ventas').select('*').order('fecha_venta',{ascending:false}),
-    ]);
-    if (ve) throw ve; if (ge) throw ge; if (he) throw he;
-    vehiclesCache = (vehicles||[]).map(v => normalizeV(v, gastos||[], historial||[]));
-    ventasCache   = sae ? [] : (ventas||[]); // non-fatal: tabla puede no existir aún
+    ponerDatos(await pedirDatos(), n);
     render();
   } catch (err) {
     if (await handleAuthError(err)) return;
     toast('Error al cargar datos: '+(err.message||err), 4000, 'error');
     render();
   } finally { setLoading(false); }
+}
+
+// ─── VOLVER A LA PESTAÑA ─────────────────────────────────────
+// Hay algo a medias que se perdería al redibujar: formulario, ventana de venta o un guardado.
+function hayAlgoAMedias() {
+  const visible = id => !document.getElementById(id).classList.contains('hidden');
+  return S.view==='form' || visible('soldModal') || visible('loadingOverlay') || _rapidos>0;
+}
+// Actualiza los datos sin tapar la pantalla. Lo que se puede hacer se decide cuando llegan, no al pedirlos.
+async function actualizarAlVolver() {
+  if (!panelAbierto()) return;
+  const n = ++_cargas;
+  _volviendo++;
+  try {
+    const datos = await pedirDatos();
+    if (n < _aplicada || !panelAbierto()) return;
+    if (hayAlgoAMedias()) { _pendiente = true; return; }
+    ponerDatos(datos, n);
+    await redibujarSinMover();
+  } catch (err) {
+    if (await handleAuthError(err)) return;
+    if (!panelAbierto()) return;
+    if (hayAlgoAMedias()) { _pendiente = true; return; }
+    toast('Error al cargar datos: '+(err.message||err), 4000, 'error');
+  } finally { _volviendo--; }
+}
+function revisarPendiente() {
+  if (!_pendiente || hayAlgoAMedias()) return;
+  _pendiente = false;
+  actualizarAlVolver();
+}
+// Para los guardados sin pantalla de espera. Lo que se pidió antes de terminar puede ser antiguo: se vuelve a pedir.
+function finGuardadoRapido() {
+  _rapidos--;
+  if (_volviendo) { _aplicada = ++_cargas; _pendiente = true; }
+  revisarPendiente();
+}
+// Si se está escribiendo en ese buscador, devuelve cómo recuperar el cursor después de redibujar.
+function recordarCursor(id) {
+  const a = document.activeElement;
+  if (!a || a.id !== id) return () => {};
+  const ini = a.selectionStart, fin = a.selectionEnd;
+  return () => { const i = document.getElementById(id); if (i) { i.focus({preventScroll:true}); i.setSelectionRange(ini, fin); } };
+}
+async function redibujarSinMover() {
+  if (S.view==='home' && S.homeTab==='web' && document.getElementById('webAnalyticsSection')) return loadWebAnalytics(true);
+  const app = document.getElementById('app'), y = window.scrollY, cursor = recordarCursor('searchInp');
+  // La altura se mantiene hasta que llega lo que se carga aparte; si no, la pantalla saltaría hacia arriba.
+  app.style.minHeight = app.offsetHeight+'px';
+  try {
+    const resto = render();
+    cursor(); scrollTo(0, y);
+    await resto;
+  } finally { app.style.minHeight = ''; }
 }
 
 // ─── CALCS ───────────────────────────────────────────────────
@@ -1840,9 +1910,11 @@ function _removeFloatingBack() {
   if (_fbObserver) { _fbObserver.disconnect(); _fbObserver = null; }
   const _b = document.getElementById('floatingBackBtn'); if (_b) _b.remove();
 }
+// Devuelve lo que se sigue cargando después de dibujar, por si hay que esperarlo.
 function render() {
   const app = document.getElementById('app'); if (!app) return;
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
+  revisarPendiente();
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
     _removeFloatingBack();
     if (!document.getElementById('homeShell')) {
@@ -1853,13 +1925,13 @@ function render() {
     }
     document.querySelectorAll('.dtab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === S.homeTab));
     requestAnimationFrame(() => { const a=document.querySelector('.dtab.active'); if(a) a.scrollIntoView({inline:'center',block:'nearest'}); });
-    if (S.homeTab==='metricas') initDashCharts();
-    return;
+    return cargarPestana();
   }
   app.innerHTML = '';
   if (S.view==='form')   { _removeFloatingBack(); app.innerHTML = renderForm();   return; }
   if (S.view==='detail') {
-    app.innerHTML = renderDetail(); loadDetailWebStats(S.detailId);
+    app.innerHTML = renderDetail();
+    const resto = loadDetailWebStats(S.detailId);
     _removeFloatingBack();
     const _fb = document.createElement('button');
     _fb.id = 'floatingBackBtn'; _fb.className = 'btn btn-secondary btn-sm'; _fb.onclick = showDash;
@@ -1876,7 +1948,7 @@ function render() {
         _fbObserver.observe(_orig);
       }
     }
-    return;
+    return resto;
   }
   _removeFloatingBack();
 }
@@ -2498,6 +2570,7 @@ const AVISO_REPUBLICAR='El vehículo ya no está vendido, pero no está publicad
 
 async function updatePublicado(id, val) {
   if(val&&vehiclesCache.find(x=>x.id===id)?.status==='vendido'){ toast(AVISO_VENDIDO,4500,'error'); render(); return; }
+  _rapidos++;
   try {
     const {error}=await sb.from('vehiculos').update({publicado:val,updated_at:new Date().toISOString()}).eq('id',id);
     if(error) throw error;
@@ -2506,6 +2579,7 @@ async function updatePublicado(id, val) {
     toast(val?'Vehículo publicado en el catálogo':'Vehículo retirado del catálogo',2500,'success');
     render();
   } catch(err) { toast('Error: '+(err.message||err),4000,'error'); }
+  finally { finGuardadoRapido(); }
 }
 
 function refreshIvaDisplay() {
@@ -2990,6 +3064,12 @@ function renderWithTransition(container, newHtmlFn, afterRender) {
     });
   }, 40);
 }
+// Lo que cada pestaña carga después de dibujarse, venga de donde venga.
+function cargarPestana() {
+  if (S.homeTab==='metricas') initDashCharts();
+  if (S.homeTab==='web') return loadWebAnalytics();
+  if (S.homeTab==='ventas' && S.ventasDetail) return loadVentaAdjuntos(S.ventasDetail);
+}
 function setHomeTab(tab) {
   S.homeTab=tab; S.view='home';
   const c = document.getElementById('homeContent');
@@ -2998,10 +3078,7 @@ function setHomeTab(tab) {
   if (c) {
     document.querySelectorAll('.dtab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     requestAnimationFrame(() => { const a=document.querySelector('.dtab.active'); if(a) a.scrollIntoView({inline:'center',block:'nearest'}); });
-    renderWithTransition(c, renderHomeContent, () => {
-      if (tab==='metricas') initDashCharts();
-      if (tab==='web') loadWebAnalytics();
-    });
+    renderWithTransition(c, renderHomeContent, cargarPestana);
   } else {
     render();
   }
@@ -3781,6 +3858,7 @@ async function uploadVentaAdjunto(saleId, input) {
   const file = input.files[0];
   if (!file) return;
   input.disabled = true;
+  _rapidos++;
   const el = document.getElementById('ventaAdjuntos-' + saleId);
   if (el) el.innerHTML = `<div style="font-size:12px;color:var(--text-2);padding:8px 0">Subiendo…</div>`;
   try {
@@ -3795,6 +3873,7 @@ async function uploadVentaAdjunto(saleId, input) {
   } finally {
     input.value = '';
     input.disabled = false;
+    finGuardadoRapido();
   }
 }
 
@@ -3847,22 +3926,38 @@ function renderWebTab() {
 </div>`;
 }
 
-async function loadWebAnalytics() {
+// alVolver: ya hay datos en pantalla; si falla la conexión se dejan como están.
+async function loadWebAnalytics(alVolver) {
   const section = document.getElementById('webAnalyticsSection');
   if (!section) return;
   try {
     const { data: ev, error: ee } = await sb.from('eventos_catalogo').select('tipo,vehiculo_id,timestamp');
     if (ee) throw ee;
     _webEvCache = ev || [];
-    applyWebPeriod('week');
+    repintarWeb();
   } catch(err) {
     console.error('Web analytics:', err);
+    if (alVolver) { toast('Error al cargar datos: '+(err.message||err), 4000, 'error'); return; }
     const s = document.getElementById('webAnalyticsSection');
     if (s) s.innerHTML = `<div style="padding:24px;text-align:center;font-size:13px;color:var(--text-2)">No se pudieron cargar los datos de analítica.</div>`;
   }
 }
 
+// Vuelve a pintar con el periodo elegido y conserva la búsqueda, el orden y "Ver todos" de la tabla.
+function repintarWeb() {
+  const el = id => document.getElementById(id);
+  const buscado = el('webVehicleSearch')?.value, orden = el('webVehicleSort')?.value;
+  const todos = el('webVerTodosBtn')?.closest('div')?.style.display === 'none';
+  const cursor = recordarCursor('webVehicleSearch');
+  applyWebPeriod(S.webPeriod);
+  if (orden && el('webVehicleSort')) { el('webVehicleSort').value = orden; sortWebVehicleTable(orden); }
+  if (todos) expandWebVehicleTable();
+  if (buscado && el('webVehicleSearch')) { el('webVehicleSearch').value = buscado; filterWebVehicleTable(buscado); }
+  cursor();
+}
+
 function applyWebPeriod(p) {
+  S.webPeriod = p;
   if (!_webEvCache) return;
   const events = _webEvCache;
   const now = new Date();
@@ -4844,6 +4939,7 @@ async function toggleDestacado(id, event) {
       return;
     }
   }
+  _rapidos++;
   try {
     const { error } = await sb.from('vehiculos')
       .update({ destacado: newVal, updated_at: new Date().toISOString() })
@@ -4854,7 +4950,7 @@ async function toggleDestacado(id, event) {
     render();
   } catch(err) {
     toast('Error al actualizar destacado: ' + (err.message || err), 4000, 'error');
-  }
+  } finally { finGuardadoRapido(); }
 }
 
 // ─── ARCHIVE ─────────────────────────────────────────────────
@@ -5016,6 +5112,7 @@ function closeSoldModal() {
     _ventaFallida=false;
     if(S.view==='form') fRecargar=fNewId; else loadData();
   }
+  revisarPendiente();
 }
 function _renderSaleModal() {
   const title = document.getElementById('soldModalTitle');
@@ -5482,7 +5579,7 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible') {
     const { data, error } = await sb.auth.getSession();
     if (error && await handleAuthError(error)) return;
-    if (data?.session) { loadData(); }
+    if (data?.session) { actualizarAlVolver(); }
   }
 });
 
