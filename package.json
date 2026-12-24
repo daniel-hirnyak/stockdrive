@@ -11,6 +11,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:template": "node scripts/test-template.mjs",
+    "test:guardado": "node scripts/test-guardado.mjs",
     "build:cliente": "node scripts/build-cliente.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },

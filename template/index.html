@@ -1440,6 +1440,9 @@ let S = {
   ventasPeriod:'mes', ventasDetail:null,
 };
 let fData={}, fExp=[], fPhotos=[], fStorageToDelete=[];
+let fNewId=null;     // identifica el formulario abierto; al añadir es también el id del vehículo nuevo
+let fRecargar=null;  // formulario con un guardado a medias: al salir de él se recargan los datos
+let _guardandoVehiculo=false, _guardandoVenta=false, _ventaFallida=false;
 let _saleStep=1, _saleVehicleId=null, _saleData={};
 let dragSrcIdx = null;
 let _webEvCache = null;
@@ -1483,6 +1486,9 @@ const STATUS_LABEL = { en_preparacion:'En preparación', disponible:'Disponible'
 const STATUS_BADGE  = { en_preparacion:'badge-prep', disponible:'badge-available', reservado:'badge-reserved', vendido:'badge-sold' };
 const EXP_CATS = ['Entrada en stock', 'Mantenimiento', 'Salida de venta', 'Garantía'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+// UUID v4. No usa crypto.randomUUID porque no existe en páginas sin https (panel abierto por la red local).
+const newUuid = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+  (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16));
 
 // ─── LOADING ──────────────────────────────────────────────────
 function setLoading(on, text) {
@@ -1835,6 +1841,7 @@ function _removeFloatingBack() {
 }
 function render() {
   const app = document.getElementById('app'); if (!app) return;
+  if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
     _removeFloatingBack();
     if (!document.getElementById('homeShell')) {
@@ -2100,6 +2107,7 @@ function initForm(v) {
     : [{id:uid(),concept:'',amount:'',categoria:''}];
   fPhotos          = v && v.photos ? [...v.photos] : [];
   fStorageToDelete = [];
+  fNewId           = newUuid();
 }
 
 function renderForm() {
@@ -3710,7 +3718,7 @@ function closeVentasDetail() {
 }
 
 function redownloadContrato(saleId) {
-  const s=ventasCache.find(x=>x.id===saleId);
+  const s=ventasCache.find(x=>String(x.id)===String(saleId)); // el id de la venta puede ser un número y aquí llega como texto
   if(!s){toast('No se encontraron los datos de la venta',3000,'error');return;}
   const v=vehiclesCache.find(x=>x.id===s.vehiculo_id)||{
     id:s.vehiculo_id||s.id, brand:s.marca, model:s.modelo,
@@ -4679,12 +4687,13 @@ function dataURLtoBlob(dataURL) {
   return new Blob([arr],{type:mime});
 }
 
-async function uploadPendingPhotos(vehiculoId) {
-  const pending = fPhotos
+async function uploadPendingPhotos(vehiculoId, fotos) {
+  const pending = fotos
     .map((p, idx) => ({ p, idx }))
     .filter(({ p }) => typeof p === 'object' && p !== null);
   if (!pending.length) return;
-  await Promise.all(pending.map(async ({ p, idx }) => {
+  // Se espera a que terminen todas: si falla alguna, al reintentar solo se suben las que faltan.
+  const res = await Promise.allSettled(pending.map(async ({ p, idx }) => {
     const ts   = Date.now();
     const rand = Math.random().toString(36).slice(2, 8);
     const path = `vehiculos/${vehiculoId}/${ts}_${rand}.jpg`;
@@ -4695,8 +4704,10 @@ async function uploadPendingPhotos(vehiculoId) {
     });
     if (error) throw error;
     const { data: urlData } = sb.storage.from(CLIENT_CONFIG.bucket).getPublicUrl(path);
-    fPhotos[idx] = urlData.publicUrl;
+    fotos[idx] = urlData.publicUrl;
   }));
+  const fallo = res.find(r => r.status === 'rejected');
+  if (fallo) throw fallo.reason;
 }
 
 function buildVehicleRow(d, isSold, fotos) {
@@ -4732,7 +4743,24 @@ function buildVehicleRow(d, isSold, fotos) {
   };
 }
 
+// Sustituye los gastos de un vehículo. Los antiguos se borran solo cuando los nuevos ya están guardados.
+async function guardarGastos(vid, expenses) {
+  const {data:antiguos,error:ge}=await sb.from('gastos').select('id').eq('vehiculo_id',vid);
+  if(ge) throw ge;
+  if(expenses.length){
+    const {error:ee}=await sb.from('gastos').insert(expenses.map(e=>({vehiculo_id:vid,concepto:e.concept,importe:e.amount,categoria:e.categoria})));
+    if(ee) throw ee;
+  }
+  if(antiguos.length){
+    const {error:de}=await sb.from('gastos').delete().in('id',antiguos.map(g=>g.id));
+    if(de) throw errorConAviso('No se han podido quitar los gastos anteriores: pueden verse gastos repetidos. Pulsa guardar otra vez para corregirlo.');
+  }
+}
+// Error cuyo texto ya está listo para mostrarse tal cual.
+function errorConAviso(texto) { return Object.assign(new Error(texto),{aviso:true}); }
+
 async function saveVehicle() {
+  if (_guardandoVehiculo) return;
   const form=document.getElementById('vForm'); if(!form) return;
   const d={}; form.querySelectorAll('[name]').forEach(el=>d[el.name]=el.value);
   if (!d.brand?.trim()||!d.model?.trim()||!d.year) { toast('Completa: marca, modelo y año',3500,'error'); return; }
@@ -4744,59 +4772,55 @@ async function saveVehicle() {
     if (!confirm(`Hay ${expWithConceptNoAmount.length === 1 ? 'un gasto' : expWithConceptNoAmount.length + ' gastos'} con concepto pero sin importe: ${names}.\n\n¿Guardar con importe 0 €?`)) return;
   }
   const expenses   = fExp.filter(e=>e.concept||e.amount).map(e=>({concept:(e.concept||'').trim(),amount:+e.amount||0,categoria:e.categoria||null}));
-  const hasPending = fPhotos.some(p => typeof p === 'object' && p !== null);
+  // Se fijan aquí para que cambiar de pantalla durante el guardado no los altere.
+  const isNew=!S.editId, vid=S.editId||fNewId, prevStatus=fData.status;
+  const fotos=fPhotos, fotosABorrar=fStorageToDelete;
+  const hasPending = fotos.some(p => typeof p === 'object' && p !== null);
+  let creado=false;
 
+  _guardandoVehiculo=true;
   const saveBtn=document.getElementById('saveBtn'); if(saveBtn) saveBtn.disabled=true;
-  setLoading(true, hasPending ? 'Subiendo fotos...' : (S.editId?'Guardando cambios...':'Añadiendo vehículo...'));
+  setLoading(true, hasPending ? 'Subiendo fotos...' : (isNew?'Añadiendo vehículo...':'Guardando cambios...'));
 
   try {
-    if (S.editId) {
-      // Borrar del Storage las fotos eliminadas
-      if (fStorageToDelete.length) {
-        await sb.storage.from(CLIENT_CONFIG.bucket).remove(fStorageToDelete);
-        fStorageToDelete = [];
-      }
-      // Subir fotos nuevas con el ID ya conocido
-      if (hasPending) {
-        setLoading(true,'Subiendo fotos...');
-        await uploadPendingPhotos(S.editId);
-        setLoading(true,'Guardando cambios...');
-      }
-      const {error:ve}=await sb.from('vehiculos').update(buildVehicleRow(d,isSold,fPhotos)).eq('id',S.editId);
+    fRecargar=fNewId;
+    if (isNew) {
+      // Siempre con el mismo id: un reintento actualiza este vehículo en vez de crear otro.
+      // Las fotos pendientes van después, cuando el vehículo ya existe.
+      const {error:ve}=await sb.from('vehiculos').upsert({id:vid,...buildVehicleRow(d,isSold,fotos.filter(p=>typeof p==='string'))});
       if(ve) throw ve;
-      await sb.from('gastos').delete().eq('vehiculo_id',S.editId);
-      if(expenses.length){
-        const {error:ee}=await sb.from('gastos').insert(expenses.map(e=>({vehiculo_id:S.editId,concepto:e.concept,importe:e.amount,categoria:e.categoria})));
-        if(ee) throw ee;
-      }
-      const prevV=vehiclesCache.find(v=>v.id===S.editId);
-      if(prevV&&prevV.status!==d.status){
-        await sb.from('historial_estados').insert({vehiculo_id:S.editId,estado_anterior:prevV.status,estado_nuevo:d.status,nota:formatSC(prevV.status,d.status)});
-      }
-    } else {
-      // INSERT con solo las fotos ya guardadas (strings); las pendientes van después de tener el ID
-      const fotosStr = fPhotos.filter(p => typeof p === 'string');
-      const {data:newRow,error:ve}=await sb.from('vehiculos').insert(buildVehicleRow(d,isSold,fotosStr)).select().single();
-      if(ve) throw ve;
-      const vid=newRow.id;
-      // Subir fotos pendientes y actualizar fotos en BD si las hay
-      if (hasPending) {
-        await uploadPendingPhotos(vid);
-        await sb.from('vehiculos').update({fotos:fPhotos,updated_at:new Date().toISOString()}).eq('id',vid);
-      }
-      if(expenses.length){
-        const {error:ee}=await sb.from('gastos').insert(expenses.map(e=>({vehiculo_id:vid,concepto:e.concept,importe:e.amount,categoria:e.categoria})));
-        if(ee) throw ee;
-      }
-      await sb.from('historial_estados').insert({vehiculo_id:vid,estado_anterior:null,estado_nuevo:d.status||'disponible',nota:`Añadido al stock como "${STATUS_LABEL[d.status||'disponible']}"`});
+      creado=true;
     }
+    if (hasPending) {
+      await uploadPendingPhotos(vid,fotos);
+      setLoading(true,'Guardando cambios...');
+    }
+    if (!isNew || hasPending) {
+      const {error:ve}=await sb.from('vehiculos').update(isNew?{fotos,updated_at:new Date().toISOString()}:buildVehicleRow(d,isSold,fotos)).eq('id',vid);
+      if(ve) throw ve;
+    }
+    await guardarGastos(vid,expenses);
+    if (isNew) {
+      const {error:he}=await sb.from('historial_estados').insert({vehiculo_id:vid,estado_anterior:null,estado_nuevo:d.status||'disponible',nota:`Añadido al stock como "${STATUS_LABEL[d.status||'disponible']}"`});
+      if(he) throw he;
+    } else if (prevStatus && prevStatus!==d.status) {
+      const {error:he}=await sb.from('historial_estados').insert({vehiculo_id:vid,estado_anterior:prevStatus,estado_nuevo:d.status,nota:formatSC(prevStatus,d.status)});
+      if(he) throw he;
+    }
+    // Todo guardado: ya se pueden borrar del Storage las fotos quitadas. Si falla, solo queda un archivo sin usar.
+    if (fotosABorrar.length) {
+      const {error:se}=await sb.storage.from(CLIENT_CONFIG.bucket).remove(fotosABorrar);
+      if(se) console.warn('No se pudieron borrar del Storage las fotos quitadas:', se.message||se);
+    }
+    fRecargar=null;
     await loadData();
-    toast(S.editId?'Vehículo actualizado':'Vehículo añadido al stock',3500,'success');
+    toast(isNew?'Vehículo añadido al stock':'Vehículo actualizado',3500,'success');
     showDash();
   } catch(err) {
-    toast('Error al guardar: '+(err.message||err),4000,'error');
+    const extra=creado?'. El vehículo ya se ha creado: pulsa guardar otra vez para completarlo.':'';
+    toast(err.aviso?err.message:'Error al guardar: '+(err.message||err)+extra,err.aviso||creado?8000:4000,'error');
     if(saveBtn) saveBtn.disabled=false;
-  } finally { setLoading(false); }
+  } finally { _guardandoVehiculo=false; setLoading(false); }
 }
 
 // ─── DESTACAR ────────────────────────────────────────────────
@@ -4884,15 +4908,39 @@ function changeStatus(id, newSt) {
   if(newSt==='vendido'){openSoldModal(id);return;}
   doChangeStatus(id,v.status,newSt,null,null);
 }
+// Guarda la venta y devuelve su id. Recuerda qué ventas tenía ya el vehículo antes del primer
+// intento: si al reintentar aparece otra, es la del intento anterior y se actualiza en vez de duplicarla.
+const _claveVenta = id => 'stockdrive_venta_'+id;
+async function guardarVenta(id, fila) {
+  const {data,error}=await sb.from('ventas').select('id').eq('vehiculo_id',id); if(error) throw error;
+  const ids=data.map(x=>String(x.id));
+  let previas=JSON.parse(sessionStorage.getItem(_claveVenta(id))||'null');
+  if(!previas){ previas=ids; sessionStorage.setItem(_claveVenta(id),JSON.stringify(previas)); }
+  const aMedias=ids.find(x=>!previas.includes(x));
+  if(aMedias){
+    const {error:ue}=await sb.from('ventas').update(fila).eq('id',aMedias); if(ue) throw ue;
+    return aMedias;
+  }
+  const {data:nueva,error:ie}=await sb.from('ventas').insert(fila).select('id').single(); if(ie) throw ie;
+  return nueva.id;
+}
+// Falló marcar el vehículo como vendido. Si en realidad quedó marcado (solo se perdió la respuesta) no hace
+// nada; si no, elimina la venta recién creada y lanza el error.
+async function deshacerVenta(id, ventaId, motivo) {
+  const {data,error}=await sb.from('vehiculos').select('estado').eq('id',id).single();
+  if(!error&&data.estado==='vendido') return;
+  const {error:de}=error?{error}:await sb.from('ventas').delete().eq('id',ventaId);
+  if(de) throw errorConAviso('⚠️ La venta está guardada, pero no se ha podido confirmar que el vehículo figure como vendido. Pulsa "Confirmar venta" otra vez para terminar: no se duplicará.');
+  sessionStorage.removeItem(_claveVenta(id));
+  throw motivo;
+}
+// Devuelve true si el cambio ha quedado guardado.
 async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=null) {
   setLoading(true,'Actualizando estado...');
   const vOrig = vehiclesCache.find(x=>x.id===id); // capturar antes del reload
   try {
-    const upd={estado:newSt,updated_at:new Date().toISOString()};
-    if(newSt==='vendido'){upd.precio_venta_final=salePrice||null;upd.fecha_venta=saleDate||null;}
-    const {error:ve}=await sb.from('vehiculos').update(upd).eq('id',id); if(ve) throw ve;
-    const nota=formatSC(oldSt,newSt)+(salePrice?' · '+eur(salePrice):'');
-    const {error:he}=await sb.from('historial_estados').insert({vehiculo_id:id,estado_anterior:oldSt,estado_nuevo:newSt,nota}); if(he) throw he;
+    // La venta va primero: si falla, el vehículo no se toca.
+    let ventaId=null;
     if(newSt==='vendido'&&buyerData&&vOrig){
       const c=calc(vOrig);
       const actualMargin=salePrice?(salePrice-c.totalCost):c.margin;
@@ -4903,7 +4951,7 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
         const s=saleDate?new Date(saleDate+'T12:00:00'):new Date();
         return Math.max(0,Math.floor((s-e)/86400000));
       })();
-      const {error:sae}=await sb.from('ventas').insert({
+      ventaId=await guardarVenta(id,{
         vehiculo_id:id, marca:vOrig.brand, modelo:vOrig.model, matricula:vOrig.matricula||null,
         precio_venta:salePrice||null, precio_compra:+vOrig.purchasePrice||null,
         coste_total:c.totalCost||null, margen:actualMargin||null,
@@ -4913,16 +4961,24 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
         fecha_venta:saleDate?new Date(saleDate+'T12:00:00').toISOString():new Date().toISOString(),
         numero_contrato:contractNum,
       });
-      if(sae){
-        console.error('Error al guardar venta:', sae);
-        toast('⚠️ Venta confirmada pero no guardada en el historial: '+(sae.message||sae.code||'error')+'  →  Ejecuta el SQL de la tabla "ventas" en Supabase.', 8000, 'error');
-      }
     }
+    const upd={estado:newSt,updated_at:new Date().toISOString()};
+    if(newSt==='vendido'){upd.precio_venta_final=salePrice||null;upd.fecha_venta=saleDate||null;}
+    const {error:ve}=await sb.from('vehiculos').update(upd).eq('id',id);
+    if(ve){ if(ventaId===null) throw ve; await deshacerVenta(id,ventaId,ve); }
+    if(ventaId!==null) sessionStorage.removeItem(_claveVenta(id));
+    const nota=formatSC(oldSt,newSt)+(salePrice?' · '+eur(salePrice):'');
+    const {error:he}=await sb.from('historial_estados').insert({vehiculo_id:id,estado_anterior:oldSt,estado_nuevo:newSt,nota});
     if(newSt==='vendido'&&buyerData){S.view='home';S.homeTab='ventas';syncSidebarActive('ventas');}
     await loadData();
     toast(`Estado actualizado a "${STATUS_LABEL[newSt]}"`,3000,'success');
+    if(he) toast('El cambio está guardado, pero no se ha podido anotar en el historial del vehículo.',6000,'error');
     render();
-  } catch(err) { toast('Error: '+(err.message||err),4000,'error'); }
+    return true;
+  } catch(err) {
+    toast(err.aviso?err.message:'Error: '+(err.message||err),err.aviso?10000:4000,'error');
+    return false;
+  }
   finally { setLoading(false); }
 }
 
@@ -4945,6 +5001,10 @@ function openSoldModal(id) {
 function closeSoldModal() {
   S.soldTargetId=null; _saleVehicleId=null;
   document.getElementById('soldModal').classList.add('hidden');
+  if(_ventaFallida){ // se abandona una venta que falló: mostrar lo que haya quedado guardado
+    _ventaFallida=false;
+    if(S.view==='form') fRecargar=fNewId; else loadData();
+  }
 }
 function _renderSaleModal() {
   const title = document.getElementById('soldModalTitle');
@@ -5094,12 +5154,18 @@ function _saleStep2Next() {
   _saleStep=3; _renderSaleModal();
 }
 async function _confirmSale() {
+  if(_guardandoVenta) return;
   const id=_saleVehicleId; if(!id) return;
   const v=vehiclesCache.find(x=>x.id===id); if(!v) return;
   const price=+_saleData.price||null;
   const date=_saleData.date||null;
   const buyerData={name:_saleData.name,dni:_saleData.dni,addr:_saleData.addr||'',payMethod:_saleData.payMethod||'',tipoIva:_saleData.tipoIva||'rebu'};
-  await doChangeStatus(id,v.status,'vendido',price,date,buyerData);
+  _guardandoVenta=true;
+  let ok=false;
+  try { ok=await doChangeStatus(id,v.status,'vendido',price,date,buyerData); }
+  finally { _guardandoVenta=false; }
+  _ventaFallida=!ok;
+  if(!ok) return; // la ventana sigue abierta con los datos escritos para reintentar; sin venta no hay contrato
   closeSoldModal();
   toast('✓ Venta registrada correctamente',3000,'success');
   const _pdfDlg=document.createElement('div');
