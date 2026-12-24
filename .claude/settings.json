@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "defaultMode": "plan",
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Bash(git push *)",
+      "Bash(supabase *)",
+      "Bash(npx supabase *)",
+      "Edit(/demo/index.html)",
+      "Edit(/public/demo/**)",
+      "Edit(/public/template/**)"
+    ]
+  }
+}
