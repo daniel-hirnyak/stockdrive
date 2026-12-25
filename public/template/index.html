@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --primary: #16255C;
@@ -35,13 +36,7 @@
   --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
   --r: 8px;
   --r-lg: 12px;
-  --sidebar-width: 220px;
-  --sidebar-bg: #0F172A;
-  --sidebar-text: rgba(255,255,255,0.7);
-  --sidebar-text-active: #ffffff;
-  --sidebar-accent: #3B82F6;
-  --sidebar-hover: rgba(255,255,255,0.06);
-  --sidebar-active-bg: rgba(59,130,246,0.15);
+  --sidebar-width: 232px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
@@ -75,7 +70,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .loading-text{font-size:13px;color:var(--text-2);font-weight:500}
 
 /* ── NAV ───────────────────────────────────────────────────── */
-.nav{background:var(--white);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--border)}
+#appBody > .nav{background:var(--white);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--border)}
 .nav-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer}
 .nav-sub{font-size:12px;color:#6B7280;font-weight:400;margin-top:1px}
 .nav-actions{display:flex;align-items:center;gap:8px}
@@ -356,7 +351,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   .filter-bar{flex-direction:column;align-items:stretch}
   .search-inp{width:100%}
   .fgrid{grid-template-columns:repeat(2,1fr)}
-  .nav{padding:0 16px}
+  #appBody > .nav{padding:0 16px}
   .page-header{flex-direction:column}
   .nav-actions .btn-sm span{display:none}
   .metrics.four-col{grid-template-columns:repeat(2,1fr)}
@@ -973,23 +968,21 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 }
 
 /* ── HIDE OLD TOP NAV ───────────────────────────────────────── */
-.nav{display:none!important}
+#appBody > .nav{display:none!important}
 
 /* ── SIDEBAR ────────────────────────────────────────────────── */
-#appSidebar{width:var(--sidebar-width);min-width:var(--sidebar-width);background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow:hidden}
-#sidebarLogo{display:flex;align-items:center;gap:10px;padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:8px}
-#sidebarBrandName{font-size:15px;font-weight:700;color:#fff;line-height:1.2}
-#sidebarClientName{font-size:11px;color:var(--sidebar-text);line-height:1.2;margin-top:1px}
-#sidebarNav{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 10px;overflow-y:auto;padding-bottom:4px}
-#sidebarFooter{display:flex;flex-direction:column;gap:2px;padding:8px 10px 16px;border-top:1px solid rgba(255,255,255,0.08)}
-.sidebar-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;background:transparent;color:var(--sidebar-text);font-size:13px;font-weight:500;cursor:pointer;width:100%;text-align:left;transition:background .15s,color .15s;font-family:inherit}
-.sidebar-nav-item:hover{background:var(--sidebar-hover);color:var(--sidebar-text-active)}
-.sidebar-nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-text-active)}
-.sidebar-nav-item svg{flex-shrink:0;opacity:0.8}
-.sidebar-nav-item.active svg{opacity:1;stroke:var(--sidebar-accent)}
-.sidebar-nav-item.active .snav-icon{color:var(--sidebar-accent)}
-.snav-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);padding:14px 16px 4px}
-#sidebarNav button~.snav-label{margin-top:20px;border-top:1px solid rgba(255,255,255,.08)}
+#appSidebar{box-sizing:border-box;width:var(--sidebar-width);padding:24px 16px;background:var(--sd-fondo);display:flex;flex-direction:column;gap:4px;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+#appSidebar > *{flex:none}
+#sidebarLogo{display:flex;align-items:center;gap:10px;padding:0 12px 16px}
+#sidebarLogo img{flex:none;width:32px;height:32px;border-radius:8px}
+#sidebarBrandName{min-width:0;font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+#sidebarClientName{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--sd-gris-2);overflow-wrap:anywhere}
+:where(#appSidebar) .nav{background:transparent}
+#appSidebar .nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border:0;border-radius:10px;text-align:left}
+#appSidebar .nav[aria-current=page]{background:var(--sd-menu);font-weight:600}
+#sidebarStock{margin-left:auto;color:var(--sd-gris);font-size:14px;font-weight:400}
+.sidebar-sep{height:10px}
+#appSidebar > .sidebar-hueco{flex:1 1 0%;min-height:24px}
 .settings-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
 .settings-tab{padding:10px 16px;font-size:13px;font-weight:500;color:var(--text-2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit;transition:color .15s}
 .settings-tab:hover{color:var(--text)}
@@ -1001,8 +994,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .settings-logo-placeholder{width:52px;height:52px;border-radius:10px;background:var(--bg);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-2)}
 .settings-modal-body{padding:20px 22px;max-height:calc(80vh - 60px);overflow-y:auto}
 #settingsModal .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-height:90vh;overflow-y:auto;border-radius:16px;max-width:520px;width:calc(100% - 32px)}
-.sidebar-action-btn{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.7);font-size:12px;font-weight:500;width:100%;text-align:left;cursor:pointer;transition:background .15s,color .15s;font-family:inherit}
-.sidebar-action-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 
 /* ── MOBILE HEADER ─────────────────────────────────────────── */
 #mobileHeader{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:#FFFFFF;border-bottom:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(0,0,0,.06);z-index:200;align-items:center;justify-content:space-between;padding:0 8px}
@@ -1030,33 +1021,33 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 #mobileActionsMenu.open .maction-item:nth-child(2){transition-delay:60ms}
 #mobileActionsMenu.open .maction-item:nth-child(3){transition-delay:120ms}
 @media(min-width:1101px){#mobileHeader,#mobileOverlay,#mobileHamburgerMenu,#mobileActionsMenu{display:none!important}}
-.sidebar-action-btn svg{flex-shrink:0}
 
 /* ── APP BODY: content right of sidebar ─────────────────────── */
 #appBody{margin-left:var(--sidebar-width);min-height:100vh;display:flex;flex-direction:column}
 
 /* ── MOBILE BOTTOM NAV ─────────────────────────────────────── */
-#bottomNav{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:calc(100vw - 48px);max-width:calc(100vw - 32px);background:#FFFFFF;border-radius:9999px;padding:8px;box-shadow:0 4px 24px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.06);align-items:center;justify-content:center;gap:4px;z-index:150}
-.bnav-item{display:flex;align-items:center;justify-content:center;gap:0;flex:1;border-radius:9999px;border:none;background:transparent;cursor:pointer;height:48px;transition:background .2s ease;color:#94A3B8;font-family:inherit;padding:10px 0}
-.bnav-item.active{background:#16255C;color:#FFFFFF;padding:10px 16px;gap:8px}
-.bnav-item svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0;display:block}
-.bnav-label{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;max-width:0;width:0;opacity:0;margin:0;padding:0;pointer-events:none}
-.bnav-item.active .bnav-label{opacity:1;width:auto;max-width:120px;overflow:visible}
+#bottomNav,#bottomNavFondo{display:none}
+#bottomNavFondo{position:fixed;left:0;right:0;bottom:0;height:104px;z-index:149;pointer-events:none;background:linear-gradient(to top,#FFFFFF 30%,rgba(255,255,255,0))}
+#bottomNav{position:fixed;left:12px;right:12px;bottom:18px;z-index:150;box-sizing:border-box;padding:5px;border-radius:32px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(18,22,31,.16),0 0 0 1px rgba(18,22,31,.05)}
+#bottomNav > div{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#bnavPastilla{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:27px;background:var(--sd-azul-2);transition:transform .4s var(--sd-curva)}
+#bottomNav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:54px;padding:0;border:0;border-radius:27px;background:transparent;font-size:12px;font-weight:600;color:var(--sd-gris);transition:color .2s}
+#bottomNav button[aria-current=page]{color:var(--sd-azul)}
 
 /* ── RESPONSIVE SIDEBAR: ocultar sidebar hasta 1100px ───────── */
 @media(max-width:1100px){
   #appSidebar{display:none!important}
   #appBody{margin-left:0!important}
-  #bottomNav{display:flex}
+  #bottomNav,#bottomNavFondo{display:block}
   #mobileHeader{display:flex}
-  .main{padding:72px 16px 80px}
+  .main{padding:72px 16px 112px}
 }
 /* ── RESPONSIVE SIDEBAR ─────────────────────────────────────── */
 @media(max-width:768px){
   #appSidebar{display:none}
   #appBody{margin-left:0}
-  #bottomNav{display:flex}
-  .main{padding:72px 16px 80px}
+  #bottomNav,#bottomNavFondo{display:block}
+  .main{padding:72px 16px 112px}
   #mobileHeader{display:flex}
 }
 /* ── MOBILE OVERFLOW FIX ─────────────────────────────────────── */
@@ -1076,6 +1067,96 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 #floatingBackBtn{position:fixed;top:64px;left:16px;z-index:120;opacity:0;pointer-events:none;transition:opacity .2s ease}
 #floatingBackBtn.visible{opacity:1;pointer-events:auto}
 @media(min-width:1101px){#floatingBackBtn{display:none!important}}
+
+/* StockDrive, diseño nuevo. Valores exactos del diseño aprobado: no se redondean ni se cambian. */
+/* Letra: Hanken Grotesk 400, 500 y 600, desde Google Fonts, igual que Inter hoy. Cifras: tabular-nums. */
+:root {
+  --sd-fondo: #F3F5F8;      /* fondo de la página, campos y botones suaves */
+  --sd-hoja: #FFFFFF;       /* paneles */
+  --sd-tinta: #12161F;      /* texto */
+  --sd-gris: #4A5260;       /* texto secundario */
+  --sd-gris-2: #5A6270;     /* texto menor, 14 px */
+  --sd-azul: #1447B8;       /* único color de acento */
+  --sd-azul-fuerte: #0F3691;/* al pasar por encima */
+  --sd-azul-1: #EDF2FC;     /* fila elegida, avisos */
+  --sd-azul-2: #E3EBFB;     /* filtro elegido */
+  --sd-azul-3: #BFCDEE;     /* línea apagada de la gráfica */
+  --sd-menu: #E2E8F1;       /* sección activa del menú, foto sin cargar */
+  --sd-linea: #E6E9EE;      /* separadores */
+  --sd-rojo: #B42318;       /* solo errores y borrar */
+  --sd-apagado: #8D97A6;    /* interruptor apagado */
+  --sd-curva: cubic-bezier(.22,.8,.24,1);
+}
+.sd { font-family: 'Hanken Grotesk', system-ui, sans-serif; color: var(--sd-tinta); font-variant-numeric: tabular-nums; font-size: 15px; line-height: 1.4; }
+@media (max-width: 767px) { .sd { font-size: 16px; line-height: 1.35; } }
+.sd-hoja { background: var(--sd-hoja); border-radius: 22px; padding: 24px 28px; box-sizing: border-box; }
+.sd-foto { background-size: cover; background-position: center; background-color: var(--sd-menu); }
+
+/* Piezas */
+.sd-btn-pri { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1447B8; color: #FFFFFF; font-weight: 600; }
+.sd-btn-sua { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #F3F5F8; font-weight: 600; }
+.sd-btn-redondo { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #F3F5F8; display: grid; place-items: center; }
+.sd-fila { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: 0; border: 0; border-bottom: 1px solid #E6E9EE; background: transparent; text-align: left; }
+.sd-grupo { display: flex; padding: 4px; border-radius: 13px; background: #F3F5F8; }
+.sd-segmento { flex: 1 1 auto; height: 40px; padding: 0 6px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.sd-campo { width: 100%; height: 46px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: #F3F5F8; min-width: 0; margin-top: 6px; }
+.sd-etiqueta { display: block; font-size: 14px; color: #4A5260; }
+.sd-titulo-1 { margin: 0; font-size: 32px; line-height: 44px; font-weight: 500; letter-spacing: -0.015em; }
+.sd-titulo-2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+
+/* Movimiento y estados. Las clases son las mismas que llevan los HTML de pantallas/ */
+:where(.sd) a {color:#12161F;text-decoration:none}
+:where(.sd) a:hover {color:#1447B8}
+:where(.sd) button, :where(.sd) input, :where(.sd) select, :where(.sd) textarea {font:inherit;color:inherit}
+:where(.sd) button {cursor:pointer}
+.sd :focus-visible {outline:2px solid #1447B8;outline-offset:2px}
+.sd .nav, .sd .row td, .sd .row th, .sd .seg, .sd .soft, .sd .lin {transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.sd .nav:hover, .sd .soft:hover {background:#E8ECF2;color:#12161F}
+.sd .lin:hover {background:#F6F8FB}
+.sd .row {cursor:pointer}
+.sd .row:hover td, .sd .row:hover th {background:#F6F8FB}
+.sd .row[aria-selected=true] td, .sd .row[aria-selected=true] th {background:#EDF2FC}
+.sd .t th:first-child {border-radius:14px 0 0 14px}
+.sd .t td:last-child {border-radius:0 14px 14px 0}
+.sd .pri, .sd .toca {transition:background .18s ease,transform .18s ease}
+.sd .pri:hover {background:#0F3691;color:#fff}
+.sd .pri:active, .sd .toca:active {transform:scale(.98)}
+.sd .panel {transition:width .34s cubic-bezier(.22,.8,.24,1),margin .34s cubic-bezier(.22,.8,.24,1),opacity .3s ease}
+.sd .via, .sd .hoja, .sd .pag {transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility .34s}
+.sd .pane {transition:visibility .34s}
+.sd .velo {transition:opacity .3s ease}
+.sd .aviso {transition:transform .4s cubic-bezier(.22,.8,.24,1),opacity .3s ease}
+.sd .knob {transition:transform .22s cubic-bezier(.22,.8,.24,1)}
+@keyframes sd-crece{from{transform:scaleX(0)}}
+.sd .crece {transform-origin:left;animation:sd-crece .9s cubic-bezier(.22,.8,.24,1);transition:width .55s cubic-bezier(.22,.8,.24,1)}
+@keyframes sd-aparece{from{opacity:0;transform:translateY(12px)}}
+.sd .aparece {animation:sd-aparece .38s cubic-bezier(.22,.8,.24,1)}
+@keyframes sd-onda{from{box-shadow:0 0 0 0 rgba(20,71,184,.45)}to{box-shadow:0 0 0 20px rgba(20,71,184,0)}}
+.sd .onda {animation:sd-onda .9s ease-out}
+@keyframes sd-cam0{from{opacity:.15}}
+@keyframes sd-cam1{from{opacity:.15}}
+.sd .cam0 {animation:sd-cam0 .28s ease-out}
+.sd .cam1 {animation:sd-cam1 .28s ease-out}
+@keyframes sd-lis0{from{opacity:0;transform:translateY(6px)}}
+@keyframes sd-lis1{from{opacity:0;transform:translateY(6px)}}
+.sd .lis0 {animation:sd-lis0 .26s cubic-bezier(.22,.8,.24,1)}
+.sd .lis1 {animation:sd-lis1 .26s cubic-bezier(.22,.8,.24,1)}
+.sd .pleg {display:grid;transition:grid-template-rows .34s cubic-bezier(.22,.8,.24,1),opacity .22s ease}
+.sd .pleg>div {overflow:hidden;min-height:0}
+.sd .chk {transition:background .18s ease,box-shadow .18s ease}
+.sd .chk svg {transition:opacity .16s ease,transform .22s cubic-bezier(.22,.8,.24,1)}
+@keyframes sd-late{to{box-shadow:0 0 0 26px rgba(20,71,184,0)}}
+.sd .late {box-shadow:0 0 0 0 rgba(20,71,184,.4);animation:sd-late 1.3s ease-out infinite}
+@keyframes sd-trazo{from{stroke-dashoffset:30}}
+.sd .trazo {stroke-dasharray:30;animation:sd-trazo .6s .15s ease-out backwards}
+.sd .sb {scrollbar-width:none}
+.sd .sb::-webkit-scrollbar {display:none}
+.sd .luz {scroll-snap-type:x mandatory}
+.sd .dlg {transition:transform .28s cubic-bezier(.22,.8,.24,1)}
+.sd .texto {field-sizing:content;appearance:none;-webkit-appearance:none}
+@media (prefers-reduced-motion:reduce){
+.sd * {transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1125,65 +1206,56 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 <div id="appContainer" class="hidden">
 
   <!-- ── SIDEBAR ──────────────────────────────────────────────── -->
-  <aside id="appSidebar">
+  <nav id="appSidebar" class="sd" aria-label="Principal">
     <div id="sidebarLogo">
-      <!-- Logo del PRODUCTO StockDrive — nunca se modifica desde Settings -->
-      <img src="../assets/logo.png" alt="StockDrive" style="width:32px;height:32px;object-fit:contain;border-radius:6px;">
-      <div>
-        <!-- Nombre del PRODUCTO — nunca se modifica desde Settings -->
-        <div id="sidebarBrandName">StockDrive</div>
-        <!-- Nombre del NEGOCIO CLIENTE — sí se actualiza desde Settings -->
-        <div id="sidebarClientName"></div>
-      </div>
+      <!-- Logo y nombre del PRODUCTO StockDrive: nunca se modifican desde Settings -->
+      <img src="../assets/logo.png" alt="">
+      <span id="sidebarBrandName">StockDrive
+        <!-- Nombre del NEGOCIO CLIENTE: sí se actualiza desde Settings -->
+        <span id="sidebarClientName"></span>
+      </span>
     </div>
-    <div id="sidebarNav">
-      <div class="snav-label">Gestión</div>
-      <button class="sidebar-nav-item active" data-tab="metricas" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-        <span>Inicio</span>
-      </button>
-      <button class="sidebar-nav-item" data-tab="stock" onclick="setHomeTab('stock');syncSidebarActive('stock')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
-        <span>Vehículos</span>
-      </button>
-      <button class="sidebar-nav-item" data-tab="ventas" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-        <span>Ventas</span>
-      </button>
-
-      <div class="snav-label">Presencia online</div>
-      <button class="sidebar-nav-item" data-tab="web" onclick="setHomeTab('web');syncSidebarActive('web')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>
-        <span>Rendimiento web</span>
-      </button>
-      <button class="sidebar-nav-item" onclick="window.open(CLIENT_CONFIG.catalogUrl,'_blank')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-        <span>Catálogo online</span>
-      </button>
-
-      <div class="snav-label">Acciones rápidas</div>
-      <div style="padding:0 6px;display:flex;flex-direction:column;gap:6px;padding-bottom:8px">
-        <button class="sidebar-action-btn" onclick="showAddForm()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-          Añadir vehículo
-        </button>
-        <button class="sidebar-action-btn" onclick="openSoldModal(null)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/></svg>
-          Registrar venta
-        </button>
-      </div>
-    </div>
-    <div id="sidebarFooter">
-      <button class="sidebar-nav-item" data-action="settings" onclick="openSettingsModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Ajustes</span>
-      </button>
-      <button class="sidebar-nav-item" data-action="logout" id="sidebarLogout" onclick="handleLogout()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
-        <span>Cerrar sesión</span>
-      </button>
-    </div>
-  </aside>
+    <button type="button" class="nav" data-tab="metricas" aria-current="page" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg>
+      Inicio
+    </button>
+    <div class="sidebar-sep"></div>
+    <button type="button" class="nav" data-tab="stock" aria-current="false" onclick="setHomeTab('stock');syncSidebarActive('stock')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5v-3l2-1 1.8-3.6A1.5 1.5 0 0 1 7.6 5h4.6a1.5 1.5 0 0 1 1.2.6L16 9.2l1.5.8v3.5h-2M8 13.5h4"/><circle cx="6" cy="13.8" r="1.7"/><circle cx="14" cy="13.8" r="1.7"/></svg>
+      Vehículos
+      <span id="sidebarStock"></span>
+    </button>
+    <button type="button" class="nav" data-tab="ventas" aria-current="false" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h7l3.5 3.5V17H5zM8 9.5h4.5M8 13h4.5"/></svg>
+      Ventas
+    </button>
+    <button type="button" class="nav" data-tab="web" aria-current="false" onclick="setHomeTab('web');syncSidebarActive('web')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3 4.6 3 7.2s-.6 5-3 7.2c-2.4-2.2-3-4.6-3-7.2s.6-5 3-7.2z"/></svg>
+      Mi web
+    </button>
+    <button type="button" class="nav" onclick="window.open(CLIENT_CONFIG.catalogUrl,'_blank')">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      Catálogo online
+    </button>
+    <div class="sidebar-sep"></div>
+    <button type="button" class="nav" onclick="showAddForm()">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
+      Añadir vehículo
+    </button>
+    <button type="button" class="nav" onclick="openSoldModal(null)">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round" stroke-linejoin="round"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/></svg>
+      Registrar venta
+    </button>
+    <div class="sidebar-hueco"></div>
+    <button type="button" class="nav" data-action="settings" onclick="openSettingsModal()">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
+      Ajustes
+    </button>
+    <button type="button" class="nav" data-action="logout" id="sidebarLogout" onclick="handleLogout()">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+      Cerrar sesión
+    </button>
+  </nav>
 
   <!-- ── CONTENT AREA ──────────────────────────────────────────── -->
   <div id="appBody">
@@ -1211,23 +1283,27 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   </div>
 
   <!-- ── MOBILE BOTTOM NAV ─────────────────────────────────────── -->
-  <nav id="bottomNav">
-    <button class="bnav-item active" data-tab="metricas" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span class="bnav-label">Inicio</span>
-    </button>
-    <button class="bnav-item" data-tab="stock" onclick="setHomeTab('stock');syncSidebarActive('stock')">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
-      <span class="bnav-label">Vehículos</span>
-    </button>
-    <button class="bnav-item" data-tab="ventas" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      <span class="bnav-label">Ventas</span>
-    </button>
-    <button class="bnav-item" data-tab="web" onclick="setHomeTab('web');syncSidebarActive('web')">
-      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>
-      <span class="bnav-label">Web</span>
-    </button>
+  <div id="bottomNavFondo" aria-hidden="true"></div>
+  <nav id="bottomNav" class="sd" aria-label="Principal">
+    <div>
+      <div id="bnavPastilla" aria-hidden="true"></div>
+      <button type="button" data-tab="metricas" aria-current="page" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg>
+        Inicio
+      </button>
+      <button type="button" data-tab="stock" aria-current="false" onclick="setHomeTab('stock');syncSidebarActive('stock')">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5v-3l2-1 1.8-3.6A1.5 1.5 0 0 1 7.6 5h4.6a1.5 1.5 0 0 1 1.2.6L16 9.2l1.5.8v3.5h-2M8 13.5h4"/><circle cx="6" cy="13.8" r="1.7"/><circle cx="14" cy="13.8" r="1.7"/></svg>
+        Vehículos
+      </button>
+      <button type="button" data-tab="ventas" aria-current="false" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h7l3.5 3.5V17H5zM8 9.5h4.5M8 13h4.5"/></svg>
+        Ventas
+      </button>
+      <button type="button" data-tab="web" aria-current="false" onclick="setHomeTab('web');syncSidebarActive('web')">
+        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3 4.6 3 7.2s-.6 5-3 7.2c-2.4-2.2-3-4.6-3-7.2s.6-5 3-7.2z"/></svg>
+        Mi web
+      </button>
+    </div>
   </nav>
 
 
@@ -1389,6 +1465,95 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
+// StockDrive: los gestos y animaciones que no se pueden hacer solo con CSS.
+// JavaScript normal, sin librerías. Cópialo tal cual al panel; los tiempos y curvas son los aprobados.
+const SDMov = (() => {
+  const CURVA = 'cubic-bezier(.22,.8,.24,1)';
+  const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Hoja del móvil: se arrastra por el asa y se cierra si baja más del 35 % o con un golpe rápido.
+  function hoja(el, alCerrar, asa = '[data-asa]') {
+    let d = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button || !e.target.closest(asa)) return;
+      d = { y: e.clientY, t: e.timeStamp, alto: el.offsetHeight }; el.style.transition = 'none';
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    el.addEventListener('pointermove', (e) => { if (d) { const y = e.clientY - d.y; el.style.transform = `translateY(${y > 0 ? y : y * .2}px)`; } });
+    const fin = (e) => {
+      if (!d) return;
+      const y = e.clientY - d.y, vel = y / Math.max(1, e.timeStamp - d.t), cierra = e.type === 'pointerup' && (y > d.alto * .35 || (vel > .5 && y > 30));
+      d = null; el.style.transition = ''; el.style.transform = cierra ? 'translateY(105%)' : 'translateY(0)'; if (cierra) alCerrar();
+    };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  }
+
+  // Cambiar de sección con el dedo. marco: ventana visible; via: tira con las secciones en fila; ind: pastilla de la barra.
+  // Pasada media pantalla cambia; si no, vuelve. Un golpe rápido también cambia. El scroll vertical no se toca.
+  function secciones(marco, via, ind, { total, alCambiar }) {
+    let sec = 0, d = null, acaba = 0;
+    const coloca = (x, suave) => {
+      const t = suave && !quieto() ? `transform .4s ${CURVA}` : 'none';
+      via.style.transition = t; via.style.transform = `translateX(${-x * marco.clientWidth}px)`;
+      if (ind) { ind.style.transition = t; ind.style.transform = `translateX(${x * 100}%)`; }
+    };
+    const ir = (i) => { sec = Math.max(0, Math.min(total - 1, i)); coloca(sec, true); alCambiar && alCambiar(sec); };
+    marco.addEventListener('dragstart', (e) => e.preventDefault());
+    marco.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('[data-quieto],input,select,textarea')) return; d = { x: e.clientX, y: e.clientY, eje: null, u: [[e.timeStamp, e.clientX]] }; });
+    marco.addEventListener('pointermove', (e) => {
+      if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.eje) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; if (Math.abs(dx) < Math.abs(dy) * 1.2) { d = null; return; } d.eje = 'x'; try { marco.setPointerCapture(e.pointerId); } catch (_) {} }
+      d.u.push([e.timeStamp, e.clientX]); if (d.u.length > 6) d.u.shift();
+      let m = -dx / marco.clientWidth; if ((sec === 0 && m < 0) || (sec === total - 1 && m > 0)) m *= .25; coloca(sec + m, false);
+    });
+    const suelta = (e) => {
+      if (!d) return; if (!d.eje) { d = null; return; }
+      const dx = e.clientX - d.x, a = d.u[0], vel = (e.clientX - a[1]) / Math.max(1, e.timeStamp - a[0]); d = null; acaba = performance.now();
+      const paso = Math.abs(dx) > marco.clientWidth / 2 || (Math.abs(vel) > .4 && Math.abs(dx) > 30 && vel * dx > 0) ? (dx < 0 ? 1 : -1) : 0;
+      ir(e.type === 'pointercancel' ? sec : sec + paso);
+    };
+    marco.addEventListener('pointerup', suelta); marco.addEventListener('pointercancel', suelta);
+    marco.addEventListener('click', (e) => { if (performance.now() - acaba < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
+    return { ir, actual: () => sec };
+  }
+
+  // Gráfica de una línea. Se dibuja la primera vez (1,1 s) y al cambiar de datos se transforma (0,48 s).
+  // Las cifras NO corren: se cambian de golpe con cifra().
+  function curva(v) {
+    const n = v.length, m = Math.max(...v) || 1, y = v.map((a) => a / m), d = [], t = [], o = [];
+    for (let i = 0; i < n - 1; i++) d.push(y[i + 1] - y[i]);
+    for (let i = 0; i < n; i++) t.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+    for (let s = 0; s <= 160; s++) { const p = s / 160 * (n - 1), i = Math.min(n - 2, Math.floor(p)), u = p - i, a = u * u, b = a * u; o.push((2 * b - 3 * a + 1) * y[i] + (b - 2 * a + u) * t[i] + (3 * a - 2 * b) * y[i + 1] + (b - a) * t[i + 1]); }
+    return o;
+  }
+  function grafica(caja, { valores, etiquetas, texto, alto = 208 }) {
+    const Y = (a) => 236 - 176 * a; let val = valores, eti = etiquetas, y = curva(val), raf = 0, entrando = false;
+    caja.style.cssText += `;position:relative;height:${alto}px;touch-action:pan-y`;
+    caja.innerHTML = `<div data-dib style="position:absolute;inset:0"><svg aria-hidden="true" viewBox="0 0 1000 240" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path data-area fill="#EDF2FC"></path><path data-linea fill="none" stroke="#1447B8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg></div>
+<div data-guia style="position:absolute;top:20px;bottom:0;width:1px;background:#B7C3DA;opacity:0"></div><div data-bola style="position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#1447B8;box-shadow:0 0 0 4px #FFFFFF"></div>
+<div data-globo style="position:absolute;opacity:0;pointer-events:none"><div style="position:absolute;bottom:18px;left:0;white-space:nowrap;padding:8px 12px;border-radius:10px;background:#12161F;color:#FFFFFF;font-size:14px;line-height:1.35"><span data-punto style="color:#C6CDD8"></span><br><span data-valor style="font-weight:600"></span></div></div>`;
+    const $ = (k) => caja.querySelector(`[data-${k}]`), linea = () => 'M' + y.map((a, i) => (i / 160 * 1000).toFixed(1) + ' ' + Y(a).toFixed(1)).join('L');
+    const traza = () => { const l = linea(); $('linea').setAttribute('d', l); $('area').setAttribute('d', 'M0 240L' + l.slice(1) + 'L1000 240Z'); };
+    const bola = (p) => ['bola', 'guia', 'globo'].forEach((k) => { $(k).style.left = p * 100 + '%'; if (k !== 'guia') $(k).style.top = Y(y[Math.round(p * 160)]) / 240 * 100 + '%'; });
+    const suave = (q) => (q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2);
+    const anima = (ms, f, fin) => { cancelAnimationFrame(raf); if (quieto()) { f(1); fin && fin(); return; } let t0 = null; const paso = (t) => { if (t0 === null) t0 = t; const q = Math.min(1, (t - t0) / ms); f(suave(q)); if (q < 1) raf = requestAnimationFrame(paso); else fin && fin(); }; raf = requestAnimationFrame(paso); };
+    const punto = (i) => { const on = i !== null, p = (on ? i : val.length - 1) / (val.length - 1); ['bola', 'guia', 'globo'].forEach((k) => { $(k).style.transition = 'left .16s ease-out, top .16s ease-out, opacity .16s ease'; }); bola(p); $('guia').style.opacity = $('globo').style.opacity = on ? 1 : 0; if (on) { $('punto').textContent = eti[i]; $('valor').textContent = texto(val[i]); $('globo').firstElementChild.style.transform = `translateX(-${p * 100}%)`; } };
+    const mueve = (e) => { if (entrando) return; const b = caja.getBoundingClientRect(); punto(Math.max(0, Math.min(val.length - 1, Math.round((e.clientX - b.left) / b.width * (val.length - 1))))); };
+    caja.addEventListener('pointermove', mueve); caja.addEventListener('pointerdown', mueve); caja.addEventListener('pointerleave', () => { if (!entrando) punto(null); });
+    traza(); bola(1);
+    return {
+      entrar() { entrando = true; anima(1100, (q) => { $('dib').style.clipPath = `inset(-14px ${((1 - q) * 100).toFixed(2)}% -2px -2%)`; bola(q); }, () => { entrando = false; $('dib').style.clipPath = ''; }); },
+      cambiar(v, e) { const y0 = y, y1 = curva(v); val = v; if (e) eti = e; anima(480, (q) => { y = y1.map((a, i) => y0[i] + (a - y0[i]) * q); traza(); bola(1); }); },
+    };
+  }
+
+  // Cambia una cifra sin que corra: aparece la nueva con un fundido corto.
+  function cifra(el, txt) { if (el.textContent === txt) return; el.textContent = txt; if (!quieto()) el.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }); }
+  // Una lista que cambia de filtro u orden: entra entera, sin escalonar.
+  function lista(el) { if (!quieto()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: CURVA }); }
+  return { hoja, secciones, curva, grafica, cifra, lista, CURVA };
+})();
+
 // ─── SUPABASE ─────────────────────────────────────────────────
 const { createClient } = supabase;
 const sb = createClient(
@@ -1690,8 +1855,12 @@ async function changePassword() {
 
 function syncSidebarActive(tab) {
   const t = tab || S.homeTab;
-  document.querySelectorAll('.sidebar-nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-  document.querySelectorAll('.bnav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('#appSidebar [data-tab], #bottomNav [data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
+  document.getElementById('bnavPastilla').style.transform = `translateX(${['metricas','stock','ventas','web'].indexOf(t) * 100}%)`;
+}
+// Coches en stock junto a "Vehículos". Sin datos cargados no se pinta nada.
+function pintarStockMenu() {
+  document.getElementById('sidebarStock').textContent = vehiclesCache.length ? num(summary().total) : '';
 }
 
 // ─── DATA LAYER ───────────────────────────────────────────────
@@ -1761,6 +1930,7 @@ async function pedirDatos() {
 function ponerDatos(datos, n) {
   vehiclesCache = datos.vehiculos; ventasCache = datos.ventas;
   _aplicada = n; _pendiente = false;
+  pintarStockMenu();
 }
 
 async function loadData() {
@@ -1912,6 +2082,7 @@ function _removeFloatingBack() {
 // Devuelve lo que se sigue cargando después de dibujar, por si hay que esperarlo.
 function render() {
   const app = document.getElementById('app'); if (!app) return;
+  pintarStockMenu();
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
   revisarPendiente();
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
