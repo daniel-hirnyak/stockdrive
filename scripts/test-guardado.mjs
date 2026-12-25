@@ -4,10 +4,11 @@
 // Supabase en memoria. No se conecta a nada.
 // Uso: npm run test:guardado — sale con código 1 si algo falla.
 //      npm run test:guardado -- --version=988b409  → mismas pruebas con el panel de esa versión de git.
+// Todas pasan dos veces: con la pantalla del ordenador (1200 px) y con la del móvil (390 px).
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,6 +20,7 @@ const html = version
 const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('createClient('));
 if (!code) { console.error('No se encuentra el código del panel.'); process.exit(1); }
 const script = new vm.Script(code, { filename: 'panel.js' });
+const ANCHO = Number(process.env.ANCHO) || 1200;
 
 const clone = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 const BUCKET = 'fotos';
@@ -126,10 +128,18 @@ class Elemento {
   setSelectionRange(...x) { this.cursor = x; }
   getContext() { return new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true }); }
 }
+// Historial del navegador: los saltos llegan después, con su aviso, y retroceder desde el principio sale del panel.
+class Historial {
+  constructor(avisar) { this.pila = [null]; this.i = 0; this.fuera = false; this.avisar = avisar; }
+  get state() { return this.pila[this.i]; }
+  pushState(x) { this.pila = [...this.pila.slice(0, this.i + 1), clone(x)]; this.i++; }
+  luego(f) { setImmediate(f); }
+  go(n) { this.luego(() => { const j = this.i + n; if (j < 0) { this.fuera = true; return; } if (j < this.pila.length) { this.i = j; this.avisar(); } }); }
+}
 const memoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 
 class Panel {
-  static async abrir(srv, sesion = memoria(), { ancho = 1200, recuerdo = memoria(), config = {} } = {}) {
+  static async abrir(srv, sesion = memoria(), { ancho = ANCHO, recuerdo = memoria(), config = {}, pasos } = {}) {
     const p = new Panel();
     p.srv = srv; p.sesion = sesion; p.recuerdo = recuerdo; p.campos = {}; p.pdfs = []; p.errores = [];
     const els = p.els = {};
@@ -152,11 +162,13 @@ class Panel {
     const { remove } = els.loadingOverlay.classList;
     els.loadingOverlay.classList.remove = (...x) => { p.esperas++; remove(...x); };
     p.periodos = ['week', 'mes', '3m', '12m'].map(period => Object.assign(new Elemento(), { dataset: { period } }));
-    p.oyentes = {};
+    p.oyentes = {}; p.presentes = {}; p.deVentana = {};
+    p.historial = new Historial(() => (p.deVentana.popstate || []).forEach(f => f({})));
+    if (pasos) { p.historial.pila = pasos; p.historial.i = pasos.length - 1; }
     const document = {
       body: p.body, title: '', visibilityState: 'visible', activeElement: null, documentElement: new Elemento(),
       // La lista nueva, su ficha y sus ventanas solo existen cuando se dibujan, y esta pantalla no las dibuja.
-      getElementById: id => (['vehResultados', 'vehFilas', 'ficha', 'delNueva'].includes(id) ? null : els[id] ??= new Elemento()), createElement: () => new Elemento(),
+      getElementById: id => (['vehResultados', 'vehFilas', 'ficha', 'delNueva', 'hoja'].includes(id) ? p.presentes[id] || null : els[id] ??= new Elemento()), createElement: () => new Elemento(),
       querySelector: () => null, querySelectorAll: q => (q === '.web-period-btn' ? p.periodos : []),
       addEventListener: (tipo, f) => (p.oyentes[tipo] ??= []).push(f), removeEventListener() {},
     };
@@ -170,7 +182,7 @@ class Panel {
       supabase: { createClient: () => srv.cliente() }, jspdf: { jsPDF },
       Chart: class { static getChart() {} destroy() {} update() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
       localStorage: recuerdo, sessionStorage: sesion, navigator: {}, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: ancho,
-      addEventListener() {}, requestAnimationFrame: f => setImmediate(f), clearTimeout() {},
+      history: p.historial, addEventListener: (tipo, f) => (p.deVentana[tipo] ??= []).push(f), removeEventListener() {}, requestAnimationFrame: f => setImmediate(f), clearTimeout() {},
       setTimeout: (f, ms = 0) => { if (ms <= 100) setImmediate(f); }, // los avisos y esperas largas no hacen falta
       // Como en el móvil por la red local: sin crypto.randomUUID.
       crypto: { getRandomValues: a => globalThis.crypto.getRandomValues(a) },
@@ -191,6 +203,7 @@ class Panel {
     else this.srv.avisarSesion('SIGNED_OUT', null);
     await this.reposo();
   }
+  async atras() { this.historial.go(-1); await this.reposo(); }
   visible(id) { return !this.els[id].classList.contains('hidden'); }
   get avisos() { return this.els.toasts ? this.els.toasts.hijos.map(t => t.textContent) : []; }
   get ventanaVenta() { return !this.els.soldModal.classList.contains('hidden'); }
@@ -212,6 +225,7 @@ function servidorConCoche({ ventaAnterior = false } = {}) {
 const listaGastos = (s, vid) => s.t.gastos.filter(g => g.vehiculo_id === vid).map(g => `${g.concepto}:${g.importe}`).sort();
 const incluye = (lista, parte) => { const l = [...lista]; return parte.every(x => { const i = l.indexOf(x); if (i < 0) return false; l.splice(i, 1); return true; }); };
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const ventanaDe = p => p.body.hijos.filter(h => h.id === 'delNueva').at(-1)?.querySelector('.dlg').innerHTML || '';
 const exigir = (cond, texto) => { if (!cond) throw new Error(texto); };
 const fotosEnteras = s => s.t.vehiculos.every(v => (v.fotos || []).every(f => typeof f === 'string' && s.archivos.has(f.replace(URL_BASE, ''))));
 
@@ -401,11 +415,10 @@ for (const esc of [anadir, editar, vender(false)]) {
 }
 // ─── Publicado en el catálogo ─────────────────────────────────
 const fichaCoche = cambios => ({ brand: 'Seat', model: 'Ibiza', year: '2020', status: 'vendido', purchasePrice: '5000', salePrice: '8000', saleRealPrice: '7800', saleDate: '2026-03-15', publicado: 'false', entryDate: '2026-01-10', ...cambios });
-// La ficha a pantalla completa y sus botones de estado solo existen hasta 1100 px.
-async function panelConVendido(publicado, ancho = 1000) {
+async function panelConVendido(publicado) {
   const s = servidorConCoche();
   Object.assign(s.t.vehiculos[0], { estado: 'vendido', publicado });
-  const p = await Panel.abrir(s, undefined, { ancho });
+  const p = await Panel.abrir(s);
   p.avisa = texto => p.avisos.some(a => a.includes(texto));
   return { s, p, coche: () => s.t.vehiculos[0] };
 }
@@ -428,12 +441,17 @@ await prueba('Catálogo: guardar la ficha de un vendido lo deja siempre sin publ
 await prueba('Catálogo: no se puede publicar un vendido desde el detalle, pero sí retirarlo', async () => {
   const { s, p, coche } = await panelConVendido(false);
   p.js(`showDetail('${V1}')`); await p.reposo();
-  p.els.app.innerHTML = ''; s.vigilar(null);
+  exigir(p.js('cocheAbierto()?.id') === V1, 'no abre la ficha');
+  const ficha = q => q.js('hojaPrincipal(cocheAbierto())');
+  exigir(!ficha(p).includes('Visible en tu web'), 'la ficha de un vendido sin publicar ofrece publicarlo');
+  s.vigilar(null);
   await p.js(`updatePublicado('${V1}',true)`); await p.reposo();
   exigir(coche().publicado === false && !s.pasos.includes('vehiculos.update'), 'lo ha publicado');
   exigir(p.avisa('está vendido'), 'no avisa');
-  exigir(/<input type="checkbox"\s+onchange="updatePublicado/.test(p.els.app.innerHTML), 'el interruptor no queda apagado');
+  exigir(p.js('coche(S.detailId).publicado') === false && !ficha(p).includes('Visible en tu web'), 'el panel lo enseña como publicado');
   const b = await panelConVendido(true);
+  b.p.js(`showDetail('${V1}')`); await b.p.reposo();
+  exigir(new RegExp(`aria-checked="true" data-id="${V1}" onclick="tocar\\(this,\\(\\)=>updatePublicado\\(this.dataset.id,false`).test(ficha(b.p)), 'un vendido que sigue publicado no se puede retirar desde la ficha');
   await b.p.js(`updatePublicado('${V1}',false)`);
   exigir(b.coche().publicado === false, 'no deja retirarlo');
 });
@@ -457,16 +475,20 @@ await prueba('Catálogo: no se puede publicar un vendido desde el formulario de 
 await prueba('Catálogo: un vendido que vuelve a otro estado no se publica solo y avisa', async () => {
   for (const publicado of [false, true]) {
     const a = await panelConVendido(publicado);
+    a.s.vigilar(null);
     a.p.js(`changeStatus('${V1}','disponible')`); await a.p.reposo();
-    exigir(a.coche().estado === 'disponible' && a.coche().publicado === false, 'se publica solo desde el detalle');
-    exigir(a.p.avisa('Publícalo otra vez'), 'no avisa desde el detalle');
+    exigir(a.coche().estado === 'vendido' && !a.s.pasos.includes('vehiculos.update'), 'cambia de estado a mano y deja la venta contando');
+    a.p.js(`devolverAlStock('${V1}')`); await a.p.reposo();
+    exigir(/sin publicar en tu web/.test(ventanaDe(a.p)), 'no avisa de que queda sin publicar');
+    a.p.js('confirmarDevolucion()'); await a.p.reposo();
+    exigir(a.coche().estado === 'en_preparacion' && a.coche().publicado === false, 'se publica solo al devolverlo');
   }
   const b = await panelConVendido(false);
   b.p.js(`showEdit('${V1}')`); await b.p.reposo();
   b.p.campos = fichaCoche({ status: 'disponible' });
   await b.p.js('saveVehicle()'); await b.p.reposo();
-  exigir(b.coche().estado === 'disponible' && b.coche().publicado === false, 'se publica solo desde la ficha');
-  exigir(b.p.avisa('Publícalo otra vez'), 'no avisa desde la ficha');
+  exigir(b.coche().estado === 'vendido' && b.coche().publicado === false, 'el formulario lo saca de vendido o lo publica');
+  exigir(b.p.avisa('Devolver al stock'), 'el formulario no dice cómo devolverlo');
 });
 await prueba('Catálogo: cambiar entre estados sin venta no toca la publicación', async () => {
   const s = servidorConCoche(), p = await Panel.abrir(s);
@@ -534,10 +556,10 @@ for (const periodo of ['week', 'mes', '3m', '12m']) {
   });
 }
 await prueba('Rendimiento web: se carga también si se llega redibujando toda la pantalla, con el periodo elegido', async () => {
-  // Hasta 1100 px, donde la ficha se abre a pantalla completa.
-  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas(), { ancho: 1000 });
+  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
   p.js("applyWebPeriod('3m')");
-  p.js(`showDetail('${V1}')`); await p.reposo();
+  p.js(`showEdit('${V1}')`); await p.reposo();
+  exigir(!textoWeb(p) || p.els.app.innerHTML.includes('vForm'), 'la prueba no ha llegado a cambiar de pantalla');
   p.js("S.view='home'; render()"); await p.reposo();
   exigir(textoWeb(p).includes('Rendimiento por vehículo') && periodosActivos(p) === '3m', 'no se carga o pierde el periodo');
 });
@@ -921,7 +943,6 @@ function conVendido({ ventas = [{ id: 7, ...VENTA }], archivado = false, adjunto
   return s;
 }
 // La ventana se crea entera cada vez que cambia: la última es la que se ve.
-const ventanaDe = p => p.body.hijos.filter(h => h.id === 'delNueva').at(-1)?.querySelector('.dlg').innerHTML || '';
 const ventasDe = (s, id) => s.t.ventas.filter(x => x.vehiculo_id === id).map(x => x.id);
 const pendienteDe = p => p.recuerdo.getItem('stockdrive_devolucion_' + V1);
 async function pedirDevolver(p) { p.js(`devolverAlStock('${V1}')`); await p.reposo(); }
@@ -1053,7 +1074,7 @@ await prueba('Devolver dos veces el mismo coche sin venta registrada → quedan 
     exigir(s.t.vehiculos[0].estado === 'en_preparacion' && s.t.historial_estados.length === n, `anotaciones: ${s.t.historial_estados.length}`);
   }
 });
-await prueba('Vendido en ordenador: no cambia de estado por ningún otro camino', async () => {
+await prueba('Vendido: no cambia de estado por ningún otro camino', async () => {
   const s = conVendido(), { p } = await enFicha(s); s.vigilar(null);
   p.js(`changeStatus('${V1}','disponible')`); await p.reposo();
   p.js(`showEdit('${V1}')`); await p.reposo();
@@ -1063,7 +1084,7 @@ await prueba('Vendido en ordenador: no cambia de estado por ningún otro camino'
   p.campos = fichaCoche({ saleRealPrice: '7700' }); await p.js('saveVehicle()'); await p.reposo();
   exigir(s.t.vehiculos[0].estado === 'vendido' && s.t.vehiculos[0].precio_venta_final === 7700, 'no deja editar lo demás');
 });
-await prueba('Vendido en ordenador: la ficha conserva precio final, objetivo, días, comprador y venta', async () => {
+await prueba('Vendido: la ficha conserva precio final, objetivo, días, comprador y venta', async () => {
   const s = conVendido(), { p } = await enFicha(s), h = p.js(`hojaPrincipal(coche('${V1}'))`);
   for (const t of ['7.800 €', 'Precio objetivo: 8.000 €', 'Vendido en 64 días', 'a Compradora Prueba.', 'Ganaste', 'Ver la venta', 'Devolver al stock', 'Archivar', 'En tu web']) exigir(h.includes(t), `falta "${t}"`);
   for (const t of ['Anuncio para portales', 'Cambiar precio', 'aria-label="Estado"', '>Vender<']) exigir(!h.includes(t), `sobra "${t}"`);
@@ -1132,18 +1153,21 @@ await prueba('Anuncio: fotos en orden y con su nombre; si fallan dos, dice cuál
   exigir(p.js(`hojaAnuncio(coche('${V1}'))`).includes('No se han podido descargar las fotos 2 y 4. El resto sí.'), 'no dice cuáles');
 });
 const eventosDe = (id, xs) => xs.flatMap(([tipo, dias, n]) => Array.from({ length: n }, () => ({ tipo, vehiculo_id: id, timestamp: new Date(Date.now() - dias * DIA).toISOString() })));
-await prueba('En tu web: los mismos números que la ficha antigua', async () => {
-  for (const xs of [[['vista', 1, 9], ['clic_llamar', 2, 1], ['clic_whatsapp', 9, 1], ['vista', 100, 3]], [['clic_llamar', 1, 2]], [['vista', 1, 1234], ['clic_whatsapp', 1, 7]], []]) {
+// Lo esperado está escrito a mano: es lo que enseñaba la ficha antigua con estas mismas visitas.
+await prueba('En tu web: los números que tocan', async () => {
+  for (const [xs, vistas, contactos, llamadas, whatsapp, conversion] of [
+    [[['vista', 1, 9], ['clic_llamar', 2, 1], ['clic_whatsapp', 9, 1], ['vista', 100, 3]], '12', '2', '1', '1', '16,7'],
+    [[['clic_llamar', 1, 2]], '0', '2', '2', '0', '0,0'],
+    [[['vista', 1, 1234], ['clic_whatsapp', 1, 7]], '1.234', '7', '0', '7', '0,6'],
+    [[]],
+  ]) {
     const s = conDosCoches(); s.t.eventos_catalogo.push(...eventosDe(V1, xs), ...eventosDe(V9, [['vista', 1, 77]]));
     const { p } = await enFicha(s); abrirConVisitas(p, V1); await p.reposo();
-    const d = p.js(`_web['${V1}'].datos`), nueva = p.js(`hojaWeb(coche('${V1}'))`), b = await panelEn(q => q.js(`showDetail('${V1}')`), s, { ancho: 1000 });
-    b.p.js(`loadDetailWebStats('${V1}')`); await b.p.reposo();
-    const vieja = Object.values(b.p.els).map(e => e.innerHTML).find(h => typeof h === 'string' && h.includes('Rendimiento web') && !h.includes('id="app"')) || '';
-    const cifras = h => (h.replace(/<svg[\s\S]*?<\/svg>/g, '').match(/>\s*[\d.,]+\s*%?\s*</g) || []).map(x => x.replace(/[<>\s.]/g, ''));
+    const d = p.js(`_web['${V1}'].datos`), nueva = p.js(`hojaWeb(coche('${V1}'))`);
+    const cifras = [...nueva.matchAll(/class="fi-num">([^<]*)</g)].map(m => m[1]);
     if (!xs.length) { exigir(nueva.includes('Todavía no hay visitas'), 'sin datos no lo dice'); continue; }
-    exigir(vieja.includes(`${d.calls} llamadas · ${d.wa} WA`) && nueva.includes(`${d.calls} por llamada y ${d.wa} por WhatsApp`), 'llamadas y WhatsApp');
-    for (const n of [d.vistas, d.contactos]) exigir(cifras(vieja).includes(String(n)), `la ficha antigua no enseña ${n}: ${cifras(vieja)}`);
-    exigir(cifras(vieja).includes(d.tasa + '%') && nueva.includes(d.tasa + ' %'), `conversión ${d.tasa}`);
+    exigir(nueva.includes(`${llamadas} por llamada y ${whatsapp} por WhatsApp`), 'llamadas y WhatsApp');
+    exigir(igual(cifras, [vistas, contactos, conversion + ' %']), `enseña ${cifras.join(' / ')}`);
     exigir(d.vistas === xs.filter(x => x[0] === 'vista').reduce((a, x) => a + x[2], 0) && d.weekData.length === 8, 'las cuentas');
   }
 });
@@ -1170,6 +1194,178 @@ await prueba('En tu web: enlaces, y desactivados con su motivo', async () => {
   for (const [c, t] of [['publicado:false', 'No está publicado'], ['archivado:true', 'Está archivado'], ["status:'vendido'", 'Está vendido']]) exigir(hoja(c).split('disabled').length === 3 && !hoja(c).includes('wa.me') && hoja(c).includes(t), c);
 });
 
+// ─── Móvil: hoja de precio y Atrás ────────────────────────────
+// Solo existen hasta 1100 px. Estas pruebas van siempre a 390, también en la vuelta del ordenador.
+console.log('\n── Móvil: hoja de precio ──');
+const enHoja = async (s = conDosCoches()) => { const r = await panelEn(q => q.js(`setHomeTab('stock')`), s, { ancho: 390 }); r.p.js(`abrirHoja('${V1}')`); await r.p.reposo(); return r; };
+const textoHoja = p => (p.js('!!cocheHoja()') ? p.js('dentroHoja(cocheHoja())') : '');
+const intactoSalvoPrecio = s => resto(s, 'precio_venta');
+const hojaBien = (s, p, antes, precio) => {
+  exigir(s.t.vehiculos[0].precio_venta === precio && enPanel(p).salePrice === precio, 'el precio no queda guardado');
+  exigir(intactoSalvoPrecio(s) === antes, 'ha cambiado algo más');
+  exigir(!textoHoja(p) && !borradorDe(p, V1).precio, 'la hoja sigue abierta o queda algo sin guardar');
+  exigir(p.avisos.includes('Precio guardado') && p.js('_enCurso.size') === 0 && p.js('_rapidos') === 0 && p.esperas === 0, 'no avisa, se bloquea o tapa la pantalla');
+};
+await prueba('Hoja: nada se guarda hasta pulsar el botón, y entonces solo el precio', async () => {
+  const { s, p } = await enHoja(), antes = intactoSalvoPrecio(s);
+  exigir(textoHoja(p).includes('>Listo<') && textoHoja(p).includes('8.000 €'), 'no se abre con el precio guardado');
+  s.vigilar(null); p.js('moverPrecio(100);moverPrecio(100);moverPrecio(-100)'); await p.reposo();
+  exigir(!s.pasos.length && s.t.vehiculos[0].precio_venta === 8000, 'guarda antes de tiempo');
+  exigir(textoHoja(p).includes('Guardar 8.100 €'), 'el botón no dice lo que va a guardar');
+  await p.js('guardarHoja()'); await p.reposo();
+  exigir(igual(s.pasos, ['vehiculos.update']), `pasos: ${s.pasos}`);
+  hojaBien(s, p, antes, 8100);
+});
+for (const [caso, fallo, llega] of [['con error', { nombres: ['vehiculos.update'], modo: 'no llega' }, false], ['respuesta perdida', { en: 0, modo: 'llega sin respuesta' }, true]]) {
+  await prueba(`Hoja: ${caso} → sigue abierta con el precio elegido, lo dice y el reintento lo deja bien`, async () => {
+    const { s, p } = await enHoja(), antes = intactoSalvoPrecio(s);
+    s.vigilar(fallo); p.js('moverPrecio(500)'); await p.js('guardarHoja()'); await p.reposo();
+    exigir((s.t.vehiculos[0].precio_venta === 8500) === llega, 'la prueba no ha simulado bien el fallo');
+    exigir(textoHoja(p).includes('No se ha podido guardar') && textoHoja(p).includes('Guardar 8.500 €'), 'no lo dice o pierde el precio');
+    exigir(enPanel(p).salePrice === 8000 && !p.avisos.includes('Precio guardado'), 'lo enseña como guardado');
+    s.vigilar(null); await p.js('guardarHoja()'); await p.reposo();
+    hojaBien(s, p, antes, 8500);
+  });
+}
+await prueba('Hoja: falla y se cierra → no queda nada a medias', async () => {
+  const { s, p } = await enHoja();
+  s.vigilar({ nombres: ['vehiculos.update'] }); p.js('moverPrecio(500)'); await p.js('guardarHoja()'); await p.reposo();
+  s.vigilar(null); p.js('cerrarHoja()'); await p.reposo();
+  exigir(!borradorDe(p, V1).precio && enPanel(p).salePrice === 8000 && s.t.vehiculos[0].precio_venta === 8000, 'queda un precio sin guardar');
+  exigir(s.pasos.includes('vehiculos.cargar'), 'no mira cómo quedó de verdad');
+  p.js(`abrirHoja('${V1}')`); exigir(textoHoja(p).includes('>Listo<') && !textoHoja(p).includes('8.500'), 'al volver a abrirla sigue el precio viejo');
+});
+await prueba('Hoja: doble clic → un solo guardado', async () => {
+  const { s, p } = await enHoja(), antes = intactoSalvoPrecio(s), soltar = s.retener('vehiculos.update');
+  s.vigilar(null); p.js('moverPrecio(100); guardarHoja(); guardarHoja(); moverPrecio(100)'); await p.reposo(); p.js('guardarHoja()'); await p.reposo();
+  soltar(); await p.reposo();
+  exigir(s.pasos.filter(x => x === 'vehiculos.update').length === 1, `se ha enviado ${s.pasos}`);
+  hojaBien(s, p, antes, 8100);
+});
+await prueba('Hoja: cerrar sin guardar no deja nada, ni en la base ni en la ficha', async () => {
+  for (const cerrar of [q => q.js('cerrarHoja()'), q => q.atras()]) {
+    const { s, p } = await enHoja(), antes = JSON.stringify(s.t);
+    s.vigilar(null); p.js('moverPrecio(300)'); await cerrar(p); await p.reposo();
+    exigir(!textoHoja(p) && JSON.stringify(s.t) === antes && !s.pasos.length, 'ha guardado algo o no se cierra');
+    exigir(igual(borradorDe(p, V1), {}) && p.js(`hojaPrincipal(coche('${V1}'))`).includes('8.000 €'), 'el precio sin guardar aparece en la ficha');
+  }
+});
+await prueba('Hoja: menos no baja de 100, ni sube uno más bajo', async () => {
+  const { p } = await enHoja();
+  for (const [precio, quedan] of [[250, 100], [100, 100], [60, 60]]) {
+    p.js(`cerrarHoja(); coche('${V1}').salePrice=${precio}; abrirHoja('${V1}'); for(let i=0;i<5;i++) moverPrecio(-100)`);
+    exigir(p.js('precioHoja(cocheHoja())') === quedan, `desde ${precio} queda en ${p.js('precioHoja(cocheHoja())')}`);
+  }
+});
+await prueba('Hoja: con un precio sin guardar no se vende ni se copia; a la ficha pasa escrito y sin guardar', async () => {
+  const { s, p } = await enHoja(); let copiado = null; p.ctx.navigator.clipboard = { writeText: async t => { copiado = t; } };
+  s.vigilar(null); p.js('moverPrecio(100); conPrecioGuardado(venderCoche); conPrecioGuardado(copiarAnuncio)'); await p.reposo();
+  exigir(!p.js("visible('soldModal')&&!!_saleVehicleId") && copiado === null && p.avisos.filter(a => a.includes('Guarda antes')).length === 2, 'sigue con el precio viejo');
+  p.js('fichaDesdeHoja()'); await p.reposo();
+  exigir(p.js('cocheAbierto()?.id') === V1 && borradorDe(p, V1).precio?.texto === '8.100' && !s.pasos.includes('vehiculos.update'), 'no llega a la ficha o lo guarda');
+});
+await prueba('Hoja: Reservar va y vuelve, y conserva el precio elegido', async () => {
+  const { s, p } = await enHoja(); p.js('moverPrecio(100)');
+  p.js('reservarHoja()'); await p.reposo(); exigir(s.t.vehiculos[0].estado === 'reservado' && textoHoja(p).includes('aria-pressed="true"') && textoHoja(p).includes('Guardar 8.100 €'), 'no reserva o pierde el precio');
+  p.js('reservarHoja()'); await p.reposo(); exigir(s.t.vehiculos[0].estado === 'disponible' && s.t.vehiculos[0].precio_venta === 8000, 'no vuelve a disponible');
+});
+await prueba('Hoja: sin precio y sin compra no inventa cifras; un vendido o archivado no la abre', async () => {
+  const { p } = await enHoja();
+  p.js(`cerrarHoja(); Object.assign(coche('${V1}'),{salePrice:0,purchasePrice:0}); abrirHoja('${V1}')`);
+  exigir(textoHoja(p).includes('Sin precio') && textoHoja(p).includes('Poner precio') && !/Ganas|Pierdes/.test(textoHoja(p)), 'inventa');
+  p.js(`cerrarHoja(); coche('${V1}').salePrice=5000; abrirHoja('${V1}')`); exigir(textoHoja(p).includes('Falta la compra'), 'no dice que falta la compra');
+  for (const c of ["status='vendido'", 'archivado=true']) {
+    const { p: q } = await panelEn(x => x.js("setHomeTab('stock')"), conDosCoches(), { ancho: 390 });
+    q.presentes.vehResultados = new Elemento();
+    q.js(`let abierta=''; abrirHoja=()=>{abierta='hoja'}; abrirFicha=()=>{abierta='ficha'}; showDetail('${V1}')`);
+    exigir(q.js('abierta') === 'hoja', 'uno en stock no abre la hoja');
+    q.js(`coche('${V1}').${c}; showDetail('${V1}')`); exigir(q.js('abierta') === 'ficha', `con ${c} no abre la ficha`);
+  }
+});
+
+console.log('\n── Móvil: Atrás ──');
+const abiertas = p => p.js("capas().join('>')"), pasos = p => p.js('pasoActual()');
+const cuadra = (p, que) => { exigir(abiertas(p) === que, `queda abierto "${abiertas(p)}" y debía quedar "${que}"`); exigir(pasos(p) === (que ? que.split('>').length : 0), `hay ${pasos(p)} pasos con "${que}"`); exigir(!p.historial.fuera, 'saca del panel'); };
+// La ventana de eliminar y devolver, como si estuviera en la página.
+const conVentana = p => { p.presentes.delNueva = p.body.hijos.filter(h => h.id === 'delNueva').at(-1); p.js('revisarCapas()'); };
+await prueba('Atrás: cierra por orden ventana, visor, sección y ficha, y nunca sale del panel', async () => {
+  const s = conDosCoches(); s.t.vehiculos[0].fotos = [URL_BASE + 'a.jpg', URL_BASE + 'b.jpg'];
+  const { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), s, { ancho: 390 });
+  cuadra(p, 'ficha');
+  p.js("irSeccion('datos')"); await p.reposo(); cuadra(p, 'ficha>seccion');
+  p.js(`abrirVisor('${V1}',0)`); await p.reposo(); cuadra(p, 'ficha>seccion>visor');
+  p.js(`openDel('${V1}')`); conVentana(p); await p.reposo(); cuadra(p, 'ficha>seccion>visor>ventana');
+  for (const queda of ['ficha>seccion>visor', 'ficha>seccion', 'ficha', '']) { await p.atras(); cuadra(p, queda); }
+  exigir(s.t.vehiculos.length === 2, 'ha borrado el coche');
+});
+await prueba('Atrás: la hoja se cierra, y de la hoja a la ficha no se suma un paso', async () => {
+  const { p } = await enHoja(); cuadra(p, 'hoja');
+  p.js(`openSoldModal('${V1}')`); await p.reposo(); cuadra(p, 'hoja>venta');
+  await p.atras(); cuadra(p, 'hoja'); exigir(!p.ventanaVenta, 'la venta sigue abierta');
+  p.js('fichaDesdeHoja()'); await p.reposo(); cuadra(p, 'ficha');
+  await p.atras(); cuadra(p, '');
+});
+await prueba('Atrás: cerrar con la X, uno a uno o todo a la vez, no deja pasos sobrantes', async () => {
+  const { p } = await enHoja(); p.js('cerrarHoja()'); await p.reposo(); cuadra(p, '');
+  p.js(`showDetail('${V1}')`); await p.reposo(); p.js("irSeccion('gastos')"); await p.reposo(); cuadra(p, 'ficha>seccion');
+  p.js("irSeccion('')"); await p.reposo(); cuadra(p, 'ficha'); p.js("irSeccion('gastos')"); await p.reposo();
+  p.js("setHomeTab('ventas')"); await p.reposo(); cuadra(p, '');
+  p.js(`showDetail('${V1}'); cerrarFicha(); showDetail('${V9}')`); await p.reposo(); cuadra(p, 'ficha');
+});
+await prueba('Atrás: al confirmar una venta se cierra todo y queda solo la pregunta del contrato', async () => {
+  const { s, p } = await enHoja(); p.js(`venderCoche('${V1}')`); await p.reposo(); cuadra(p, 'hoja>venta');
+  p.js("Object.assign(_saleData,{name:'Compradora Prueba',dni:'X',price:'8000',date:'2026-03-15'})");
+  await p.js('_confirmSale()'); await p.reposo(); exigir(s.t.vehiculos[0].estado === 'vendido', 'no ha vendido');
+  cuadra(p, 'contrato'); await p.atras(); cuadra(p, '');
+});
+await prueba('Atrás: mientras se guarda no se cierra nada ni se pierde el paso', async () => {
+  const s = conVendido(), { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), s, { ancho: 390 });
+  await pedirDevolver(p); conVentana(p); await p.reposo(); cuadra(p, 'ficha>ventana');
+  const soltar = s.retener('vehiculos.update'); p.js('confirmarDevolucion()'); await p.reposo();
+  await p.atras(); cuadra(p, 'ficha>ventana'); await p.atras(); cuadra(p, 'ficha>ventana');
+  soltar(); await p.reposo(); cuadra(p, 'ficha'); devuelto(s, p);
+  const { s: s2, p: q } = await enHoja(); const suelta = s2.retener('ventas.insert'); q.js(`venderCoche('${V1}')`); await q.reposo();
+  q.js("Object.assign(_saleData,{name:'Compradora Prueba',dni:'X',price:'8000',date:'2026-03-15'}); _confirmSale()"); await q.reposo();
+  await q.atras(); cuadra(q, 'hoja>venta'); suelta(); await q.reposo(); cuadra(q, 'contrato');
+});
+await prueba('Atrás en el formulario: como Cancelar, y pregunta solo si hay algo escrito', async () => {
+  const { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), conDosCoches(), { ancho: 390 }); let preguntas = 0, dice = false;
+  p.ctx.confirm = () => { preguntas++; return dice; };
+  p.campos = { brand: 'Seat' }; p.js(`showEdit('${V1}')`); await p.reposo(); cuadra(p, 'ficha>formulario');
+  p.campos = { brand: 'Seat León' }; await p.atras(); cuadra(p, 'ficha>formulario'); exigir(preguntas === 1 && p.js('S.view') === 'form', 'sale sin preguntar o sin permiso');
+  dice = true; await p.atras(); cuadra(p, 'ficha'); exigir(preguntas === 2 && p.js('S.detailId') === V1, 'no vuelve a su ficha');
+  p.js(`showEdit('${V1}')`); await p.reposo(); await p.atras(); cuadra(p, 'ficha'); exigir(preguntas === 2, 'pregunta sin haber escrito nada');
+  await p.atras(); cuadra(p, '');
+});
+await prueba('Atrás: al recargar se limpian los pasos viejos, y con Adelante no se abre nada', async () => {
+  const p = await Panel.abrir(conDosCoches(), undefined, { ancho: 390, pasos: [null, { sd: 1 }, { sd: 2 }] }); await p.reposo(); cuadra(p, '');
+  p.historial.go(2); await p.reposo(); cuadra(p, '');
+});
+await prueba('Atrás: si el móvil tarda en retroceder, no se pide dos veces ni saca del panel', async () => {
+  const { p } = await enHoja(), enCamino = [], relojes = [];
+  p.historial.luego = f => enCamino.push(f); p.ctx.setTimeout = (f, ms = 0) => { ms <= 100 ? setImmediate(f) : relojes.push([ms, f]); };
+  p.js('cerrarHoja()'); await p.reposo(); exigir(enCamino.length === 1, 'la prueba no ha llegado a retroceder');
+  for (const [ms, f] of relojes.splice(0)) if (ms <= 3000) f(); // pasan tres segundos y el salto no ha llegado
+  p.js(`abrirHoja('${V9}'); cerrarHoja()`); await p.reposo();
+  while (enCamino.length) { enCamino.shift()(); await p.reposo(); }
+  cuadra(p, '');
+});
+await prueba('Atrás: en ordenador no se toca el historial', async () => {
+  const { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), conDosCoches(), { ancho: 1200 });
+  p.js("irSeccion('gastos')"); p.js(`openSoldModal('${V1}')`); await p.reposo();
+  exigir(p.historial.pila.length === 1 && p.historial.i === 0, 'crea pasos');
+});
+await prueba('La lista de detrás queda fija y al cerrar vuelve a la misma altura', async () => {
+  const { p } = await panelEn(q => q.js("setHomeTab('stock')"), conDosCoches(), { ancho: 390 });
+  p.presentes.vehResultados = new Elemento(); p.js('dibujarFicha=()=>{}'); // la lista está en pantalla; el dibujo de la ficha no se mira aquí
+  p.ctx.scrollY = 640; p.js(`abrirHoja('${V1}')`); await p.reposo(); exigir(p.js('_fijada') === 640, 'no se fija');
+  p.js('fichaDesdeHoja()'); await p.reposo(); exigir(p.js('_fijada') === 640, 'la ficha suelta la lista'); p.ctx.scrollY = 0; // al fijarla, el navegador se queda arriba
+  await p.atras(); await p.reposo();
+  exigir(p.js('_fijada') === null && p.ctx.scrollY === 640, `vuelve a ${p.ctx.scrollY}`);
+});
+
 const mal = resultados.filter(r => !r.ok).length;
-console.log(`\n${resultados.length - mal}/${resultados.length} pruebas pasan${version ? ` con el panel de la versión ${version}` : ''}.`);
-process.exit(mal ? 1 : 0);
+console.log(`\n${resultados.length - mal}/${resultados.length} pruebas pasan a ${ANCHO} px${version ? ` con el panel de la versión ${version}` : ''}.`);
+// La segunda vuelta, con el ancho del móvil.
+const movil = process.env.ANCHO ? 0 : (console.log('\n══ Otra vez, a 390 px ══'), spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, ANCHO: '390' } }).status);
+process.exit(mal || movil ? 1 : 0);

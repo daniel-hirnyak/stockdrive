@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>StockDrive | Panel de gestión</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1E3A8A">
@@ -86,21 +86,11 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .btn-danger-soft{background:var(--danger-bg);color:var(--danger);border:1px solid #FECACA}
 .btn-danger-soft:hover:not(:disabled){background:#FEE2E2}
 .btn-sm{padding:5px 10px;font-size:12px}
-.btn-xs{padding:4px 8px;font-size:12px;gap:4px}
 .btn-icon-del{background:var(--danger-bg);color:var(--danger);border:1px solid #FECACA;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s;width:28px;height:28px}
 .btn-icon-del:hover:not(:disabled){background:#FEE2E2}
 .btn-icon-del:disabled{opacity:.3;cursor:not-allowed}
 .btn-icon-add{background:var(--primary-light);color:var(--primary);border:none;padding:0 12px;height:30px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s;font-family:inherit}
 .btn-icon-add:hover{background:#DBEAFE}
-
-/* ── DESTACADOS ────────────────────────────────────────────── */
-.btn-star.active{background:#FFFBEB;border-color:#FCD34D;color:#B45309}
-.btn-star.active:hover{background:#FEF3C7}
-.btn-star:hover:not(:disabled):not(.active){color:#D97706}
-.badge-featured{background:#FEF3C7;color:#92400E;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
-.featured-counter{font-size:12px;font-weight:500;color:var(--text-2);white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px}
-.featured-counter.has-items{color:#B45309;font-weight:600}
-.featured-counter.at-limit{color:var(--danger);font-weight:600}
 
 /* ── LAYOUT ────────────────────────────────────────────────── */
 .main{max-width:1280px;margin:0 auto;padding:28px 24px}
@@ -122,16 +112,6 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .metric-val.warn{color:var(--warning)}
 .metric-note{font-size:11px;color:var(--text-2);margin-top:5px}
 
-/* ── FILTER BAR ────────────────────────────────────────────── */
-.filter-bar{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;box-shadow:var(--shadow);flex-wrap:wrap}
-.filter-tabs{display:flex;gap:2px;flex-wrap:wrap}
-.ftab{padding:5px 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-2);transition:all .15s;font-family:inherit}
-.ftab.active{background:var(--primary-light);color:var(--primary)}
-.ftab:hover:not(.active){background:var(--bg);color:var(--text)}
-.filter-select-mobile{display:none}
-.search-inp{padding:7px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--bg);width:240px;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
-.search-inp:focus{border-color:var(--primary);background:var(--white);box-shadow:0 0 0 3px rgba(22,37,92,.08)}
-
 /* ── TABLE ─────────────────────────────────────────────────── */
 .table-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
 .table-scroll{overflow-x:auto}
@@ -141,8 +121,6 @@ th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--
 th.sortable{cursor:pointer;user-select:none}
 th.sortable:hover{color:var(--text)}
 th.sorted{color:var(--primary)}
-.sort-arr{display:inline-block;margin-left:3px;opacity:.4;font-size:10px}
-th.sorted .sort-arr{opacity:1;color:var(--primary)}
 td{padding:12px 14px;border-bottom:1px solid var(--border-light);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tbody tr{cursor:pointer}
@@ -150,41 +128,15 @@ tbody tr:hover td{background:#FAFBFF}
 .th-r{text-align:right}
 .td-r{text-align:right}
 
-/* ── VEHICLE ROW ───────────────────────────────────────────── */
-.veh-info{display:flex;align-items:center;gap:10px}
-.veh-thumb{width:52px;height:38px;background:var(--border-light);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
-.veh-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.veh-name{font-weight:600;font-size:14px}
-.veh-detail{font-size:11px;color:var(--text-2);margin-top:1px}
-.matricula-tag{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:11px;font-family:monospace;font-weight:600;color:var(--text);letter-spacing:.04em;margin-right:4px}
-
 /* ── BADGES ────────────────────────────────────────────────── */
-.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
-.badge-available{background:var(--success-bg);color:var(--success)}
-.badge-reserved{background:var(--warning-bg);color:var(--warning)}
-.badge-sold{background:#F1F5F9;color:var(--text-2)}
-.badge-prep{background:#FFF7ED;color:#C2410C}
 .toggle-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
 .toggle-inp{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .toggle-track{display:inline-flex;width:36px;height:20px;border-radius:10px;background:#CBD5E1;transition:background .2s;flex-shrink:0;align-items:center;padding:2px;box-sizing:border-box}
 .toggle-inp:checked~.toggle-track{background:#059669}
 .toggle-thumb{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;pointer-events:none}
 .toggle-inp:checked~.toggle-track .toggle-thumb{transform:translateX(16px)}
-.vcard.prep{opacity:.85}
-.days-tag{display:inline-block;padding:2px 7px;border-radius:12px;font-size:11px;font-weight:500;background:var(--bg);color:var(--text-2)}
-.days-tag.warn{background:var(--warning-bg);color:var(--warning)}
-.days-tag.alert{background:var(--danger-bg);color:var(--danger)}
-.days-tag.sold-days{background:var(--bg);color:var(--text-2);font-style:italic}
 .pos{color:var(--success);font-weight:600}
 .neg{color:var(--danger);font-weight:600}
-.row-actions{display:flex;gap:5px;align-items:center}
-
-/* ── EMPTY ─────────────────────────────────────────────────── */
-.empty{text-align:center;padding:56px 20px}
-.empty-icon{display:flex;justify-content:center;margin-bottom:14px}
-.empty-title{font-size:17px;font-weight:600;margin-bottom:6px}
-.empty-desc{font-size:13px;color:var(--text-2);margin-bottom:20px}
-.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
 /* ── FORM ──────────────────────────────────────────────────── */
 .form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
@@ -225,21 +177,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .photo-drag-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;pointer-events:none;background:rgba(0,0,0,.2);border-radius:4px}
 .photo-item:hover .photo-drag-hint{opacity:1}
 .photo-main-badge{position:absolute;bottom:4px;left:4px;background:rgba(22,37,92,.85);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase}
-.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.gallery-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid var(--border);transition:opacity .15s;display:block}
-.gallery-img:hover{opacity:.82}
-
-/* ── LIGHTBOX ──────────────────────────────────────────────── */
-.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .2s ease}
-.lightbox.lb-hidden{opacity:0}
-.lightbox img{max-width:90vw;max-height:88vh;border-radius:8px;object-fit:contain;display:block}
-.lb-close{position:absolute;top:14px;right:18px;color:#fff;font-size:26px;cursor:pointer;background:none;border:none;line-height:1;padding:6px;opacity:.8;transition:opacity .15s}
-.lb-close:hover{opacity:1}
-.lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:28px;cursor:pointer;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;transition:background .15s;line-height:1}
-.lb-nav:hover{background:rgba(255,255,255,.24)}
-.lb-prev{left:16px}
-.lb-next{right:16px}
-.lb-count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.65);font-size:13px}
 
 /* ── EXPENSE LINES ─────────────────────────────────────────── */
 .exp-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
@@ -249,13 +186,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .exp-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border)}
 .exp-footer-label{font-size:13px;color:var(--text-2)}
 .exp-footer-val{font-size:16px;font-weight:700}
-
-/* ── GROUPED EXPENSES ──────────────────────────────────────── */
-.exp-group{margin-bottom:12px}
-.exp-group:last-child{margin-bottom:0}
-.exp-group-header{display:flex;justify-content:space-between;align-items:center;padding:4px 0 6px;border-bottom:1px solid var(--border);margin-bottom:4px}
-.exp-group-name{font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
-.exp-group-sub{font-size:12px;font-weight:600;color:var(--text)}
 
 /* ── PRICE BOX ─────────────────────────────────────────────── */
 .price-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
@@ -270,39 +200,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 /* ── FORM ACTIONS ──────────────────────────────────────────── */
 .form-actions{display:flex;justify-content:flex-end;gap:10px;padding:18px 24px;background:var(--bg);border-top:1px solid var(--border)}
 .form-subsection-title{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
-
-/* ── DETAIL ────────────────────────────────────────────────── */
-.detail-top{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow)}
-.detail-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px}
-.detail-name{font-size:26px;font-weight:700;line-height:1.1}
-.detail-sub{font-size:14px;color:var(--text-2);margin-top:4px}
-.detail-actions{display:flex;gap:8px;flex-shrink:0}
-.detail-specs{display:flex;gap:20px;flex-wrap:wrap}
-.spec{display:flex;flex-direction:column;gap:2px}
-.spec-l{font-size:10px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
-.spec-v{font-size:15px;font-weight:600}
-.detail-hero-img{width:120px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
-.detail-hero-placeholder{width:88px;height:88px;background:var(--border-light);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.detail-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
-.dcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
-.dcard-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;background:var(--bg)}
-.dcard-body{padding:18px}
-.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-light);font-size:13px}
-.info-row:last-child{border-bottom:none}
-.info-l{color:var(--text-2)}
-.info-v{font-weight:500;text-align:right}
-.exp-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-light);font-size:13px}
-.exp-item:last-child{border-bottom:none}
-.exp-concept{color:var(--text)}
-.exp-amount{font-weight:600}
-.exp-total-row{display:flex;justify-content:space-between;padding:9px 12px;background:var(--bg);border-radius:6px;font-size:13px;font-weight:600;margin-top:10px}
-.hist-list{display:flex;flex-direction:column}
-.hist-item{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--border-light)}
-.hist-item:last-child{border-bottom:none}
-.hist-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:4px;flex-shrink:0}
-.hist-txt{font-size:13px;color:var(--text)}
-.hist-date{font-size:11px;color:var(--text-2);margin-top:2px}
-.status-actions{display:flex;flex-direction:column;gap:7px}
 
 /* ── MODAL ─────────────────────────────────────────────────── */
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -343,13 +240,10 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   .metrics.three-col{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:900px){
-  .detail-grid{grid-template-columns:1fr}
   .metrics.three-col{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:768px){
   .main{padding:16px}
-  .filter-bar{flex-direction:column;align-items:stretch}
-  .search-inp{width:100%}
   .fgrid{grid-template-columns:repeat(2,1fr)}
   #appBody > .nav{padding:0 16px}
   .page-header{flex-direction:column}
@@ -368,7 +262,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 @media(max-width:500px){
   .metrics.four-col,.metrics.three-col,.metrics.two-col{grid-template-columns:1fr}
   .fgrid,.fgrid-2{grid-template-columns:1fr}
-  .detail-specs{gap:14px}
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -467,17 +360,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
     border-top:1px solid var(--border);
     background:var(--bg);
   }
-  td:nth-child(9) .row-actions {
-    display:flex!important;
-    gap:8px;
-    width:100%;
-  }
-  td:nth-child(9) .row-actions .btn {
-    flex:1;
-    justify-content:center;
-    min-height:44px;
-    font-size:14px;
-  }
 
   /* ── FORMULARIOS: mínimo 44px en elementos táctiles ────── */
   input[type=text],input[type=number],input[type=date],
@@ -490,7 +372,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   textarea { font-size:16px; }
   .btn { min-height:44px; }
   .btn-sm { min-height:38px; }
-  .btn-xs { min-height:44px; padding:8px 12px; }
   .btn-icon-del { width:44px; height:44px; }
   .btn-icon-add { height:44px; padding:0 16px; }
 
@@ -501,40 +382,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
     z-index:10;
     box-shadow:0 -2px 8px rgba(0,0,0,.07);
   }
-
-  /* ── LIGHTBOX: botones más grandes ─────────────────────── */
-  .lb-nav { width:44px; height:44px; }
-  .lb-close { padding:10px; font-size:22px; }
-
-  /* ── DETAIL: foto cabecera + badge en su propia línea ───── */
-  .detail-head { flex-direction:column; align-items:flex-start; gap:8px; }
-  .detail-head .badge { display:block; width:fit-content; white-space:nowrap; }
-  .detail-media-row {
-    display:flex!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    gap:0!important;
-    width:100%;
-  }
-  .detail-hero-img {
-    width:100%;
-    height:auto;
-    aspect-ratio:16/9;
-    object-fit:cover;
-    border-radius:var(--r) var(--r) 0 0;
-    flex-shrink:unset;
-  }
-  .detail-hero-placeholder {
-    width:100%;
-    height:auto;
-    aspect-ratio:16/9;
-    border-radius:var(--r) var(--r) 0 0;
-    flex-shrink:unset;
-  }
-  .detail-media-row > div { padding:10px 0 4px; }
-
-  /* ── BOTÓN ELIMINAR EN TARJETAS: mostrar texto ──────────── */
-  td:nth-child(9) .row-actions .btn-danger-soft::after { content:'Eliminar'; }
 
   /* ── FORMULARIO: reducir espaciado vertical en móvil ────── */
   .page-header { margin-bottom:10px; }
@@ -629,80 +476,9 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .db-alert-warn{font-size:11px;color:#d97706;margin-top:10px;display:flex;align-items:center;gap:5px;font-weight:500}
 .db-status-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 
-/* ── VEHICLE CARDS ─────────────────────────────────────────── */
-.vcard-list{display:flex;flex-direction:column;gap:6px}
-.vcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .15s}
-.vcard:hover{box-shadow:var(--shadow-md)}
-.vcard-summary{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
-.vcard-thumb{width:52px;height:38px;flex-shrink:0;background:var(--border-light);border-radius:6px;overflow:hidden;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
-.vcard-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.vcard-info{flex:1;min-width:0}
-.vcard-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vcard-sub{font-size:11px;color:var(--text-2);margin-top:2px;display:flex;flex-direction:column;gap:1px}
-.vcard-price{font-size:14px;font-weight:700;color:var(--primary);white-space:nowrap;margin-right:4px}
-.vcard-chevron{color:#CBD5E1;font-size:20px;font-weight:300;transition:transform .25s ease;flex-shrink:0;line-height:1}
-.vcard.expanded .vcard-chevron{transform:rotate(90deg)}
-.vcard-detail{max-height:0;opacity:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1),opacity 0.3s ease}
-.vcard-detail.open{max-height:500px;opacity:1}
-.vcard-detail-inner{padding:0 14px 12px;border-top:1px solid var(--border)}
-.vcard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;padding:12px 0}
-.vstat{display:flex;flex-direction:column;gap:2px}
-.vstat-l{font-size:10px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
-.vstat-v{font-size:13px;font-weight:500}
-.vcard-actions{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border-light)}
-.vcard-actions .btn{flex:1;justify-content:center}
-@media(max-width:480px){.vcard-stats{grid-template-columns:repeat(2,1fr)}}
-.vgallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
-.vgallery-card{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:box-shadow .15s;display:flex;flex-direction:column}
-.vgallery-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
-@media(max-width:1024px){.vgallery-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:768px){.vgallery-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.vgallery-grid{grid-template-columns:1fr}}
-/* ── VEHICLE TAB: TOGGLE + LIST CARD CLASSES ─────────────────────── */
-.search-toggle-row{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
-.search-toggle-row .search-inp{flex:1;width:auto}
-.view-toggle{display:flex;gap:4px}
-.vtog-btn{padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);background:transparent;color:var(--text-2);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:inherit}
-.vtog-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.vcard-right{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px;margin-right:4px}
-.vcard-margin-mob{display:none;font-size:11px;font-weight:600;white-space:nowrap}
-.page-header-vehicles{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
 /* ── VEHICLE TAB MOBILE ──────────────────────────────────────────── */
 @media(max-width:767px){
   table{min-width:unset}
-  .page-header-vehicles{flex-direction:column;align-items:stretch}
-  .page-header-vehicles button{width:100%;justify-content:center}
-  .vgc-name,.vcard-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;max-width:100%}
-  .filter-bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px;overflow:hidden;width:100%;box-sizing:border-box}
-  .filter-select-mobile{display:block;width:100%;padding:10px 14px;font-size:14px;font-weight:600;color:#16255C;background:#fff;border:1px solid #E2E8F0;border-radius:10px;font-family:inherit;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2316255C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;cursor:pointer;box-sizing:border-box}
-  .filter-tabs{display:none}
-  .vcard-price{color:#16255C}
-  .ftab.active{color:#16255C;background:rgba(22,37,92,.1)}
-  .featured-counter{width:100%;box-sizing:border-box}
-  .featured-counter.at-limit,.featured-counter.has-items{color:#D97706;background:#FEF3C7;border-radius:8px;padding:3px 8px}
-  .search-toggle-row{display:flex;gap:8px;align-items:center;width:100%;box-sizing:border-box;overflow:visible}
-  .search-toggle-row .search-inp{flex:1;min-width:0;width:auto}
-  .view-toggle{flex-shrink:0;display:flex;gap:0;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden}
-  .vtog-btn{flex-shrink:0;padding:8px 10px;border:none;border-radius:0}
-  .vtog-btn.active{background:#16255C;color:#fff}
-  .vtog-btn:not(.active){background:#fff;color:#94A3B8}
-  .vgallery-grid{grid-template-columns:1fr!important;gap:12px}
-  .vgc-photo{padding-top:0!important;height:200px!important}
-  .vgc-body{padding:12px!important}
-  .vgc-name{font-size:15px!important;font-weight:700!important;min-height:auto!important}
-  .vgc-price{font-size:18px!important;font-weight:800!important;color:#16255C!important}
-  .vgc-margin{font-size:14px!important;font-weight:700!important}
-  .vgc-actions{padding:0 12px 12px!important;gap:6px!important}
-  .vgc-actions .btn-primary{flex:1!important;justify-content:center;padding:8px!important;font-size:13px!important;font-weight:600!important;background:#16255C!important;border-radius:8px!important;height:auto!important;border:none!important}
-  .vgc-actions .btn-secondary{flex:0 0 auto!important;padding:8px 12px!important;font-size:13px!important;border-radius:8px!important;height:auto!important}
-  .vgc-actions .vgc-menu-btn{flex:0 0 auto!important;padding:8px 10px!important;font-size:14px!important;border-radius:8px!important;height:auto!important;background:#fff!important;border:1px solid #E2E8F0!important}
-  .vcard-detail{display:none!important}
-  .vcard-summary{padding:12px!important;gap:12px;align-items:center}
-  .vcard-thumb{width:72px!important;height:72px!important;border-radius:8px!important;flex-shrink:0}
-  .vcard-chevron{display:none!important}
-  .vcard-right{margin-right:0}
-  .vcard-price{font-size:14px!important;font-weight:800!important;color:#16255C!important}
-  .vcard-margin-mob{display:block}
 }
 
 /* ── COMING SOON ────────────────────────────────────────────── */
@@ -1063,10 +839,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 #app{transition:opacity .18s ease,transform .18s ease}
 #app.view-leaving{opacity:0;transform:translateY(-8px)}
 #app.view-entering{opacity:0;transform:translateY(8px)}
-/* ── FLOATING BACK BUTTON (detail, mobile only) ─────────────── */
-#floatingBackBtn{position:fixed;top:64px;left:16px;z-index:120;opacity:0;pointer-events:none;transition:opacity .2s ease}
-#floatingBackBtn.visible{opacity:1;pointer-events:auto}
-@media(min-width:1101px){#floatingBackBtn{display:none!important}}
 
 /* StockDrive, diseño nuevo. Valores exactos del diseño aprobado: no se redondean ni se cambian. */
 /* Letra: Hanken Grotesk 400, 500 y 600, desde Google Fonts, igual que Inter hoy. Cifras: tabular-nums. */
@@ -1088,7 +860,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   --sd-curva: cubic-bezier(.22,.8,.24,1);
 }
 .sd { font-family: 'Hanken Grotesk', system-ui, sans-serif; color: var(--sd-tinta); font-variant-numeric: tabular-nums; font-size: 15px; line-height: 1.4; }
-@media (max-width: 767px) { .sd { font-size: 16px; line-height: 1.35; } }
+@media (max-width: 1100px) { .sd { font-size: 16px; line-height: 1.35; } }
 .sd-hoja { background: var(--sd-hoja); border-radius: 22px; padding: 24px 28px; box-sizing: border-box; }
 .sd-foto { background-size: cover; background-position: center; background-color: var(--sd-menu); }
 
@@ -1106,20 +878,22 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 
 /* Movimiento y estados. Las clases son las mismas que llevan los HTML de pantallas/ */
 :where(.sd) a {color:#12161F;text-decoration:none}
-:where(.sd) a:hover {color:#1447B8}
+@media (min-width:1100.02px), (hover:hover) { :where(.sd) a:hover {color:#1447B8} }
 :where(.sd) button, :where(.sd) input, :where(.sd) select, :where(.sd) textarea {font:inherit;color:inherit}
 :where(.sd) button {cursor:pointer}
 .sd :focus-visible {outline:2px solid #1447B8;outline-offset:2px}
 .sd .nav, .sd .row td, .sd .row th, .sd .seg, .sd .soft, .sd .lin {transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+@media (min-width:1100.02px), (hover:hover) {
 .sd .nav:hover, .sd .soft:hover {background:#E8ECF2;color:#12161F}
 .sd .lin:hover {background:#F6F8FB}
+.sd .pri:hover {background:#0F3691;color:#fff}
+}
 .sd .row {cursor:pointer}
 .sd .row:hover td, .sd .row:hover th {background:#F6F8FB}
 .sd .row[aria-selected=true] td, .sd .row[aria-selected=true] th {background:#EDF2FC}
 .sd .t th:first-child {border-radius:14px 0 0 14px}
 .sd .t td:last-child {border-radius:0 14px 14px 0}
 .sd .pri, .sd .toca {transition:background .18s ease,transform .18s ease}
-.sd .pri:hover {background:#0F3691;color:#fff}
 .sd .pri:active, .sd .toca:active {transform:scale(.98)}
 .sd .panel {transition:width .34s cubic-bezier(.22,.8,.24,1),margin .34s cubic-bezier(.22,.8,.24,1),opacity .3s ease}
 .sd .via, .sd .hoja, .sd .pag {transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility .34s}
@@ -1344,10 +1118,133 @@ body:has(.ficha.abierta) .toasts{left:50%;right:auto;bottom:28px;align-items:cen
 body:has(.ficha.abierta) .toast{padding:13px 20px;border-left:0;border-radius:14px;background:var(--sd-tinta);font:600 15px/1.4 'Hanken Grotesk',system-ui,sans-serif;transform:none!important;animation:sd-aviso .4s var(--sd-curva)}
 body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
 @media(prefers-reduced-motion:reduce){body:has(.ficha.abierta) .toast{animation:none;transition:none!important}}
-/* Botones de la ficha que hasta 1100 px siguen en la lista antigua. */
-@media(max-width:1100px){.solo-ordenador{display:none!important}}
-/* Con la pestaña "En stock" las antiguas no caben en una línea: el buscador baja entero a la siguiente */
-@media(min-width:769px) and (max-width:1100px){.filter-bar .search-toggle-row{flex-basis:260px}}
+/* ── VEHÍCULOS HASTA 1100 px ──────────────────────────────────
+   Valores exactos de las pantallas 20 a 24. La misma lista y la misma ficha que en ordenador: aquí solo cambia
+   cómo se ven. Lo que se apoya en un borde suma la zona segura del móvil (reloj, muesca y raya de abajo). */
+.movil-hoja{display:none}
+@media(max-width:1100px){
+  :root{--sa-arriba:env(safe-area-inset-top,0px);--sa-abajo:env(safe-area-inset-bottom,0px);--sa-izq:env(safe-area-inset-left,0px);--sa-der:env(safe-area-inset-right,0px);
+    --lado-izq:max(var(--sa-izq),calc((100vw - 720px)/2));--lado-der:max(var(--sa-der),calc((100vw - 720px)/2))}
+  /* Con menos de 16 px el iPhone amplía la pantalla al escribir. */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+  .ficha .fi-editar input{font-size:26px!important}
+  .sd button,.sd a,.sd select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  html.fondo-fijo body{position:fixed;left:0;right:0;width:100%}
+  html.sin-animar .sd,html.sin-animar .sd *{transition:none!important;animation:none!important}
+
+  /* Pantallas de siempre: solo se apartan de las zonas seguras. */
+  #mobileHeader{box-sizing:border-box;height:calc(56px + var(--sa-arriba));padding:var(--sa-arriba) calc(8px + var(--sa-der)) 0 calc(8px + var(--sa-izq))}
+  .mhdr-btn{width:44px;height:44px}
+  #mobileHamburgerMenu{top:calc(64px + var(--sa-arriba));left:calc(16px + var(--sa-izq))}
+  #mobileActionsMenu{top:calc(64px + var(--sa-arriba))!important;right:calc(16px + var(--sa-der))!important}
+  .main{padding:calc(72px + var(--sa-arriba)) calc(16px + var(--sa-der)) calc(112px + var(--sa-abajo)) calc(16px + var(--sa-izq))}
+  #bottomNav{left:calc(12px + var(--sa-izq));right:calc(12px + var(--sa-der));bottom:max(18px,var(--sa-abajo))}
+  #bottomNavFondo{height:calc(104px + var(--sa-abajo))}
+  .toasts{bottom:calc(22px + var(--sa-abajo));right:calc(22px + var(--sa-der))}
+  .overlay{padding-left:max(20px,var(--sa-izq));padding-right:max(20px,var(--sa-der))}
+  .login-screen{padding:max(20px,var(--sa-arriba)) max(20px,var(--sa-der)) max(20px,var(--sa-abajo)) max(20px,var(--sa-izq))}
+  .form-actions{padding-bottom:max(18px,var(--sa-abajo))}
+  html.con-teclado .overlay{top:var(--arriba);bottom:auto;height:var(--alto)}
+  html.con-teclado .modal{max-height:100%}
+
+  /* Lista (20) */
+  body:has(.sd-veh){background:#FFFFFF}
+  body:has(.sd-veh) #mobileHeader{display:none}
+  body:has(.sd-veh)::before{content:'';position:fixed;top:0;left:0;right:0;z-index:140;height:var(--sa-arriba);background:#FFFFFF}
+  #app:has(.sd-veh){display:block;max-width:none;overflow:visible;padding:calc(24px + var(--sa-arriba)) calc(20px + var(--lado-der)) calc(120px + var(--sa-abajo)) calc(20px + var(--lado-izq))}
+  #app:has(.sd-veh) #homeShell,#app:has(.sd-veh) #homeContent{display:block}
+  #app:has(.ficha.abierta){transform:none!important}
+  .sd-veh{padding:0;border-radius:0;container-type:normal}
+  .veh-movil .veh-cabecera{flex-wrap:nowrap;min-height:48px}
+  .veh-movil .veh-mas{flex:0 0 auto;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sd-azul);color:#FFFFFF;display:grid;place-items:center}
+  .veh-movil .veh-buscar{height:48px;margin-top:12px;border-radius:14px;font-size:16px}
+  .veh-movil .veh-buscar svg{flex:none;width:20px;height:20px;stroke-width:1.6}
+  .veh-carril{margin:8px calc(-20px - var(--lado-der)) 4px calc(-20px - var(--lado-izq));overflow-x:auto;touch-action:pan-x;overscroll-behavior-x:contain}
+  .veh-movil .veh-filtros{flex-wrap:nowrap;width:max-content;margin:0;padding:0 calc(8px + var(--lado-der)) 0 calc(8px + var(--lado-izq))}
+  .veh-movil .veh-barra{justify-content:space-between;margin:6px 0 2px;color:var(--sd-gris-2)}
+  .veh-movil .veh-fila{display:flex;align-items:center;gap:14px;width:100%;padding:9px 0;border:0;background:transparent;text-align:left}
+  .veh-movil .veh-foto{flex:0 0 auto;width:92px;height:66px;border-radius:12px;overflow:hidden}
+  .veh-linea{flex:1 1 0%;min-width:0}
+  .veh-linea .veh-nombre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .veh-movil .veh-estado{display:block;margin-top:2px;font-size:15px;color:var(--sd-gris)}
+
+  /* Ficha a pantalla completa (22) y sus secciones (23 y 24) */
+  body:has(.ficha.abierta) :is(#bottomNav,#bottomNavFondo){visibility:hidden}
+  .ficha{position:fixed;top:0;left:0;right:0;z-index:160;height:100vh;height:100dvh;overflow:hidden}
+  html.con-teclado .ficha{top:var(--arriba);height:var(--alto)}
+  .ficha:not(.abierta){pointer-events:none}
+  .ficha .panel,.ficha.abierta .panel{width:100%;height:100%;margin:0;border-radius:0;opacity:1}
+  .ficha .panel{transform:translateX(102%);transition:transform .34s var(--sd-curva),visibility .34s}
+  .ficha.abierta .panel{transform:none;transition:transform .34s var(--sd-curva)}
+  .ficha .via{align-items:stretch;width:200%;height:100%}
+  .ficha.dentro .via{transform:translateX(-50%)}
+  .ficha .pane{width:50%;height:100%;max-height:none;overscroll-behavior:contain;scrollbar-width:none;padding:calc(16px + var(--sa-arriba)) calc(12px + var(--lado-der)) 0 calc(12px + var(--lado-izq))}
+  .ficha .pane::-webkit-scrollbar{display:none}
+  .ficha .pane:last-child{padding-top:calc(20px + var(--sa-arriba));padding-bottom:calc(36px + var(--sa-abajo))}
+  .fi-foto{height:240px}
+  .ficha .fi-cerrar{left:10px;right:auto}
+  .fi-pie{position:sticky;bottom:0;z-index:2;margin:8px -8px 0;padding:12px 8px calc(20px + var(--sa-abajo));background:linear-gradient(to top,#FFFFFF 82%,rgba(255,255,255,0))}
+  html.con-teclado .fi-pie{position:static}
+  /* La zona que se toca llega a 44 px aunque el dibujo sea menor. */
+  .ficha .fi-fotos::after{content:'';position:absolute;inset:-4px}
+  .ficha .sd-segmento{position:relative}
+  .ficha .sd-segmento::after{content:'';position:absolute;inset:-4px 0}
+
+  /* Hoja de precio (21) */
+  .movil-hoja{display:block;position:fixed;inset:0;z-index:170;visibility:hidden;transition:visibility .34s}
+  .movil-hoja.abierta{visibility:visible;transition:none}
+  .movil-hoja .velo{position:absolute;inset:0;width:100%;padding:0;border:0;background:rgba(18,22,31,.45);opacity:0;touch-action:none}
+  .movil-hoja.abierta .velo{opacity:1}
+  .movil-hoja .hoja{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-width:480px;max-height:calc(100dvh - var(--sa-arriba) - 12px);margin:0 auto;padding:0 20px;border-radius:26px 26px 0 0;background:#FFFFFF;transform:translateY(105%);outline:none}
+  .movil-hoja.abierta .hoja{transform:translateY(0)}
+  .ho-asa{flex:none;height:28px;margin:0 -20px;display:grid;place-items:center;touch-action:none;cursor:grab}
+  .ho-asa span{width:40px;height:5px;border-radius:3px;background:#C9D0DA}
+  .ho-cuerpo{min-height:0;margin:0 -20px;padding:0 20px calc(28px + var(--sa-abajo));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+  .ho-coche{display:flex;align-items:center;gap:14px;touch-action:none}
+  .ho-foto{flex:0 0 auto;width:92px;height:66px;border-radius:12px;overflow:hidden}
+  .ho-foto img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+  .ho-texto{flex:1 1 0%;min-width:0}
+  .ho-texto h2{margin:0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+  .ho-texto p{margin:2px 0 0;font-size:15px;color:var(--sd-gris-2)}
+  .ho-precio{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .movil-hoja .hoja button{border:0;font-weight:600}
+  .movil-hoja .hoja .ho-paso{flex:0 0 auto;width:56px;height:56px;padding:0;border-radius:50%;background:var(--sd-fondo);display:grid;place-items:center}
+  .movil-hoja .hoja button:disabled{opacity:.4;cursor:default}
+  .movil-hoja [aria-busy=true]{opacity:.6}
+  .ho-centro{min-width:0;text-align:center}
+  .ho-cifra{font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-0.015em;white-space:nowrap}
+  .ho-cifra.sin{font-size:32px;line-height:48px}
+  .ho-gana{margin-top:2px;font-size:15px;font-weight:600;color:var(--sd-azul)}
+  .ho-gana.pierde{color:var(--sd-tinta)}
+  .ho-gana.falta{font-weight:400;color:var(--sd-gris-2)}
+  .movil-hoja .fi-error{text-align:center}
+  .movil-hoja [hidden]{display:none!important}
+  .ho-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px;font-size:15px}
+  .movil-hoja .hoja .ho-tres button{height:56px;padding:0;border-radius:16px;background:var(--sd-fondo)}
+  .movil-hoja .hoja .ho-tres button[aria-pressed=true]{background:var(--sd-azul-2);color:var(--sd-azul)}
+  .movil-hoja .hoja .ho-copiar{font-size:14px}
+  .movil-hoja .hoja .ho-listo{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:10px;padding:0 18px;border-radius:16px;background:var(--sd-azul);color:#FFFFFF}
+  .movil-hoja .hoja .ho-ver{width:100%;height:48px;margin-top:6px;border-radius:16px;background:transparent;color:var(--sd-azul)}
+
+  /* Visor y ventanas nuevas */
+  .visor .vi-fondo{touch-action:pan-x}
+  .vi-alto{padding:calc(16px + var(--sa-arriba)) calc(16px + var(--sa-der)) 8px calc(24px + var(--sa-izq))}
+  .vi-tira{overscroll-behavior:contain}
+  .vi-bajo{padding-bottom:calc(28px + var(--sa-abajo))}
+  .confirma .velo{padding:max(20px,var(--sa-arriba)) max(20px,var(--sa-der)) max(20px,var(--sa-abajo)) max(20px,var(--sa-izq))}
+  .confirma .dlg{max-height:calc(100dvh - 40px)}
+  /* Los avisos salen por encima de los botones fijos */
+  body:has(.sd-veh) .toasts{left:50%;right:auto;bottom:calc(104px + var(--sa-abajo));align-items:center;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%)}
+  body:has(.ficha.abierta) .toasts{bottom:calc(104px + var(--sa-abajo))}
+  body:has(.movil-hoja.abierta) .toasts{bottom:auto;top:calc(16px + var(--sa-arriba))}
+  body:has(.sd-veh) .toast{padding:13px 20px;border-left:0;border-radius:14px;background:var(--sd-tinta);font:600 16px/1.35 'Hanken Grotesk',system-ui,sans-serif;transform:none!important;animation:sd-aviso .4s var(--sd-curva)}
+  body:has(.sd-veh) .toast.error{background:var(--sd-rojo)}
+}
+@media(max-width:768px){
+  .overlay{padding-left:0;padding-right:0}
+  .modal{padding-bottom:var(--sa-abajo)}
+}
+@media(max-width:1100px) and (prefers-reduced-motion:reduce){body:has(.sd-veh) .toast{animation:none;transition:none!important}.movil-hoja{transition:none!important}}
 </style>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1530,17 +1427,6 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
 
 </div><!-- /#appContainer -->
 
-<!-- ── DELETE MODAL ─────────────────────────────────────────── -->
-<div class="overlay hidden" id="delModal">
-  <div class="modal">
-    <div class="modal-head" id="delModalHead">Eliminar vehículo</div>
-    <div class="modal-body" id="delModalBody">¿Seguro que quieres eliminar este vehículo? Esta acción no se puede deshacer.</div>
-    <div class="modal-foot">
-      <button class="btn btn-secondary" onclick="closeDelModal()">Cancelar</button>
-      <button class="btn btn-danger-soft" id="delConfirmBtn">Eliminar</button>
-    </div>
-  </div>
-</div>
 
 <!-- ── SOLD MODAL (3-step) ────────────────────────────────── -->
 <div class="overlay hidden" id="soldModal">
@@ -1792,7 +1678,7 @@ let ventasCache   = [];
 let S = {
   view:'home', homeTab:'metricas', filter:'stock', q:'', editId:null, detailId:null, delId:null,
   dashPeriod:'mes', alertVehicleIds:null, alertText:'', verTodos:false,
-  sortCol:null, sortDir:'desc', soldTargetId:null, importPending:null, expandedCard:null,
+  sortCol:null, sortDir:'desc', soldTargetId:null, importPending:null,
   ventasPeriod:'mes', ventasDetail:null, webPeriod:'week',
 };
 let fData={}, fExp=[], fPhotos=[], fStorageToDelete=[];
@@ -1803,6 +1689,7 @@ let _pendiente=false;             // al volver a la pestaña había algo a media
 let _cargas=0, _aplicada=0;       // orden de las peticiones de datos: una respuesta antigua no pisa otra más nueva
 let _rapidos=0, _volviendo=0;     // guardados sin pantalla de espera y actualizaciones al volver que siguen en marcha
 let _saleStep=1, _saleVehicleId=null, _saleData={};
+let _contrato=null;                // cierra la pregunta del contrato, si está abierta
 let _alturaLista=0;                // altura a la que estaba la lista al abrir un vehículo
 let dragSrcIdx = null;
 let _webEvCache = null;
@@ -1843,7 +1730,6 @@ const IC = {
 
 // ─── CONSTANTS ────────────────────────────────────────────────
 const STATUS_LABEL = { en_preparacion:'En preparación', disponible:'Disponible', reservado:'Reservado', vendido:'Vendido' };
-const STATUS_BADGE  = { en_preparacion:'badge-prep', disponible:'badge-available', reservado:'badge-reserved', vendido:'badge-sold' };
 const EXP_CATS = ['Entrada en stock', 'Mantenimiento', 'Salida de venta', 'Garantía'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 // UUID v4. No usa crypto.randomUUID porque no existe en páginas sin https (panel abierto por la red local).
@@ -1960,10 +1846,10 @@ function openSettingsModal() {
   document.getElementById('sNewPass').value  = '';
   document.getElementById('sConfPass').value = '';
   switchSettingsTab('perfil');
-  modal.classList.remove('hidden');
+  modal.classList.remove('hidden'); revisarCapas();
 }
 function closeSettingsModal() {
-  document.getElementById('settingsModal')?.classList.add('hidden');
+  document.getElementById('settingsModal')?.classList.add('hidden'); revisarCapas();
 }
 function switchSettingsTab(tab) {
   document.querySelectorAll('.settings-tab').forEach(b => b.classList.toggle('active', b.id === 'stab-'+tab));
@@ -2256,41 +2142,21 @@ const miles = n => { const e=Math.round(+n||0); return (e<0?'−':'')+String(Mat
 const pct = n => (n||0).toFixed(1)+'%';
 const num = n => new Intl.NumberFormat('es-ES').format(n||0);
 const dt  = d => d ? new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
-const dtm = d => d ? new Date(d).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-// ─── SORT ────────────────────────────────────────────────────
-function setSort(col) {
-  if (S.sortCol===col) S.sortDir=S.sortDir==='asc'?'desc':'asc'; else { S.sortCol=col; S.sortDir='desc'; }
-  render();
-}
-function sortArrow(col) {
-  if (S.sortCol!==col) return `<span class="sort-arr">↕</span>`;
-  return `<span class="sort-arr">${S.sortDir==='asc'?'↑':'↓'}</span>`;
-}
 
 // ─── RENDER ──────────────────────────────────────────────────
-let _fbObserver = null;
-function _removeFloatingBack() {
-  if (_fbObserver) { _fbObserver.disconnect(); _fbObserver = null; }
-  const _b = document.getElementById('floatingBackBtn'); if (_b) _b.remove();
-}
 // Devuelve lo que se sigue cargando después de dibujar, por si hay que esperarlo.
 function render() {
   const app = document.getElementById('app'); if (!app) return;
   pintarStockMenu();
-  // En ordenador la ficha va siempre al lado de la lista: aquí se llega al ensanchar la ventana.
-  if (S.view==='detail' && esOrdenador() && coche(S.detailId)) {
-    S.view='home'; S.homeTab='stock'; _seccion=''; syncSidebarActive('stock');
-  }
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
   revisarPendiente();
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
-    _removeFloatingBack();
     if (!document.getElementById('homeShell')) {
       app.innerHTML = renderHome();
-    } else if (listaALaVista()) {
-      pintarListaOrdenador(false);
+    } else if (listaALaVista() && (document.getElementById('vehResultados').dataset.vista==='movil') !== esOrdenador()) {
+      pintarLista(false);
     } else {
       const c = document.getElementById('homeContent');
       if (c) c.innerHTML = renderHomeContent();
@@ -2300,262 +2166,24 @@ function render() {
     return cargarPestana();
   }
   app.innerHTML = '';
-  if (S.view==='form')   { _removeFloatingBack(); app.innerHTML = renderForm();   return; }
-  if (S.view==='detail') {
-    app.innerHTML = renderDetail();
-    const resto = loadDetailWebStats(S.detailId);
-    _removeFloatingBack();
-    const _fb = document.createElement('button');
-    _fb.id = 'floatingBackBtn'; _fb.className = 'btn btn-secondary btn-sm'; _fb.onclick = showDash;
-    _fb.innerHTML = IC.arrowLeft + ' Volver al stock';
-    document.body.appendChild(_fb);
-    if (window.innerWidth <= 1100) {
-      const _orig = document.getElementById('detailBackBtn');
-      if (_orig) {
-        _fbObserver = new IntersectionObserver((entries) => {
-          const floatingBtn = document.getElementById('floatingBackBtn');
-          if (!floatingBtn) { _fbObserver && _fbObserver.disconnect(); _fbObserver = null; return; }
-          floatingBtn.classList.toggle('visible', !entries[0].isIntersecting);
-        }, { threshold: 0.1 });
-        _fbObserver.observe(_orig);
-      }
-    }
-    return resto;
-  }
-  _removeFloatingBack();
+  if (S.view==='form')   { app.innerHTML = renderForm(); recordarFormulario(); pintarFicha(); return; }
 }
 
-// ─── VEHICLE CARDS ────────────────────────────────────────────
-function renderDash() {
-  if (esOrdenador()) return renderListaOrdenador();
-  const all = vehiclesCache;
-  const sm  = summary();
-  const vs  = filtered();
-  const featuredCount = vehiclesCache.filter(x => x.destacado).length;
-  const vehicleView = vistaVehiculos();
 
-  const pageHeader = `<div class="page-header-vehicles" style="margin-bottom:20px"><div><h2 style="font-size:22px;font-weight:700;color:var(--text);margin:0 0 4px">Vehículos</h2><p style="font-size:13px;color:var(--text-2);margin:0">Gestiona tu stock, precios y publicación.</p></div><button class="btn btn-primary" onclick="showAddForm()">${IC.plus} Añadir vehículo</button></div>`;
 
-  const filterBar = `
-<div class="filter-bar">
-  <select id="filterSelect" class="filter-select-mobile" onchange="setFilter(this.value)">
-    <option value="stock"${S.filter==='stock'?' selected':''}>En stock (${sm.total})</option>
-    <option value="all"${S.filter==='all'?' selected':''}>Todos (${vehiclesCache.filter(v=>!v.archivado).length})</option>
-    <option value="en_preparacion"${S.filter==='en_preparacion'?' selected':''}>En preparación (${sm.prepCount})</option>
-    <option value="disponible"${S.filter==='disponible'?' selected':''}>Disponibles (${sm.availCount})</option>
-    <option value="reservado"${S.filter==='reservado'?' selected':''}>Reservados (${sm.reservedCount})</option>
-    <option value="vendido"${S.filter==='vendido'?' selected':''}>Vendidos (${sm.soldCount})</option>
-    <option value="archivado"${S.filter==='archivado'?' selected':''}>Archivados (${vehiclesCache.filter(v=>v.archivado).length})</option>
-  </select>
-  <div class="filter-tabs">
-    ${[['stock','En stock',sm.total],['all','Todos',vehiclesCache.filter(v=>!v.archivado).length],['en_preparacion','En preparación',sm.prepCount],['disponible','Disponibles',sm.availCount],['reservado','Reservados',sm.reservedCount],['vendido','Vendidos',sm.soldCount],['archivado','Archivados',vehiclesCache.filter(v=>v.archivado).length]]
-      .map(([k,l,n])=>`<button class="ftab${S.filter===k?' active':''}" onclick="setFilter('${k}')">${l} <span style="opacity:.6">(${n})</span></button>`).join('')}
-  </div>
-  <span class="featured-counter${featuredCount>=5?' at-limit':featuredCount>0?' has-items':''}" title="Vehículos destacados en el catálogo público">${IC.starOn} ${featuredCount}/5 destacados</span>
-  <div class="search-toggle-row">
-    <input class="search-inp" type="text" placeholder="Marca, modelo, matrícula..." value="${esc(S.q)}" id="searchInp" oninput="setQ(this.value)">
-    <div class="view-toggle">
-      <button onclick="setVehicleView('gallery')" title="Vista galería" class="vtog-btn${vehicleView==='gallery'?' active':''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></button>
-      <button onclick="setVehicleView('list')" title="Vista lista" class="vtog-btn${vehicleView==='list'?' active':''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
-    </div>
-  </div>
-</div>`;
 
-  if (!vs.length) return pageHeader + filterBar + renderEmpty();
 
-  if (vehicleView === 'gallery') return pageHeader + filterBar + renderVehicleGallery(vs);
 
-  const cards = vs.map(v => {
-    const c = calc(v);
-    const isExpanded = v.id === S.expandedCard;
-    const thumb = v.photos && v.photos[0]
-      ? `<div class="vcard-thumb"><img src="${v.photos[0]}" alt="foto"></div>`
-      : `<div class="vcard-thumb">${IC.carGray}</div>`;
-    const matTag = v.matricula ? `<span class="matricula-tag">${esc(v.matricula)}</span> ` : '';
-    const pvpDisplay = v.status==='vendido'&&c.saleRealPrice ? eur(c.saleRealPrice) : (c.pvp ? eur(c.pvp) : '—');
-    const dc = v.status!=='vendido'?(c.days>90?'alert':c.days>45?'warn':''):'';
-    const daysVal = v.status==='vendido' ? (c.daysSold!==null?c.daysSold+'d':'—') : c.days+'d';
-
-    const pubDot = v.publicado
-      ? `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;color:#15803D"><span style="width:6px;height:6px;border-radius:50%;background:#15803D;display:inline-block"></span>En web</span>`
-      : `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--text-2)"><span style="width:6px;height:6px;border-radius:50%;background:#CBD5E1;display:inline-block"></span>No publicado</span>`;
-    const listMargen = `<div class="vcard-margin-mob" style="color:${c.margin>=0?'#16A34A':'#DC2626'}">${c.margin>=0?'+':''}${eur(c.margin)}</div>`;
-    return `
-<div class="vcard${isExpanded?' expanded':''}${v.status==='en_preparacion'?' prep':''}" data-id="${v.id}">
-  <div class="vcard-summary" onclick="handleVcardClick('${v.id}')">
-    ${thumb}
-    <div class="vcard-info">
-      <div class="vcard-name">${esc(v.brand)} ${esc(v.model)}${v.destacado?` <span class="badge-featured">${IC.starOn} Destacado</span>`:''}</div>
-      <div class="vcard-sub">${matTag?`<span>${matTag}</span>`:''}${v.year?`<span>${v.year}</span>`:''}${v.km?`<span>${num(v.km)} km</span>`:''}<span>${pubDot}</span></div>
-    </div>
-    <div class="vcard-right">
-      <div class="vcard-price">${pvpDisplay}</div>
-      ${listMargen}
-    </div>
-    <div class="vcard-chevron">›</div>
-  </div>
-  <div class="vcard-detail${isExpanded?' open':''}">
-    <div class="vcard-detail-inner">
-      <div class="vcard-stats">
-        <div class="vstat"><div class="vstat-l">Coste total</div><div class="vstat-v num">${eur(c.totalCost)}</div></div>
-        <div class="vstat"><div class="vstat-l">Margen</div><div class="vstat-v num ${c.margin>=0?'pos':'neg'}">${eur(c.margin)} <span style="font-size:11px;font-weight:400;color:var(--text-2)">${pct(c.marginPct)}</span></div></div>
-        <div class="vstat"><div class="vstat-l">Días en stock</div><div class="vstat-v"><span class="days-tag ${dc}">${daysVal}</span></div></div>
-        <div class="vstat"><div class="vstat-l">Año</div><div class="vstat-v">${v.year||'—'}</div></div>
-        <div class="vstat"><div class="vstat-l">Kilómetros</div><div class="vstat-v num">${v.km?num(v.km)+' km':'—'}</div></div>
-        <div class="vstat"><div class="vstat-l">Estado</div><div class="vstat-v"><span class="badge ${STATUS_BADGE[v.status]}">${STATUS_LABEL[v.status]}</span></div></div>
-      </div>
-      <div class="vcard-actions">
-        ${(v.status==='disponible'||v.status==='reservado')?`<button class="btn btn-primary btn-sm" onclick="openSoldModal('${v.id}');event.stopPropagation()">Vender</button>`:''}
-        <button class="btn btn-secondary btn-sm" onclick="showDetail('${v.id}');event.stopPropagation()">${IC.eye} Ver</button>
-        <button class="btn btn-secondary btn-sm" onclick="showEdit('${v.id}');event.stopPropagation()">${IC.edit} Editar</button>
-        <button onclick="openVehCardMenu(event,'${v.id}',${!!v.destacado},${!!v.archivado},'${v.status}')" style="background:var(--white);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;padding:5px 10px;font-size:0.95rem;color:var(--text-2);line-height:1;font-family:inherit;transition:background .12s" onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background='var(--white)'">⋯</button>
-      </div>
-    </div>
-  </div>
-</div>`;
-  }).join('');
-
-  return pageHeader + filterBar + `<div class="vcard-list">${cards}</div>`;
-}
-
-function renderVehicleGallery(vehicles) {
-  const carGallery = `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`;
-  const cards = vehicles.map(v => {
-    const c = calc(v);
-    const photoEl = v.photos && v.photos[0]
-      ? `<img src="${v.photos[0]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
-      : `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${carGallery}</div>`;
-    const featuredBadge = v.destacado
-      ? `<div style="position:absolute;top:8px;left:8px"><span style="background:#FBBF24;color:#7C2D12;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block">★</span></div>`
-      : '';
-    const matTag = v.matricula ? `<span class="matricula-tag">${esc(v.matricula)}</span>` : '';
-    const name = `${esc(v.brand||'')} ${esc(v.model||'')}`.trim();
-    const infoParts = [];
-    if (v.year) infoParts.push(v.year);
-    if (v.km) infoParts.push(num(v.km) + ' km');
-    if (v.combustible) infoParts.push(esc(v.combustible));
-    const infoRow = infoParts.join(' · ');
-    const pvpDisplay = v.status === 'vendido' && c.saleRealPrice ? eur(c.saleRealPrice) : (c.pvp ? eur(c.pvp) : '—');
-    const margenPct = c.totalCost > 0 ? (c.margin / c.totalCost * 100) : 0;
-    const margenColor = c.margin >= 0 ? '#15803D' : '#DC2626';
-    const margenStr = `${c.margin >= 0 ? '+' : ''}${eur(c.margin)} · ${margenPct >= 0 ? '+' : ''}${margenPct.toFixed(1)}%`;
-    const pubLine = v.publicado
-      ? `<div style="display:inline-flex;align-items:center;gap:4px;margin-top:6px"><span style="width:6px;height:6px;border-radius:50%;background:#15803D;display:inline-block"></span><span style="font-size:0.72rem;color:#15803D">En web</span></div>`
-      : '';
-    const btnVender = (v.status === 'disponible' || v.status === 'reservado')
-      ? `<button class="btn btn-primary" style="font-size:12px;height:34px;padding:0 10px" onclick="event.stopPropagation();openSoldModal('${v.id}')">Vender</button>`
-      : '';
-    const btnVer = `<button class="btn btn-secondary" style="font-size:12px;height:34px;padding:0 10px" onclick="event.stopPropagation();showDetail('${v.id}')">${IC.eye} Ver</button>`;
-    const btnEditar = `<button class="btn btn-secondary" style="font-size:12px;height:34px;padding:0 10px" onclick="event.stopPropagation();showEdit('${v.id}')">${IC.edit} Editar</button>`;
-    const btnMenu = `<button class="vgc-menu-btn" onclick="openVehCardMenu(event,'${v.id}',${!!v.destacado},${!!v.archivado},'${v.status}')" style="background:var(--white);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;padding:0 10px;font-size:14px;height:34px;color:var(--text-2);line-height:1;font-family:inherit;transition:background .12s;display:inline-flex;align-items:center" onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background='var(--white)'">⋯</button>`;
-    return `<div class="vgallery-card" onclick="showDetail('${v.id}')">
-  <div class="vgc-photo" style="position:relative;padding-top:56.25%;background:#F3F4F6;overflow:hidden">
-    ${photoEl}
-    <div style="position:absolute;top:8px;right:8px"><span class="badge ${STATUS_BADGE[v.status]}" style="font-size:11px">${STATUS_LABEL[v.status]}</span></div>
-    ${featuredBadge}
-  </div>
-  <div class="vgc-body" style="padding:14px;flex:1;display:flex;flex-direction:column">
-    ${matTag ? `<div>${matTag}</div>` : ''}
-    <div class="vgc-name" style="min-height:2.34rem;font-size:0.9rem;font-weight:700;${matTag ? 'margin-top:4px;' : ''}line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${name}</div>
-    ${infoRow ? `<div style="font-size:0.78rem;color:var(--text-2);margin-top:4px">${infoRow}</div>` : ''}
-    <div style="margin-top:auto">
-      <div style="height:1px;background:var(--border);margin:10px 0"></div>
-      <div class="vgc-price" style="font-size:1.15rem;font-weight:700;color:var(--text)">${pvpDisplay}</div>
-      <div class="vgc-margin-row" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-        <div style="font-size:0.75rem;color:var(--text-2)">${eur(c.totalCost)}</div>
-        <div class="vgc-margin" style="font-size:0.75rem;color:${margenColor}">${margenStr}</div>
-      </div>
-      ${pubLine}
-    </div>
-  </div>
-  <div class="vgc-actions" style="padding:0 14px 14px;display:flex;gap:8px">
-    ${btnVender}${btnVer}${btnEditar}${btnMenu}
-  </div>
-</div>`;
-  }).join('');
-  return `<div class="vgallery-grid">${cards}</div>`;
-}
-
-function handleVcardClick(id) {
-  if (window.innerWidth <= 767) { showDetail(id); } else { toggleCard(id); }
-}
-function toggleCard(id) {
-  const wasOpen = S.expandedCard === id;
-  document.querySelectorAll('.vcard-detail').forEach(el => el.classList.remove('open'));
-  document.querySelectorAll('.vcard').forEach(el => el.classList.remove('expanded'));
-  S.expandedCard = wasOpen ? null : id;
-  if (!wasOpen) {
-    const vcard = document.querySelector(`.vcard[data-id="${id}"]`);
-    if (vcard) {
-      vcard.classList.add('expanded');
-      vcard.querySelector('.vcard-detail').classList.add('open');
-    }
-  }
-}
-
-function renderRow(v) {
-  const c  = calc(v);
-  const dc = v.status!=='vendido'?(c.days>90?'alert':c.days>45?'warn':''):'';
-  const thumb = v.photos && v.photos[0]
-    ? `<div class="veh-thumb"><img src="${v.photos[0]}" alt="foto"></div>`
-    : `<div class="veh-thumb">${IC.carGray}</div>`;
-  let daysCell;
-  if (v.status==='vendido') {
-    daysCell = c.daysSold!==null ? `<span class="days-tag sold-days">${c.daysSold}d</span>` : `<span style="color:var(--text-2)">—</span>`;
-  } else {
-    daysCell = `<span class="days-tag ${dc}">${c.days}d</span>`;
-  }
-  const matTag = v.matricula ? `<span class="matricula-tag">${esc(v.matricula)}</span>` : '';
-  return `<tr onclick="showDetail('${v.id}')">
-    <td><div class="veh-info">
-      ${thumb}
-      <div>
-        <div class="veh-name">${esc(v.brand)} ${esc(v.model)}</div>
-        <div class="veh-detail">${matTag}${esc(v.color)||'—'}</div>
-      </div>
-    </div></td>
-    <td>${v.year||'—'}</td>
-    <td class="num">${v.km?num(v.km)+' km':'—'}</td>
-    <td class="td-r num"><strong>${eur(c.totalCost)}</strong></td>
-    <td class="td-r num">${eur(c.effectivePvp)}${c.saleRealPrice?'<div style="font-size:10px;color:var(--text-2)">real</div>':''}</td>
-    <td class="td-r">
-      <div class="num ${c.margin>=0?'pos':'neg'}">${eur(c.margin)}</div>
-      <div style="font-size:11px;color:var(--text-2)">${pct(c.marginPct)}</div>
-    </td>
-    <td>${daysCell}</td>
-    <td><span class="badge ${STATUS_BADGE[v.status]}">${STATUS_LABEL[v.status]}</span></td>
-    <td onclick="event.stopPropagation()"><div class="row-actions">
-      <button class="btn btn-secondary btn-xs" onclick="showEdit('${v.id}')" title="Editar">${IC.edit} Editar</button>
-      <button class="btn btn-danger-soft btn-xs" onclick="openDel('${v.id}')" title="Eliminar">${IC.trash}</button>
-    </div></td>
-  </tr>`;
-}
-
-function renderEmpty() {
-  if (S.q||S.filter!=='all') return `<div class="empty">
-    <div class="empty-icon">${IC.searchLg}</div>
-    <div class="empty-title">Sin resultados</div>
-    <div class="empty-desc">No hay vehículos con los filtros actuales.</div>
-    <button class="btn btn-secondary" onclick="S.filter='all';S.q='';render()">Limpiar filtros</button>
-  </div>`;
-  return `<div class="empty">
-    <div class="empty-icon">${IC.carGrayLg}</div>
-    <div class="empty-title">Sin vehículos en stock</div>
-    <div class="empty-desc">Añade el primer vehículo para comenzar a gestionar el inventario.</div>
-    <div class="empty-actions"><button class="btn btn-primary" onclick="showAddForm()">${IC.plus} Añadir vehículo</button></div>
-  </div>`;
-}
-
-// ─── LISTA DE VEHÍCULOS EN ORDENADOR ─────────────────────────
-// A más de 1100 px. Hasta ahí se sigue dibujando la lista antigua (renderDash).
+// ─── LISTA DE VEHÍCULOS ──────────────────────────────────────
+// La misma para los dos tamaños. Hasta 1100 px, las filas del móvil; por encima, tabla o galería.
 const POR_PAGINA = 8;
 const ORDENES = { nuevo:['Más nuevos',null,'desc'], viejo:['Más días en stock','days','desc'], margen:['Más margen','margin','desc'], caro:['Más caros','pvp','desc'], barato:['Más baratos','pvp','asc'] };
 const esOrdenador = () => window.innerWidth > 1100;
-const vistaVehiculos = () => localStorage.getItem('stockdrive_vehicle_view') || (esOrdenador() ? 'list' : 'gallery');
-// En ordenador no existe "Todos": se lee como "En stock" sin borrar lo elegido. Con un aviso puesto no hay filtro.
-const filtroVisto = () => S.alertVehicleIds ? null : S.filter==='all' && esOrdenador() ? 'stock' : S.filter;
+const vistaVehiculos = () => esOrdenador() ? localStorage.getItem('stockdrive_vehicle_view') || 'list' : 'movil';
+// No existe "Todos": se lee como "En stock" sin borrar lo elegido. Con un aviso puesto no hay filtro.
+const filtroVisto = () => S.alertVehicleIds ? null : S.filter==='all' ? 'stock' : S.filter;
 const ordenVisto = () => Object.keys(ORDENES).find(k => ORDENES[k][1]===S.sortCol && (!S.sortCol || ORDENES[k][2]===S.sortDir)) || 'nuevo';
-const listaALaVista = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && !!document.getElementById('vehResultados');
+const listaALaVista = () => S.view==='home' && S.homeTab==='stock' && !!document.getElementById('vehResultados');
 
 // Lo que se enseña de un vehículo. null = no se sabe: nunca se inventa.
 function datosVehiculo(v) {
@@ -2581,14 +2209,22 @@ function tarjetaVehiculo(v) {
   const d = datosVehiculo(v);
   return `<button type="button" class="veh-tarjeta" data-id="${esc(v.id)}" aria-current="${v.id===S.detailId}" onclick="showDetail(this.dataset.id)"><span class="sd-foto veh-grande">${fotoVehiculo(v)}</span><span class="veh-pie"><span>${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${d.dias===null?'':`<span class="veh-dias${d.mucho?' veh-mucho':''}">${miles(d.dias)} ${d.dias===1?'día':'días'}</span>`}</span><span class="veh-pie-nombre">${esc(d.nombre)}</span></button>`;
 }
-const filasVehiculos = (vs, vista) => (S.verTodos ? vs : vs.slice(0,POR_PAGINA)).map(vista==='gallery' ? tarjetaVehiculo : filaVehiculo).join('');
+// Fila del móvil (pantalla 20): los días, y si no está a la venta sin más, su estado.
+function filaMovil(v) {
+  const d = datosVehiculo(v), dias = d.dias===null ? '' : `${miles(d.dias)} ${d.dias===1?'día':'días'}`;
+  const pie = v.status==='disponible' ? dias : v.status==='vendido' && d.dias!==null ? `Vendido ${enDias(d.dias)}` : STATUS_LABEL[v.status]||v.status;
+  return `<button type="button" class="veh-fila toca" data-id="${esc(v.id)}" aria-current="${v.id===S.detailId}" onclick="showDetail(this.dataset.id)"><span class="sd-foto veh-foto">${fotoVehiculo(v)}</span><span class="veh-linea"><span class="veh-nombre">${esc(d.nombre)}</span><span class="veh-estado">${esc(pie)}</span></span><span class="veh-precio">${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span></button>`;
+}
+const VISTAS = { list:filaVehiculo, gallery:tarjetaVehiculo, movil:filaMovil };
+const filasVehiculos = (vs, vista) => (S.verTodos || vista==='movil' ? vs : vs.slice(0,POR_PAGINA)).map(VISTAS[vista]||filaVehiculo).join('');
 const textoSinVehiculos = () => S.q.trim() ? `Ningún coche coincide con «${S.q.trim()}».` : 'No hay coches en este filtro.';
-const quedanVehiculos = vs => vs.length>POR_PAGINA && !S.verTodos;
+const quedanVehiculos = vs => esOrdenador() && vs.length>POR_PAGINA && !S.verTodos;
+const cuantosVehiculos = vs => `${miles(vs.length)} ${vs.length===1?'coche':'coches'}`;
 
 function resultadosVehiculos(vs, vista) {
   const filas = filasVehiculos(vs, vista), oculto = vs.length ? '' : ' hidden';
-  return (vista==='gallery'
-    ? `<div class="veh-fotos" id="vehFilas"${oculto}>${filas}</div>`
+  return (vista==='gallery' || vista==='movil'
+    ? `<div class="${vista==='movil'?'veh-filas':'veh-fotos'}" id="vehFilas"${oculto}>${filas}</div>`
     : `<div class="veh-tabla"${oculto}><table class="t"><thead><tr><th scope="col" style="width:50%">Vehículo</th><th scope="col" style="width:19%">Estado</th><th scope="col" class="veh-der" style="width:13%">Días</th><th scope="col" class="veh-der" style="width:18%">Precio</th></tr></thead><tbody id="vehFilas">${filas}</tbody></table></div>`)
     + `<p class="veh-vacio" id="vehVacio"${vs.length?' hidden':''}>${vs.length?'':esc(textoSinVehiculos())}</p>
 <button type="button" class="veh-todos" id="vehTodos" onclick="verTodosVehiculos()"${quedanVehiculos(vs)?'':' hidden'}>Ver los ${miles(vs.length)}</button>`;
@@ -2602,28 +2238,42 @@ const iconoVista = vista => `<svg aria-hidden="true" width="20" height="20" view
   ? '<path d="M3 5.5h14M3 10h14M3 14.5h14"/>'
   : '<rect x="3" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2"/>'}</svg>`;
 
-function renderListaOrdenador() {
-  const vista = vistaVehiculos(), filtro = filtroVisto(), orden = ordenVisto();
+function renderLista() {
+  const vista = vistaVehiculos(), filtro = filtroVisto(), orden = ordenVisto(), vs = filtered();
+  const segs = `${filtrosVehiculos().map(([k,l,n])=>`<button type="button" class="seg" data-filtro="${k}" aria-pressed="${k===filtro}" onclick="setFilter('${k}')">${l} ${miles(n)}</button>`).join('')}`;
+  const buscador = `<label class="veh-buscar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg><input type="search" id="searchInp" aria-label="Buscar vehículo" placeholder="Marca, modelo o matrícula" autocomplete="off" value="${esc(S.q)}" oninput="setQ(this.value)"></label>`;
+  const selector = `<select class="veh-orden" id="vehOrden" aria-label="Ordenar" onchange="setOrden(this.value)">${Object.keys(ORDENES).map(k=>`<option value="${k}"${k===orden?' selected':''}>${ORDENES[k][0]}</option>`).join('')}</select>`;
+  const aviso = `<div class="veh-aviso" id="vehAviso"${S.alertVehicleIds?'':' hidden'}><span>${esc(S.alertText)}</span><button type="button" class="soft" aria-label="Quitar aviso" title="Quitar aviso" onclick="quitarAviso()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>`;
+  if (!esOrdenador()) return `
+<section class="sd sd-hoja sd-veh veh-movil">
+  <header class="veh-cabecera"><h1 class="sd-titulo-1">Vehículos</h1><button type="button" class="veh-mas toca" aria-label="Añadir vehículo" onclick="showAddForm()">${icono('M10 4v12M4 10h12',22)}</button></header>
+  ${buscador}
+  <div class="veh-carril sb" data-quieto><div class="veh-filtros" id="vehFiltros">${segs}</div></div>
+  <div class="veh-barra"><span id="vehCuenta" role="status">${cuantosVehiculos(vs)}</span>${selector}</div>
+  ${aviso}
+  <div id="vehResultados" data-vista="${vista}">${resultadosVehiculos(vs, vista)}</div>
+</section>`;
   return `
 <section class="sd sd-hoja sd-veh">
   <header class="veh-cabecera"><h1 class="sd-titulo-1">Vehículos</h1><button type="button" class="sd-btn-pri pri" onclick="showAddForm()">Añadir vehículo</button></header>
-  <div class="veh-filtros" id="vehFiltros">${filtrosVehiculos().map(([k,l,n])=>`<button type="button" class="seg" data-filtro="${k}" aria-pressed="${k===filtro}" onclick="setFilter('${k}')">${l} ${miles(n)}</button>`).join('')}</div>
+  <div class="veh-filtros" id="vehFiltros">${segs}</div>
   <div class="veh-barra">
-    <label class="veh-buscar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg><input type="search" id="searchInp" aria-label="Buscar vehículo" placeholder="Marca, modelo o matrícula" autocomplete="off" value="${esc(S.q)}" oninput="setQ(this.value)"></label>
-    <select class="veh-orden" id="vehOrden" aria-label="Ordenar" onchange="setOrden(this.value)">${Object.keys(ORDENES).map(k=>`<option value="${k}"${k===orden?' selected':''}>${ORDENES[k][0]}</option>`).join('')}</select>
+    ${buscador}
+    ${selector}
     <button type="button" class="veh-vista soft" id="vehVista" aria-label="${textoVista(vista)}" title="${textoVista(vista)}" onclick="setVehicleView(vistaVehiculos()==='gallery'?'list':'gallery')">${iconoVista(vista)}</button>
   </div>
-  <div class="veh-aviso" id="vehAviso"${S.alertVehicleIds?'':' hidden'}><span>${esc(S.alertText)}</span><button type="button" class="soft" aria-label="Quitar aviso" title="Quitar aviso" onclick="quitarAviso()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
-  <div id="vehResultados" data-vista="${vista}">${resultadosVehiculos(filtered(), vista)}</div>
+  ${aviso}
+  <div id="vehResultados" data-vista="${vista}">${resultadosVehiculos(vs, vista)}</div>
 </section>`;
 }
 
 // Actualiza la lista sin rehacer la pantalla: el buscador no se toca y las filas que siguen conservan su foto.
-function pintarListaOrdenador(anima) {
+function pintarLista(anima) {
   const el = id => document.getElementById(id), res = el('vehResultados'), vista = vistaVehiculos(), filtro = filtroVisto(), vs = filtered();
   filtrosVehiculos().forEach(([k,l,n]) => { const b = el('vehFiltros').querySelector(`[data-filtro="${k}"]`); b.setAttribute('aria-pressed', k===filtro); b.textContent = `${l} ${miles(n)}`; });
   if (el('searchInp').value !== S.q) el('searchInp').value = S.q;
   el('vehOrden').value = ordenVisto();
+  if (vista==='movil') el('vehCuenta').textContent = cuantosVehiculos(vs);
   el('vehAviso').hidden = !S.alertVehicleIds; el('vehAviso').firstElementChild.textContent = S.alertText;
   if (res.dataset.vista !== vista) {
     const b = el('vehVista');
@@ -2637,7 +2287,7 @@ function pintarListaOrdenador(anima) {
       molde.innerHTML = filasVehiculos(vs, vista);
       filas.replaceChildren(...[...molde.children].map(f => { const a = antes.get(f.dataset.id); return a && a.outerHTML.replace(' hidden=""','')===f.outerHTML ? a : f; }));
     }
-    (vista==='gallery' ? filas : filas.closest('.veh-tabla')).hidden = !vs.length;
+    (filas.closest('.veh-tabla') || filas).hidden = !vs.length;
     el('vehVacio').hidden = !!vs.length; el('vehVacio').textContent = vs.length ? '' : textoSinVehiculos();
     el('vehTodos').hidden = !quedanVehiculos(vs); el('vehTodos').textContent = `Ver los ${miles(vs.length)}`;
   }
@@ -2645,10 +2295,10 @@ function pintarListaOrdenador(anima) {
 }
 function setOrden(k) {
   [, S.sortCol, S.sortDir] = ORDENES[k];
-  if (listaALaVista()) pintarListaOrdenador(true); else render();
+  if (listaALaVista()) pintarLista(true); else render();
 }
 function verTodosVehiculos() {
-  S.verTodos = true; pintarListaOrdenador(false);
+  S.verTodos = true; pintarLista(false);
   const f = document.getElementById('vehFilas').children[POR_PAGINA];
   (f?.querySelector('button') || f)?.focus({preventScroll:true});
 }
@@ -2657,9 +2307,9 @@ function quitarAviso() {
   document.querySelector('#vehFiltros [aria-pressed=true]')?.focus({preventScroll:true});
 }
 
-// ─── FICHA AL LADO DE LA LISTA (más de 1100 px) ──────────────
+// ─── FICHA ───────────────────────────────────────────────────
 // El coche abierto es S.detailId con la lista a la vista. Vive junto a #homeContent, no dentro: redibujar la
-// lista no la toca. Hasta 1100 px se usa la ficha antigua (renderDetail).
+// lista no la toca. Va al lado de la lista y, hasta 1100 px, a pantalla completa: eso lo deciden los estilos.
 let _seccion = '';                 // '' o una de SECCIONES
 let _fichaAlVolver = null;         // coche cuya ficha se vuelve a abrir al salir de editarlo
 const _borradores = {};            // lo escrito y aún sin guardar, por coche: { precio, notas, gasto }
@@ -2670,7 +2320,7 @@ const nombreCoche = v => v ? datosVehiculo(v).nombre : 'este coche';
 const borrador = id => _borradores[id] ??= {};
 const enMarcha = (id, campo) => _enCurso.has(id+':'+campo);
 // Devuelve el coche de la ficha abierta.
-const cocheAbierto = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && S.detailId && coche(S.detailId) || null;
+const cocheAbierto = () => S.view==='home' && S.homeTab==='stock' && S.detailId && coche(S.detailId) || null;
 
 // Acepta 22500, 22.500, 22.500 € y céntimos con coma. Devuelve null si no es un importe mayor que cero.
 function leerImporte(texto) {
@@ -2711,7 +2361,7 @@ function irSeccion(sec) {
 }
 const filaDe = id => [...(document.getElementById('vehFilas')?.children||[])].find(f => f.dataset.id===id);
 function marcarAbierto() {
-  for (const f of document.getElementById('vehFilas').children) f.setAttribute(f.tagName==='TR' ? 'aria-selected' : 'aria-current', f.dataset.id===S.detailId);
+  for (const f of document.getElementById('vehFilas')?.children||[]) f.setAttribute(f.tagName==='TR' ? 'aria-selected' : 'aria-current', f.dataset.id===S.detailId);
 }
 // Un elemento que empieza a verse no admite el foco hasta el fotograma siguiente: se reintenta.
 function enfocar(cual, veces=12, desde=document.activeElement) {
@@ -2760,7 +2410,8 @@ function pintarHoja(hoja, clave, html) {
   const molde = document.createElement('div'); molde.innerHTML = html;
   igualarHijos(hoja, molde);
 }
-function pintarFicha(anima) {
+function pintarFicha(anima) { dibujarFicha(anima); pintarPrecio(); revisarCapas(); }
+function dibujarFicha(anima) {
   const v = cocheAbierto(); let f = document.getElementById('ficha');
   if (v?.status==='vendido' && _seccion==='anuncio') _seccion = ''; // se ha vendido desde otro sitio
   if (!v) {
@@ -2823,9 +2474,9 @@ function hojaPrincipal(v) {
   const destacado = inter(`Destacado en la portada <span class="fi-menor">(${vehiclesCache.filter(x=>x.destacado).length} de 5)</span>`, v.destacado, 'toggleDestacado(this.dataset.id,null)');
   const enWeb = ir('web', 'En tu web', vistas===undefined ? '' : `${miles(vistas)} ${vistas===1?'vista':'vistas'}`);
   return `<div class="fi-media">
-    ${n?`<button type="button" class="fi-ver" aria-label="Ver fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)"><span class="sd-foto fi-foto">${fotoVehiculo(v)}</span></button>`:'<span class="sd-foto fi-foto"></span>'}
-    <button type="button" class="sd-btn-redondo fi-cerrar" aria-label="Cerrar ficha" onclick="cerrarFicha()">${icono('M5 5l10 10M15 5L5 15',18)}</button>
-    ${n?`<button type="button" class="fi-fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)">${n===1?'Ver foto':n+' fotos'}</button>`:''}
+    ${n?`<button type="button" class="fi-ver" aria-label="Ver fotos" data-id="${id}" onclick="abrirVisor(this.dataset.id,0)"><span class="sd-foto fi-foto">${fotoVehiculo(v)}</span></button>`:'<span class="sd-foto fi-foto"></span>'}
+    <button type="button" class="sd-btn-redondo fi-cerrar" aria-label="${esOrdenador()?'Cerrar ficha':'Volver'}" onclick="cerrarFicha()">${esOrdenador()?icono('M5 5l10 10M15 5L5 15',18):icono('M12.5 5l-5 5 5 5')}</button>
+    ${n?`<button type="button" class="fi-fotos" data-id="${id}" onclick="abrirVisor(this.dataset.id,0)">${n===1?'Ver foto':n+' fotos'}</button>`:''}
   </div>
   <div class="fi-cuerpo">
     <h2 class="sd-titulo-2 fi-nombre">${esc(d.nombre)}</h2>
@@ -2935,7 +2586,8 @@ function guardarSuelto(id, campo, accion, falla) {
       console.error('Guardado de '+campo+':', err.message||err);
       if (await handleAuthError(err)) return false;
       // Si el campo sigue a la vista, el mensaje sale debajo de él. Si no, un aviso dice de qué coche es.
-      if (cocheAbierto()?.id!==id || _seccion!=={precio:'',notas:'datos',gasto:'gastos'}[campo]) toast(`${falla} de ${nombre}`, 6000, 'error');
+      const aLaVista = cocheAbierto()?.id===id ? _seccion==={precio:'',notas:'datos',gasto:'gastos'}[campo] : campo==='precio' && cocheHoja()?.id===id;
+      if (!aLaVista) toast(`${falla} de ${nombre}`, 6000, 'error');
       return false;
     }
   });
@@ -2944,7 +2596,7 @@ function guardarSuelto(id, campo, accion, falla) {
   return p;
 }
 function finSuelto(id, campo) { _enCurso.delete(id+':'+campo); pintarTrasGuardar(); finGuardadoRapido(); }
-function pintarTrasGuardar() { if (listaALaVista()) pintarListaOrdenador(false); pintarFicha(); }
+function pintarTrasGuardar() { if (listaALaVista()) pintarLista(false); pintarFicha(); }
 // Deja el cambio en los datos del panel, también si llega después una respuesta que se pidió antes de guardarlo.
 function apuntar(id, cambio) {
   const v = coche(id); if (v) cambio(v);
@@ -3061,6 +2713,205 @@ function escapeFicha(e) {
   if (_seccion) irSeccion(''); else cerrarFicha();
 }
 
+// ── Hoja de precio del móvil (pantalla 21) ──
+// El precio que se está eligiendo vive aquí y no en el borrador de la ficha: cerrar sin guardar no deja nada.
+let _hoja = null;                  // { id, precio (null = sin tocar), fallo }
+const cocheHoja = () => {
+  const v = !esOrdenador() && S.view==='home' && S.homeTab==='stock' && !S.detailId && _hoja && coche(_hoja.id);
+  return v && v.status!=='vendido' && !v.archivado ? v : null;
+};
+const precioHoja = v => _hoja.precio ?? (+v.salePrice||0);
+const hojaCambiada = v => _hoja.fallo || precioHoja(v)!==(+v.salePrice||0);
+
+function abrirHoja(id) {
+  guardarNotasAlSalir();
+  _hoja = { id, precio:null, fallo:false };
+  pintarFicha();
+  enfocar(() => document.querySelector('#hoja .hoja'));
+}
+function cerrarHoja() {
+  const h = _hoja; if (!h) return;
+  _hoja = null;
+  // Tras un fallo no se sabe si el precio llegó a guardarse: se olvida lo elegido y se mira.
+  const dudoso = h.fallo && !enMarcha(h.id,'precio') && _borradores[h.id]?.precio?.dudoso;
+  if (h.fallo && !enMarcha(h.id,'precio')) delete _borradores[h.id]?.precio;
+  pintarFicha();
+  enfocar(() => filaDe(h.id));
+  if (dudoso) actualizarAlVolver();
+}
+function moverPrecio(paso) {
+  const v = cocheHoja(); if (!v || enMarcha(v.id,'precio')) return;
+  const antes = precioHoja(v), ahora = Math.max(100, antes+paso);
+  if (paso<0 && ahora>antes) return; // un precio de menos de 100 no sube al pulsar menos
+  _hoja.precio = ahora; pintarPrecio();
+}
+async function guardarHoja() {
+  const h = _hoja, v = cocheHoja(); if (!v || enMarcha(v.id,'precio')) return;
+  if (!hojaCambiada(v)) return cerrarHoja();
+  const p = borrador(v.id).precio;
+  borrador(v.id).precio = { texto:textoImporte(precioHoja(v)), dudoso:h.fallo && !!p?.dudoso };
+  h.precio = precioHoja(v);
+  const ok = await guardarPrecio(v.id);
+  if (_hoja!==h) return;
+  if (ok) return cerrarHoja();
+  h.fallo = true; pintarPrecio();
+}
+// Vender y copiar usan el precio guardado: con otro a la vista darían uno distinto del que se está viendo.
+function conPrecioGuardado(hacer) {
+  const v = cocheHoja(); if (!v) return;
+  if (hojaCambiada(v) || enMarcha(v.id,'precio')) return toast('Guarda antes el precio nuevo.',3500,'error');
+  hacer(v.id);
+}
+function reservarHoja() {
+  const v = cocheHoja(); if (!v || !nadaPorGuardar(v.id, reservarHoja)) return;
+  changeStatus(v.id, v.status==='reservado' ? 'disponible' : 'reservado');
+}
+// El precio sin guardar pasa a la ficha, escrito y sin guardar. poner: se abre ya con el campo listo para escribir.
+function fichaDesdeHoja(poner) {
+  const v = cocheHoja(); if (!v) return;
+  if (hojaCambiada(v) && !enMarcha(v.id,'precio')) borrador(v.id).precio = { ..._borradores[v.id]?.precio, texto:textoImporte(precioHoja(v)) };
+  _hoja = null;
+  abrirFicha(v.id);
+  if (poner) cambiarPrecio(v.id);
+}
+function dentroHoja(v) {
+  const d = datosVehiculo(v), id = esc(v.id), precio = precioHoja(v), cambiada = hojaCambiada(v), guardando = enMarcha(v.id,'precio'), reservado = v.status==='reservado';
+  const margen = Math.round(calc({...v, salePrice:precio}).margin);
+  const gana = !precio ? '' : !(+v.purchasePrice>0) ? '<div class="ho-gana falta">Falta la compra</div>' : `<div class="ho-gana${margen<0?' pierde':''}">${margen<0?'Pierdes':'Ganas'} ${miles(Math.abs(margen))} €</div>`;
+  const paso = (n, texto, dibujo) => `<button type="button" class="ho-paso toca" aria-label="${texto}"${guardando||!precio||(n<0&&precio<=100)?' disabled':''} onclick="moverPrecio(${n})">${icono(dibujo,24)}</button>`;
+  return `<div class="ho-coche" data-asa><span class="sd-foto ho-foto">${fotoVehiculo(v)}</span><div class="ho-texto"><h2 id="hojaT">${esc(d.nombre)}</h2><p>${d.dias===null?esc(STATUS_LABEL[v.status]||v.status):`${miles(d.dias)} ${d.dias===1?'día':'días'} en stock`}</p></div></div>
+  <div class="ho-precio">${paso(-100,'Bajar 100 euros','M4 10h12')}<div class="ho-centro"><div class="ho-cifra${precio?'':' sin'}" aria-live="polite">${precio?conCentimos(precio)+' €':'Sin precio'}</div>${gana}</div>${paso(100,'Subir 100 euros','M10 4v12M4 10h12')}</div>
+  ${errorFicha(_hoja.fallo?'No se ha podido guardar. Pulsa Guardar otra vez.':'')}
+  <div class="ho-tres"><button type="button" class="toca" aria-pressed="${reservado}" onclick="reservarHoja()">${reservado?'Reservado':'Reservar'}</button><button type="button" class="toca" onclick="conPrecioGuardado(venderCoche)">Vender</button><button type="button" class="toca ho-copiar" onclick="conPrecioGuardado(copiarAnuncio)">Copiar anuncio</button></div>
+  <button type="button" class="ho-listo toca" data-id="${id}"${ocupado(guardando)} onclick="${precio?'guardarHoja()':'fichaDesdeHoja(true)'}">${!precio?'Poner precio':cambiada||guardando?`Guardar ${conCentimos(precio)} €`:'Listo'}</button>
+  <button type="button" class="ho-ver toca" onclick="fichaDesdeHoja()">Ver ficha completa</button>`;
+}
+function pintarPrecio() {
+  const v = cocheHoja(); let w = document.getElementById('hoja');
+  if (!v) {
+    if (S.view!=='home' || S.homeTab!=='stock' || S.detailId || esOrdenador() || (_hoja && !coche(_hoja.id))) _hoja = null;
+    if (!w || !w.classList.contains('abierta')) return;
+    w.classList.remove('abierta'); w.querySelector('.hoja').style.transform = ''; // si no, manda la posición que deja el arrastre
+    setTimeout(() => { if (!w.classList.contains('abierta')) w.remove(); }, 340);
+    return;
+  }
+  if (_hoja.fallo && !_borradores[v.id]?.precio && !enMarcha(v.id,'precio') && precioHoja(v)===+v.salePrice) _hoja.fallo = false; // al final sí se había guardado
+  if (!w || !w.classList.contains('abierta')) {
+    w?.remove();
+    w = document.createElement('div'); w.id = 'hoja'; w.className = 'sd movil-hoja';
+    w.innerHTML = '<button type="button" class="velo" aria-label="Cerrar sin guardar" tabindex="-1" onclick="cerrarHoja()"></button><div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaT" tabindex="-1"><div class="ho-asa" data-asa aria-hidden="true"><span></span></div><div class="ho-cuerpo"></div></div>';
+    w.onkeydown = e => { if (e.key==='Tab') sinSalir(e, w.querySelector('.hoja')); };
+    document.body.appendChild(w);
+    SDMov.hoja(w.querySelector('.hoja'), cerrarHoja);
+  }
+  pintarHoja(w.querySelector('.ho-cuerpo'), v.id, dentroHoja(v));
+  if (!w.classList.contains('abierta')) { w.offsetWidth; w.classList.add('abierta'); }
+}
+
+// ── Atrás del navegador (hasta 1100 px) ──
+// Cada cosa abierta tiene su paso en el historial, creado al abrirla. Atrás cierra la de encima; cerrarla de otro
+// modo gasta su paso. No sirve un paso único que se repone: Chrome en Android se salta los que no nacen de un toque.
+const visible = id => { const x = document.getElementById(id); return !!x && !x.classList.contains('hidden'); };
+const menuAbierto = () => ['mobileHamburgerMenu','mobileActionsMenu'].some(id => document.getElementById(id)?.classList.contains('open'));
+// Lo que hay abierto ahora mismo, de abajo arriba.
+function capas() {
+  if (esOrdenador() || !panelAbierto()) return [];
+  const c = [];
+  if (S.view==='form') { if (_fichaAlVolver) c.push('ficha'); c.push('formulario'); }
+  else if (cocheAbierto()) { c.push('ficha'); if (_seccion) c.push('seccion'); }
+  else if (cocheHoja()) c.push('hoja');
+  if (_visor) c.push('visor');
+  if (menuAbierto()) c.push('menu');
+  if (visible('settingsModal')) c.push('ajustes');
+  if (visible('importModal')) c.push('importar');
+  if (visible('soldModal')) c.push('venta');
+  if (document.getElementById('delNueva')?.classList.contains('abierta')) c.push('ventana');
+  if (_contrato) c.push('contrato');
+  return c;
+}
+const CERRAR = {
+  formulario:salirDelFormulario, ficha:() => cerrarFicha(), seccion:() => irSeccion(''), hoja:() => cerrarHoja(), visor:() => cerrarVisor(),
+  menu:() => { closeMobileHamburgerMenu(); closeMobileActionsMenu(); }, ajustes:() => closeSettingsModal(), importar:() => closeImportModal(),
+  venta:() => closeSoldModal(), ventana:() => closeDelModal(), contrato:() => _contrato(),
+};
+let _moviendo = 0;                 // hay un salto en el historial pedido por el panel que aún no ha llegado
+let _saltos = 0;
+let _cerrando = false;             // se está atendiendo a Atrás
+const pasoActual = () => +history.state?.sd||0;
+function saltar(n) {
+  const este = ++_saltos; _moviendo = este;
+  history.go(n);
+  // Por si el navegador no avisa. Un salto hacia atrás no se repite nunca: en un móvil lento puede estar aún en camino, y dos sacarían del panel.
+  setTimeout(() => { if (_moviendo===este) { _moviendo = 0; if (n>0) ajustarPasos(); } }, n>0 ? 600 : 4000);
+}
+function ajustarPasos() {
+  if (_moviendo || _cerrando) return;
+  const n = capas().length, hay = pasoActual();
+  if (n<hay) return saltar(n-hay);
+  if (n>hay) history.scrollRestoration = 'manual'; // la altura de la lista la repone fijarFondo
+  for (let i=hay+1; i<=n; i++) history.pushState({sd:i}, '');
+}
+function alVolverAtras(e) {
+  if (_moviendo) { _moviendo = 0; return ajustarPasos(); }
+  const hay = pasoActual();
+  if (e?.hasUAVisualTransition) sinAnimar(); // Safari ya ha animado el gesto
+  _cerrando = true;
+  try {
+    // Mientras se guarda con la pantalla tapada no se cierra nada.
+    for (let n = capas().length; n>hay && !visible('loadingOverlay'); n = capas().length) { CERRAR[capas().at(-1)](); if (capas().length>=n) break; }
+  } finally { _cerrando = false; }
+  // Lo que no se ha podido cerrar recupera su paso. Y con Adelante no se abre nada: se vuelve a donde se estaba.
+  const quedan = capas().length;
+  if (quedan!==hay) saltar(quedan-hay);
+  fijarFondo();
+}
+function sinAnimar() {
+  const c = document.documentElement.classList;
+  c.add('sin-animar'); setTimeout(() => c.remove('sin-animar'), 60);
+}
+function revisarCapas() { fijarFondo(); ajustarPasos(); }
+
+// Salir de añadir o editar con Atrás es como Cancelar, pero antes pregunta si hay algo escrito.
+let _formulario = null;            // cómo estaba el formulario al abrirlo
+const huellaFormulario = () => JSON.stringify([[...(document.getElementById('vForm')?.querySelectorAll('[name]')||[])].map(c => [c.name,c.value]), fExp, fPhotos.map(p => typeof p==='string' ? p : 'nueva')]);
+function recordarFormulario() { if (_formulario?.de!==fNewId) _formulario = { de:fNewId, texto:huellaFormulario() }; }
+function salirDelFormulario() {
+  if (_guardandoVehiculo) return;
+  if (_formulario?.de===fNewId && _formulario.texto!==huellaFormulario() && !confirm('¿Salir sin guardar? Se pierde lo que has escrito.')) return;
+  showDash();
+}
+
+// ── La lista de detrás no se mueve ──
+// En el iPhone no basta con overflow:hidden: la página se fija a la altura a la que está y al cerrar vuelve a ella.
+let _fijada = null;                // altura guardada mientras la página está fija
+const alturaPagina = () => _fijada ?? window.scrollY;
+function irAltura(y) {
+  if (_fijada!==null) { _fijada = y; document.body.style.top = -y+'px'; } else scrollTo(0, y);
+}
+function fijarFondo() {
+  const si = !esOrdenador() && panelAbierto() && !!(cocheAbierto() || cocheHoja() || _visor);
+  if (si===(_fijada!==null)) return;
+  const raiz = document.documentElement.classList;
+  if (si) { _fijada = window.scrollY; document.body.style.top = -_fijada+'px'; raiz.add('fondo-fijo'); return; }
+  const y = _fijada; _fijada = null;
+  raiz.remove('fondo-fijo'); document.body.style.top = ''; scrollTo(0, y);
+}
+
+// ── Teclado del móvil ──
+// iPhone y Android dicen qué parte de la pantalla queda libre: la ficha se ajusta a ella y el campo se sube con su botón.
+const CON_BOTON = '.fi-editar,.fi-gasto';
+function medirTeclado() {
+  const vv = window.visualViewport, raiz = document.documentElement, a = document.activeElement; if (!vv) return;
+  const escribe = !esOrdenador() && vv.scale<1.05 && a?.matches?.('input:not([type=checkbox]),textarea') && raiz.clientHeight-vv.height>120;
+  raiz.classList.toggle('con-teclado', !!escribe);
+  if (!escribe) { raiz.style.removeProperty('--alto'); raiz.style.removeProperty('--arriba'); return; }
+  raiz.style.setProperty('--alto', vv.height+'px'); raiz.style.setProperty('--arriba', vv.offsetTop+'px');
+  const hoja = a.closest('#ficha .pane'); if (!hoja) return;
+  const c = (a.closest(CON_BOTON)||a).getBoundingClientRect(), h = hoja.getBoundingClientRect(), margen = 16;
+  if (c.top<h.top+margen || c.height>h.height-2*margen) hoja.scrollTop += c.top-h.top-margen;
+  else if (c.bottom>h.bottom-margen) hoja.scrollTop += c.bottom-h.bottom+margen;
+}
+
 // ── Anuncio para portales (pantalla 08) ──
 // Solo entran los datos escritos aquí: nada de compra, gastos, margen, notas, proveedor, matrícula ni bastidor.
 const _anuncios = {};              // texto retocado, por coche: { texto, base }. Dura mientras el panel esté abierto
@@ -3099,12 +2950,22 @@ function volverAlAnuncio(id) {
   delete _anuncios[id]; pintarFicha();
   enfocar(() => document.querySelector('#ficha .fi-anuncio'));
 }
+// En una dirección sin https el móvil no tiene navigator.clipboard: se copia desde un campo que no se ve.
+function copiarAntiguo(texto) {
+  const t = document.createElement('textarea'), antes = document.activeElement;
+  t.value = texto; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(t); t.focus({preventScroll:true}); t.setSelectionRange(0, texto.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  t.remove(); antes?.focus?.({preventScroll:true});
+  return ok;
+}
 async function copiarAnuncio(id) {
   const v = coche(id); if (!v) return;
   try { await navigator.clipboard.writeText(anuncioDe(v)); toast('Texto copiado',2500,'success'); }
   catch (e) {
+    if (!esOrdenador() && copiarAntiguo(anuncioDe(v))) return toast('Texto copiado',2500,'success');
     const t = document.querySelector('#ficha .fi-anuncio'); t?.focus(); t?.select();
-    toast('El navegador no deja copiar. El texto está seleccionado: cópialo con Cmd+C o Ctrl+C.',7000,'error');
+    toast('El navegador no deja copiar. '+(esOrdenador() ? 'El texto está seleccionado: cópialo con Cmd+C o Ctrl+C.' : t ? 'El texto está seleccionado: cópialo desde ahí.' : 'Cópialo a mano desde Anuncio para portales, en su ficha.'),7000,'error');
   }
 }
 const nombreFoto = (v, i) => `${String(i+1).padStart(2,'0')}-${sinTildes(`${v.brand} ${v.model}`).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'coche'}.jpg`;
@@ -3203,7 +3064,7 @@ function devolucionDe(id) { try { return JSON.parse(localStorage.getItem(_claveD
 // La que se quedó a medias: el coche ya ha vuelto al stock y falta algo.
 const devolucionAMedias = id => { const p = devolucionDe(id); return p && (p.paso!=='coche' || coche(id)?.status==='en_preparacion') ? p : null; };
 function faltaDevolver(id) {
-  const falta = esOrdenador() && !!devolucionAMedias(id);
+  const falta = !!devolucionAMedias(id);
   if (falta) toast('Antes termina de quitar la venta anterior: pulsa Reintentar en la ficha del coche.',6000,'error');
   return falta;
 }
@@ -3355,6 +3216,7 @@ function ventana({titulo, html, boton, borra, espera, ocupada, alConfirmar}) {
   si.onclick = () => { if (w.classList.contains('abierta') && !espera) alConfirmar(); }; // mientras se cierra ya no cuenta
   no.onclick = closeDelModal;
   w.offsetWidth; w.classList.add('abierta');
+  revisarCapas();
   enfocar(() => no);
 }
 // Con el tabulador no se sale de una ventana abierta.
@@ -3368,7 +3230,7 @@ function cerrarVentanaEliminar() {
   if (_devolucion?.haciendo) return;
   _devolucion = null;
   if (!w || !w.classList.contains('abierta')) return;
-  w.classList.remove('abierta'); w._volver();
+  w.classList.remove('abierta'); w._volver(); revisarCapas();
   setTimeout(() => w.remove(), 300);
 }
 
@@ -3387,7 +3249,7 @@ function renderForm() {
   const isEdit = !!S.editId;
   const today  = new Date().toISOString().split('T')[0];
   const isSold = (fData.status||'disponible')==='vendido';
-  const soloVendido = isEdit && isSold && esOrdenador(); // el estado se cambia con "Devolver al stock"
+  const soloVendido = isEdit && isSold; // el estado se cambia con "Devolver al stock"
   const origenOpts = ['Particular','Profesional','Subasta','Otro'];
   return `
 <div class="page-header">
@@ -3979,36 +3841,8 @@ function removePhoto(idx) {
 }
 function refreshPhotos()  { const el=document.getElementById('photoGrid'); if(el) el.innerHTML=renderPhotoGrid(); }
 
-// ─── LIGHTBOX ────────────────────────────────────────────────
-let lbVid=null, lbIdx=0;
-function openLightbox(vid,idx) { if (esOrdenador()) return abrirVisor(vid,idx); lbVid=vid; lbIdx=idx; showLightbox(); }
-function showLightbox() {
-  const v=vehiclesCache.find(x=>x.id===lbVid); if(!v?.photos?.length) return;
-  const existing=document.getElementById('lightbox');
-  if(existing){document.removeEventListener('keydown',existing._kh);existing.remove();}
-  const n=v.photos.length, lb=document.createElement('div');
-  lb.id='lightbox'; lb.className='lightbox lb-hidden';
-  lb.innerHTML=`<button class="lb-close" onclick="closeLightbox()">&#x2715;</button>
-    ${n>1?`<button class="lb-nav lb-prev" onclick="navLb(-1)">&#x2039;</button>`:''}
-    <img src="${v.photos[lbIdx]}" alt="Foto ${lbIdx+1}">
-    ${n>1?`<button class="lb-nav lb-next" onclick="navLb(1)">&#x203A;</button>`:''}
-    ${n>1?`<div class="lb-count">${lbIdx+1} / ${n}</div>`:''}`;
-  lb._kh=e=>{if(e.key==='Escape')closeLightbox();if(e.key==='ArrowLeft')navLb(-1);if(e.key==='ArrowRight')navLb(1);};
-  lb.addEventListener('click',e=>{if(e.target===lb)closeLightbox();});
-  document.addEventListener('keydown',lb._kh);
-  document.body.appendChild(lb);
-  requestAnimationFrame(()=>lb.classList.remove('lb-hidden'));
-}
-function navLb(dir) { const v=vehiclesCache.find(x=>x.id===lbVid);if(!v?.photos)return;lbIdx=(lbIdx+dir+v.photos.length)%v.photos.length;showLightbox(); }
-function closeLightbox() {
-  const lb=document.getElementById('lightbox');
-  if(!lb) return;
-  document.removeEventListener('keydown',lb._kh);
-  lb.classList.add('lb-hidden');
-  setTimeout(()=>lb.remove(),200);
-}
 
-// Visor de fotos en ordenador (pantalla 10). Hasta 1100 px sigue el de arriba.
+// Visor de fotos (pantalla 10), en todos los tamaños.
 let _visor = null;                 // { w, tira, n, meta, aMano, reloj, antes }
 function abrirVisor(id, idx) {
   const v = coche(id), fotos = v?.photos||[], n = fotos.length; if (!n) return;
@@ -4036,6 +3870,7 @@ function abrirVisor(id, idx) {
   document.addEventListener('keydown', teclasVisor);
   window.addEventListener('resize', encajarVisor);
   w.offsetWidth; w.classList.add('abierta');
+  revisarCapas();
   enfocar(() => w.querySelector('.vi-boton'));
 }
 const contarVisor = () => { document.getElementById('visorCuenta').textContent = `${_visor.meta+1} de ${_visor.n}`; };
@@ -4059,203 +3894,12 @@ function cerrarVisor() {
   document.removeEventListener('keydown', teclasVisor); window.removeEventListener('resize', encajarVisor);
   x.w.classList.remove('abierta'); setTimeout(() => x.w.remove(), 200);
   if (x.antes?.isConnected) x.antes.focus({preventScroll:true});
+  revisarCapas();
 }
 
 
 // ─── DETAIL ──────────────────────────────────────────────────
-function renderExpensesGrouped(expenses, totalExp) {
-  if (!expenses?.length) return `<p style="font-size:12px;color:var(--text-2);margin:8px 0">Sin gastos registrados.</p>`;
-  const groups = {};
-  expenses.forEach(e => { const k=e.categoria||''; if(!groups[k])groups[k]=[]; groups[k].push(e); });
-  const order = [...EXP_CATS, ''].filter(k => groups[k]?.length);
-  let html = order.map(k => {
-    const exps=groups[k], sub=exps.reduce((s,e)=>s+(+e.amount||0),0);
-    return `<div class="exp-group">
-      <div class="exp-group-header">
-        <span class="exp-group-name">${k||'Sin categoría'}</span>
-        <span class="exp-group-sub num">${eur(sub)}</span>
-      </div>
-      ${exps.map(e=>`<div class="exp-item"><span class="exp-concept">${esc(e.concept)||'Sin concepto'}</span><span class="exp-amount num">${eur(e.amount)}</span></div>`).join('')}
-    </div>`;
-  }).join('');
-  html += `<div class="exp-total-row"><span>Total gastos</span><span class="num">${eur(totalExp)}</span></div>`;
-  return html;
-}
 
-function renderDetail() {
-  const v=vehiclesCache.find(x=>x.id===S.detailId); if(!v){showDash();return '';}
-  const c=calc(v);
-  const heroImg = v.photos && v.photos[0]
-    ? `<img class="detail-hero-img" src="${v.photos[0]}" alt="${esc(v.brand)}">`
-    : `<div class="detail-hero-placeholder">${IC.carGrayLg}</div>`;
-  const daysLabel = v.status==='vendido'?'Días hasta venta':'Días en stock';
-  const daysVal   = v.status==='vendido'?(c.daysSold!==null?c.daysSold+' días':'—'):c.days+' días';
-
-  const infoRows = [
-    ['Marca', v.brand], ['Modelo', v.model],
-    ['Matrícula', v.matricula ? `<span style="font-family:monospace;font-weight:700;letter-spacing:.04em">${esc(v.matricula)}</span>` : '—'],
-    ['Año', v.year], ['Kilometraje', v.km?num(v.km)+' km':'—'],
-    ['Color', v.color],
-    ['Nº Bastidor', v.vin?`<span style="font-family:monospace;font-size:12px">${esc(v.vin)}</span>`:'—'],
-    ['Fecha entrada', dt(v.entryDate)],
-    ...(v.combustible  ? [['Combustible',  esc(v.combustible)]]       : []),
-    ...(v.cambio       ? [['Cambio',       esc(v.cambio)]]            : []),
-    ...(v.potencia_cv  ? [['Potencia',     v.potencia_cv + ' CV']]    : []),
-    ...(v.motor        ? [['Motor',        esc(v.motor)]]              : []),
-    ...(v.puertas      ? [['Puertas',      v.puertas]]                : []),
-    ...(v.plazas       ? [['Plazas',       v.plazas]]                 : []),
-    ...(v.etiqueta_dgt ? [['Etiqueta DGT', esc(v.etiqueta_dgt)]]      : []),
-    ...(v.proveedor ? [['Proveedor', esc(v.proveedor)]] : []),
-    ...(v.origen    ? [['Origen',    esc(v.origen)]]    : []),
-    ...(v.saleDate  ? [['Fecha venta', dt(v.saleDate)]] : []),
-  ];
-
-  return `
-<div class="page-header">
-  <div>
-    <button id="detailBackBtn" class="btn btn-secondary btn-sm" onclick="showDash()" style="margin-bottom:10px">${IC.arrowLeft} Volver al stock</button>
-    <div class="page-title">${esc(v.brand)} ${esc(v.model)}</div>
-    <div class="page-sub">${v.matricula?`<span class="matricula-tag" style="font-size:13px">${esc(v.matricula)}</span> · `:''}${v.year||'—'} · ${v.km?num(v.km)+' km':'Sin km'} · ${esc(v.color)||'Sin color'}</div>
-  </div>
-  <div class="detail-actions" style="margin-top:28px">
-    <button class="btn btn-secondary btn-star${v.destacado?' active':''}" onclick="toggleDestacado('${v.id}',event)" title="${v.destacado?'Quitar de destacados':'Destacar en catálogo'}">${v.destacado?IC.starOn:IC.starOff} ${v.destacado?'Destacado':'Destacar'}<span class="solo-ordenador">(${vehiclesCache.filter(x=>x.destacado).length}/5)</span></button>
-    <button class="btn btn-secondary" onclick="showEdit('${v.id}')">${IC.edit} Editar</button>
-    <button class="btn btn-secondary solo-ordenador" onclick="archiveVehicle('${v.id}',${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button>
-    <button class="btn btn-danger-soft" onclick="openDel('${v.id}')">${IC.trash} Eliminar</button>
-  </div>
-</div>
-<div class="detail-top">
-  <div class="detail-head">
-    <div class="detail-media-row" style="display:flex;align-items:center;gap:14px">
-      ${heroImg}
-      <div>
-        <div class="detail-name">${esc(v.brand)} ${esc(v.model)}</div>
-        <div class="detail-sub">${v.year||''} · ${esc(v.color)||''} ${v.vin?'· <span style="font-family:monospace;font-size:12px">'+esc(v.vin)+'</span>':''}</div>
-      </div>
-    </div>
-    <span class="badge ${STATUS_BADGE[v.status]}" style="font-size:13px;padding:5px 14px">${STATUS_LABEL[v.status]}</span>
-  </div>
-  <div class="detail-specs">
-    <div class="spec"><div class="spec-l">Coste total</div><div class="spec-v num">${eur(c.totalCost)}</div></div>
-    <div class="spec">
-      <div class="spec-l">${c.saleRealPrice?'Precio venta real':'PVP objetivo'}</div>
-      <div class="spec-v num">${eur(c.effectivePvp)}</div>
-      ${c.saleRealPrice?`<div style="font-size:11px;color:var(--text-2);font-weight:400">PVP obj: ${eur(c.pvp)}</div>`:''}
-    </div>
-    <div class="spec"><div class="spec-l">Margen</div>
-      <div class="spec-v num" style="color:${c.margin>=0?'var(--success)':'var(--danger)'}">
-        ${eur(c.margin)} · ${pct(c.marginPct)}</div></div>
-    <div class="spec"><div class="spec-l">${daysLabel}</div><div class="spec-v">${daysVal}</div></div>
-    <div class="spec"><div class="spec-l">Entrada</div><div class="spec-v">${dt(v.entryDate)}</div></div>
-  </div>
-</div>
-<div class="detail-grid">
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <div class="dcard">
-      <div class="dcard-head">Datos del vehículo</div>
-      <div class="dcard-body">
-        ${infoRows.map(([l,val])=>`<div class="info-row"><span class="info-l">${l}</span><span class="info-v">${val||'—'}</span></div>`).join('')}
-      </div>
-    </div>
-    ${v.photos&&v.photos.length?`
-    <div class="dcard">
-      <div class="dcard-head">Fotos <span style="font-weight:400;color:var(--text-2)">(${v.photos.length})</span></div>
-      <div class="dcard-body">
-        <div class="photo-gallery">
-          ${v.photos.map((p,i)=>`<img class="gallery-img" src="${p}" alt="Foto ${i+1}" onclick="openLightbox('${v.id}',${i})">`).join('')}
-        </div>
-      </div>
-    </div>`:''}
-    ${v.descripcion?`<div class="dcard">
-      <div class="dcard-head">Descripción</div>
-      <div class="dcard-body"><p style="font-size:13px;line-height:1.65;white-space:pre-wrap">${esc(v.descripcion)}</p></div>
-    </div>`:''}
-    ${v.notes?`<div class="dcard">
-      <div class="dcard-head">Notas internas</div>
-      <div class="dcard-body"><p style="font-size:13px;line-height:1.65;white-space:pre-wrap">${esc(v.notes)}</p></div>
-    </div>`:''}
-    <div class="dcard">
-      <div class="dcard-head">Historial de estados</div>
-      <div class="dcard-body">
-        ${!(v.statusHistory||[]).length
-          ?`<p style="font-size:13px;color:var(--text-2)">Sin historial registrado.</p>`
-          :`<div class="hist-list">${(v.statusHistory||[]).slice().reverse().map(h=>`
-            <div class="hist-item">
-              <div class="hist-dot"></div>
-              <div><div class="hist-txt">${esc(h.text||formatSC(h.from,h.to))}</div><div class="hist-date">${dtm(h.date)}</div></div>
-            </div>`).join('')}</div>`}
-      </div>
-    </div>
-  </div>
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <div class="dcard">
-      <div class="dcard-head">Desglose económico</div>
-      <div class="dcard-body">
-        <div class="info-row"><span class="info-l">Precio de compra</span><span class="info-v num">${eur(v.purchasePrice)}</span></div>
-        <div class="info-row"><span class="info-l">Forma de pago</span><span class="info-v">${
-          v.forma_pago_compra === 'mixto'
-            ? `Mixto — ${eur(v.importe_transferencia_compra||0)} transf. + ${eur(v.importe_efectivo_compra||0)} efectivo`
-            : v.forma_pago_compra === 'efectivo' ? 'Efectivo' : 'Transferencia bancaria'
-        }</span></div>
-        ${v.compra_con_iva ? `<div style="margin-top:4px;padding:6px 8px;background:var(--bg);border-radius:6px;font-size:11px;color:var(--text-2)">
-          <div style="display:flex;justify-content:space-between;margin-bottom:2px"><span>${v.forma_pago_compra==='mixto'?'Base imponible (con factura)':'Base imponible compra'}</span><span class="num">${eur((v.forma_pago_compra==='mixto'?(v.importe_transferencia_compra||0):(v.purchasePrice||0))/1.21)}</span></div>
-          <div style="display:flex;justify-content:space-between${v.forma_pago_compra==='mixto'?';margin-bottom:2px':''}"><span>IVA soportado</span><span class="num" style="color:var(--success)">${eur((v.forma_pago_compra==='mixto'?(v.importe_transferencia_compra||0):(v.purchasePrice||0))/1.21*0.21)}</span></div>
-          ${v.forma_pago_compra==='mixto'?`<div style="display:flex;justify-content:space-between"><span>Sin factura (efectivo)</span><span class="num">${eur(v.importe_efectivo_compra||0)}</span></div>`:''}
-        </div>` : ''}
-        ${v.expenses&&v.expenses.length?`
-        <div style="margin:12px 0 6px;font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em">Gastos</div>
-        ${renderExpensesGrouped(v.expenses, c.totalExp)}
-        `:`<p style="font-size:12px;color:var(--text-2);margin:8px 0">Sin gastos registrados.</p>`}
-        <div style="margin-top:14px;padding-top:14px;border-top:2px solid var(--border)">
-          <div class="prow"><span class="plabel" style="font-weight:700;color:var(--text)">Coste total</span><span class="pval num" style="font-size:15px">${eur(c.totalCost)}</span></div>
-          ${c.saleRealPrice?`
-          <div class="prow" style="margin-top:6px"><span class="plabel">PVP objetivo</span><span class="pval num" style="color:var(--text-2)">${eur(c.pvp)}</span></div>
-          <div class="prow"><span class="plabel" style="font-weight:600;color:var(--text)">Precio venta real</span><span class="pval num">${eur(c.saleRealPrice)}</span></div>
-          `:`<div class="prow" style="margin-top:6px"><span class="plabel">Precio de venta</span><span class="pval num">${eur(c.pvp)}</span></div>`}
-          ${v.ivaChecked?`<div style="margin-top:4px;padding:6px 8px;background:var(--bg);border-radius:6px;font-size:11px;color:var(--text-2)">
-            <div style="display:flex;justify-content:space-between;margin-bottom:2px"><span>Base imponible venta</span><span class="num">${eur(c.effectivePvp)}</span></div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:2px"><span>IVA repercutido</span><span class="num">${eur(c.effectivePvp*0.21)}</span></div>
-            <div style="display:flex;justify-content:space-between"><span>Precio al cliente</span><span class="num">${eur(c.effectivePvp*1.21)}</span></div>
-          </div>`:''}
-          <div class="prow big">
-            <span class="plabel">Margen bruto</span>
-            <span class="pval num" style="color:${c.margin>=0?'var(--success)':'var(--danger)'}">${eur(c.margin)}</span>
-          </div>
-          <div class="prow"><span class="plabel">Margen (%)</span>
-            <span class="pval num" style="color:${c.margin>=0?'var(--success)':'var(--danger)'}">${pct(c.marginPct)}</span></div>
-          ${v.status==='vendido'&&c.daysSold!==null?`
-          <div class="prow" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-light)">
-            <span class="plabel">Vendido en</span>
-            <span class="pval" style="color:var(--text-2)">${c.daysSold} día${c.daysSold!==1?'s':''}</span>
-          </div>`:''}
-        </div>
-      </div>
-    </div>
-    <div class="dcard">
-      <div class="dcard-head">Cambiar estado</div>
-      <div class="dcard-body">
-        <div class="status-actions">
-          ${['en_preparacion','disponible','reservado','vendido'].map(st=>`
-            <button class="btn ${v.status===st?'btn-primary':'btn-secondary'}" style="justify-content:flex-start${v.status===st?';cursor:default':''}"
-              onclick="changeStatus('${v.id}','${st}')">
-              ${v.status===st?'✓ ':''}${STATUS_LABEL[st]}
-            </button>`).join('')}
-          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text)">
-              <input type="checkbox" ${v.publicado?'checked':''}
-                     onchange="updatePublicado('${v.id}',this.checked)"
-                     style="width:16px;height:16px;accent-color:#059669;cursor:pointer;flex-shrink:0;margin:0">
-              Publicar en la web
-            </label>
-            <div style="font-size:11px;color:var(--text-2);margin-top:4px">${v.publicado?'Visible en el catálogo público':'No visible en el catálogo público'}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-<div id="detailWebSection"></div>
-</div>`;
-}
 
 // ─── NAVIGATION ──────────────────────────────────────────────
 function goHome() {
@@ -4286,20 +3930,19 @@ function navigateWithTransition(renderFn) {
   }, 90);
 }
 function showDash()  {
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
   // Solo animamos si venimos de detail/form (donde render() SÍ reemplaza
   // #app entero). Si ya estábamos en home, render() solo actualiza
   // #homeContent por dentro — aplicar la transición a #app ahí causaría
   // un fade innecesario de toda la vista (incluida la barra de tabs, que
   // no cambia) sin motivo.
-  const cameFromDetailOrForm = S.view === 'detail' || S.view === 'form';
+  const cameFromDetailOrForm = S.view === 'form';
   S.detailId = S.view==='form' && S.editId && S.editId===_fichaAlVolver ? S.editId : null; // vuelve a su ficha
   S.view='home'; S.homeTab='stock'; S.editId=null; _fichaAlVolver=null;
   fData={}; fExp=[]; fPhotos=[]; fStorageToDelete=[];
-  // En ordenador, al volver de un vehículo la lista queda a la altura a la que estaba.
-  const altura = esOrdenador() ? _alturaLista : 0;
-  if (cameFromDetailOrForm) { navigateWithTransition(() => { render(); if (altura) scrollTo(0, altura); }); } else { render(); }
-  syncSidebarActive('stock'); scrollTo(0,0);
+  // Al volver de un vehículo la lista queda a la altura a la que estaba.
+  const altura = _alturaLista;
+  if (cameFromDetailOrForm) { navigateWithTransition(() => { render(); if (altura) irAltura(altura); }); } else { render(); }
+  syncSidebarActive('stock'); irAltura(0);
 }
 // Transición fade genérica (sin desplazamiento) al reemplazar el
 // contenido de un contenedor. Reutiliza las clases .tab-leaving/
@@ -4345,13 +3988,13 @@ function setHomeTab(tab, ficha=null) {
     render();
   }
   syncSidebarActive(tab);
-  scrollTo(0,0);
+  irAltura(0);
 }
-function showAddForm() { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); _alturaLista=0; S.view='form';S.editId=null;initForm(null);navigateWithTransition(render);scrollTo(0,0); }
+function showAddForm() { _alturaLista=0; _fichaAlVolver=null; S.view='form';S.editId=null;initForm(null);navigateWithTransition(render);scrollTo(0,0); }
 
 // ─── HOME DASHBOARD ──────────────────────────────────────────
 function renderHomeContent() {
-  if (S.homeTab === 'stock') return renderDash();
+  if (S.homeTab === 'stock') return renderLista();
 
   if (S.homeTab === 'ventas') return renderVentas();
 
@@ -5793,43 +5436,6 @@ function _closeWebVehMenu() {
   document.removeEventListener('click', _closeWebVehMenu);
 }
 
-function openVehCardMenu(e, id, destacado, archivado, status) {
-  e.stopPropagation();
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
-  document.removeEventListener('click', _closeVehCardMenu);
-  const btn = e.currentTarget;
-  const rect = btn.getBoundingClientRect();
-  const menu = document.createElement('div');
-  menu.className = 'veh-card-menu';
-  menu.style.cssText = 'position:fixed;top:' + (rect.bottom + 4) + 'px;right:' + (window.innerWidth - rect.right) + 'px;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:9999;min-width:190px;overflow:hidden';
-  const mi = (label, fn, danger=false) => {
-    const d = document.createElement('div');
-    d.style.cssText = `padding:10px 14px;font-size:13px;cursor:pointer;color:${danger?'var(--danger)':'var(--text)'};transition:background .12s;font-family:inherit`;
-    d.textContent = label;
-    d.onmouseenter = () => d.style.background = danger ? 'var(--danger-bg)' : 'var(--bg)';
-    d.onmouseleave = () => d.style.background = '';
-    d.onclick = () => { document.querySelectorAll('.veh-card-menu').forEach(m=>m.remove()); fn(); };
-    return d;
-  };
-  const vStatus = archivado ? 'archivado' : (status || vehiclesCache.find(x=>x.id===id)?.status || 'disponible');
-  if (vStatus === 'archivado') {
-    menu.appendChild(mi('↩ Desarchivar', () => archiveVehicle(id, false)));
-    menu.appendChild(mi('Eliminar', () => openDel(id), true));
-  } else if (vStatus === 'vendido') {
-    menu.appendChild(mi('Archivar', () => archiveVehicle(id, true)));
-    menu.appendChild(mi('Eliminar', () => openDel(id), true));
-  } else {
-    menu.appendChild(mi(destacado ? '☆ Quitar destacado' : '★ Destacar', () => toggleDestacado(id, null)));
-    menu.appendChild(mi('Archivar', () => archiveVehicle(id, true)));
-    menu.appendChild(mi('Eliminar', () => openDel(id), true));
-  }
-  document.body.appendChild(menu);
-  setTimeout(() => document.addEventListener('click', _closeVehCardMenu), 0);
-}
-function _closeVehCardMenu() {
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
-  document.removeEventListener('click', _closeVehCardMenu);
-}
 function mkMobileItem(r) {
   const ICcar = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`;
   const thumb = r.photo
@@ -5867,7 +5473,7 @@ function drawSparkline(id, data, color) {
   ctx.stroke();
 }
 
-// Las cifras de la web de un coche. Las usan la ficha antigua y la nueva: así no pueden dar números distintos.
+// Las cifras de la web de un coche. La única cuenta: la ficha solo la enseña.
 function cuentasWeb(events) {
   const vistas = events.filter(e => e.tipo==='vista').length;
   const calls  = events.filter(e => e.tipo==='clic_llamar').length;
@@ -5883,85 +5489,6 @@ function cuentasWeb(events) {
     weekData.push(events.filter(e => { const d=new Date(e.timestamp); return e.tipo==='vista'&&d>=ws&&d<we; }).length);
   }
   return { vistas, calls, wa, contactos, tasa, weekLabels, weekData };
-}
-async function loadDetailWebStats(vehicleId) {
-  const sec = document.getElementById('detailWebSection');
-  if (!sec || !vehicleId) return;
-  sec.innerHTML = `<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-2)">Cargando rendimiento web...</div>`;
-  try {
-    const { data: ev, error } = await sb.from('eventos_catalogo').select('tipo,timestamp').eq('vehiculo_id', vehicleId);
-    if (error) throw error;
-    const events = ev || [];
-    if (events.length === 0) {
-      sec.innerHTML = `<div class="dcard" style="margin-top:18px"><div class="dcard-head">Rendimiento web</div><div class="dcard-body" style="text-align:center;font-size:13px;color:var(--text-2);padding:28px">Sin datos de visitas aún.</div></div>`;
-      return;
-    }
-    const { vistas, calls, wa, contactos, tasa, weekLabels, weekData } = cuentasWeb(events);
-    sec.innerHTML = `
-<div class="dcard" style="margin-top:18px">
-  <div class="dcard-head">Rendimiento web</div>
-  <div class="dcard-body">
-    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
-      <div style="flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
-        <div style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em">Vistas totales</div>
-        <div style="font-size:24px;font-weight:700;color:var(--text);margin-top:6px">${vistas}</div>
-      </div>
-      <div style="flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
-        <div style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em">Contactos totales</div>
-        <div style="font-size:24px;font-weight:700;color:var(--text);margin-top:6px">${contactos}</div>
-        <div style="font-size:11px;color:var(--text-2);margin-top:3px">${calls} llamadas · ${wa} WA</div>
-      </div>
-      <div style="flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
-        <div style="font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em">Tasa de conversión</div>
-        <div style="font-size:24px;font-weight:700;color:var(--text);margin-top:6px">${tasa}%</div>
-      </div>
-    </div>
-    <div style="max-height:180px;position:relative"><canvas id="detailVehicleChart"></canvas></div>
-  </div>
-</div>`;
-    const canvas = document.getElementById('detailVehicleChart');
-    if (canvas && typeof Chart !== 'undefined') {
-      const ex = Chart.getChart(canvas); if (ex) ex.destroy();
-      const ctx = canvas.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 160);
-      grad.addColorStop(0, 'rgba(22,37,92,0.15)');
-      grad.addColorStop(1, 'rgba(22,37,92,0)');
-      new Chart(canvas, {
-        type: 'line',
-        data: {
-          labels: weekLabels,
-          datasets: [{
-            data: weekData,
-            borderColor: '#16255C',
-            backgroundColor: grad,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: '#16255C',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: {duration: 400},
-          plugins: {
-            legend: {display: false},
-            tooltip: {backgroundColor:'#fff',titleColor:'#1E293B',bodyColor:'#475569',borderColor:'#E2E8F0',borderWidth:1,padding:8},
-          },
-          scales: {
-            y: {beginAtZero:true, ticks:{stepSize:1,precision:0,font:{size:10},color:'#94A3B8'}, grid:{color:'rgba(0,0,0,0.04)'}, border:{display:false}},
-            x: {grid:{display:false}, ticks:{font:{size:10},color:'#64748B'}, border:{display:false}},
-          },
-        },
-      });
-    }
-  } catch(err) {
-    console.error('Detail web stats:', err);
-    const s = document.getElementById('detailWebSection');
-    if (s) s.innerHTML = '';
-  }
 }
 
 function initDashCharts() {
@@ -6001,32 +5528,30 @@ function goAlertGroup(key) {
   S.alertVehicleIds=ids&&ids.length?ids:null;
   S.alertText=(window._alertTexts||{})[key]||'';
   S.filter='all'; S.verTodos=false;
-  if (esOrdenador()) S.q=''; // algo escrito antes escondería los vehículos del aviso
+  S.q=''; // algo escrito antes escondería los vehículos del aviso
   setHomeTab('stock');
 }
 
 function showEdit(id)  {
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
   if (!nadaPorGuardar(id, () => showEdit(id))) return;
   const v=vehiclesCache.find(x=>x.id===id); if(!v) return;
   _fichaAlVolver = cocheAbierto()?.id===id ? id : null;
-  if (S.view!=='detail') _alturaLista=_fichaAlVolver?window.scrollY:0;
-  S.view='form';S.editId=id;initForm(v);navigateWithTransition(render);scrollTo(0,0);
+  _alturaLista=_fichaAlVolver?alturaPagina():0;
+  S.view='form';S.editId=id;initForm(v);navigateWithTransition(render);irAltura(0);
 }
 function showDetail(id) {
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
-  if (esOrdenador() && coche(id)) return abrirFicha(id);
-  guardarNotasAlSalir();
-  _alturaLista=listaALaVista()?window.scrollY:0; S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0);
+  const v = coche(id); if (!v) return;
+  // En el móvil, tocar en la lista un coche en stock abre antes la hoja de precio.
+  if (!esOrdenador() && listaALaVista() && v.status!=='vendido' && !v.archivado) abrirHoja(id); else abrirFicha(id);
 }
 function setFilter(f) {
   S.alertVehicleIds=null; S.filter=f; S.verTodos=false;
-  if (listaALaVista()) pintarListaOrdenador(true); else render();
+  if (listaALaVista()) pintarLista(true); else render();
 }
-function setVehicleView(v) { localStorage.setItem('stockdrive_vehicle_view', v); if (listaALaVista()) pintarListaOrdenador(true); else render(); }
+function setVehicleView(v) { localStorage.setItem('stockdrive_vehicle_view', v); if (listaALaVista()) pintarLista(true); else render(); }
 function setQ(q) {
   S.q=q;
-  if (listaALaVista()) { pintarListaOrdenador(false); return; }
+  if (listaALaVista()) { pintarLista(false); return; }
   render();
   setTimeout(()=>{const i=document.getElementById('searchInp');if(i){i.focus();i.setSelectionRange(q.length,q.length);}},0);
 }
@@ -6165,7 +5690,7 @@ async function saveVehicle() {
   if (!d.brand?.trim()||!d.model?.trim()||!d.year) { toast('Completa: marca, modelo y año',3500,'error'); return; }
 
   const isSold     = d.status==='vendido';
-  if (esOrdenador() && S.editId && fData.status==='vendido' && !isSold) { toast('Para que vuelva al stock, usa "Devolver al stock" en su ficha.',5000,'error'); return; }
+  if (S.editId && fData.status==='vendido' && !isSold) { toast('Para que vuelva al stock, usa "Devolver al stock" en su ficha.',5000,'error'); return; }
   const expWithConceptNoAmount = fExp.filter(e => (e.concept||'').trim() && !+e.amount);
   if (expWithConceptNoAmount.length) {
     const names = expWithConceptNoAmount.map(e => `"${e.concept}"`).join(', ');
@@ -6272,23 +5797,12 @@ function openDel(id) {
   const v=vehiclesCache.find(x=>x.id===id), name=v?`${v.brand} ${v.model}`:'este vehículo';
   const hasVenta=ventasCache.some(s=>s.vehiculo_id===id);
   const alConfirmar=hasVenta?()=>{closeDelModal();archiveVehicle(id,true);}:execDel;
-  if (esOrdenador()) {
-    const modelo=v?.model||name;
-    ventanaEliminar({ boton:hasVenta?'Archivar':'Eliminar', borra:!hasVenta, alConfirmar,
-      titulo:hasVenta?`No se puede eliminar ${modelo}`:`¿Eliminar ${modelo}?`,
-      texto:hasVenta?AVISO_CON_VENTA:'Se borran sus datos, fotos y gastos. No se puede deshacer.' });
-    return;
-  }
-  document.getElementById('delModalHead').textContent=hasVenta?`No se puede eliminar ${name}`:`Eliminar ${name}`;
-  document.getElementById('delModalBody').textContent=hasVenta
-    ?AVISO_CON_VENTA
-    :`¿Seguro que quieres eliminar ${name}? Esta acción no se puede deshacer.`;
-  const btn=document.getElementById('delConfirmBtn');
-  btn.textContent=hasVenta?'Archivar':'Eliminar';
-  btn.onclick=alConfirmar;
-  document.getElementById('delModal').classList.remove('hidden');
+  const modelo=v?.model||name;
+  ventanaEliminar({ boton:hasVenta?'Archivar':'Eliminar', borra:!hasVenta, alConfirmar,
+    titulo:hasVenta?`No se puede eliminar ${modelo}`:`¿Eliminar ${modelo}?`,
+    texto:hasVenta?AVISO_CON_VENTA:'Se borran sus datos, fotos y gastos. No se puede deshacer.' });
 }
-function closeDelModal() { S.delId=null; document.getElementById('delModal').classList.add('hidden'); cerrarVentanaEliminar(); }
+function closeDelModal() { S.delId=null; cerrarVentanaEliminar(); }
 async function execDel() {
   const id=S.delId, v=vehiclesCache.find(x=>x.id===id);
   closeDelModal(); setLoading(true,'Eliminando...');
@@ -6311,12 +5825,11 @@ async function execDel() {
     else toast('Error al eliminar: '+(err.message||err),4000,'error');
   } finally { setLoading(false); }
 }
-document.getElementById('delModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDelModal();});
 
 // ─── CHANGE STATUS ────────────────────────────────────────────
 function changeStatus(id, newSt) {
   const v=vehiclesCache.find(x=>x.id===id); if(!v||v.status===newSt) return;
-  if(esOrdenador()&&v.status==='vendido') return; // en ordenador solo vuelve con devolverAlStock, que quita también la venta
+  if(v.status==='vendido') return; // solo vuelve con devolverAlStock, que quita también la venta
   if(newSt==='vendido'){openSoldModal(id);return;}
   doChangeStatus(id,v.status,newSt,null,null);
 }
@@ -6400,7 +5913,6 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
 // ─── SOLD MODAL (3 pasos) ─────────────────────────────────────
 function openSoldModal(id) {
   if (faltaDevolver(id)) return;
-  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
   _saleStep = id ? 2 : 1;
   _saleVehicleId = id || null;
   S.soldTargetId = id || null;
@@ -6411,12 +5923,13 @@ function openSoldModal(id) {
     date: new Date().toISOString().split('T')[0],
   };
   document.getElementById('soldModal').classList.remove('hidden');
-  _renderSaleModal();
+  _renderSaleModal(); revisarCapas();
   setTimeout(() => { const f=document.querySelector('#soldModalBody input'); if(f) f.focus(); }, 100);
 }
 function closeSoldModal() {
+  if(_guardandoVenta&&_cerrando) return; // Atrás no cierra una venta que se está guardando
   S.soldTargetId=null; _saleVehicleId=null;
-  document.getElementById('soldModal').classList.add('hidden');
+  document.getElementById('soldModal').classList.add('hidden'); revisarCapas();
   if(_ventaFallida){ // se abandona una venta que falló: mostrar lo que haya quedado guardado
     _ventaFallida=false;
     if(S.view==='form') fRecargar=fNewId; else loadData();
@@ -6595,7 +6108,8 @@ async function _confirmSale() {
     <button id="_pdfDlgNo" class="btn btn-secondary" style="width:100%;justify-content:center">Omitir</button>
   </div>`;
   document.body.appendChild(_pdfDlg);
-  const _closePdfDlg=()=>_pdfDlg.remove();
+  const _closePdfDlg=()=>{ _pdfDlg.remove(); _contrato=null; revisarCapas(); };
+  _contrato=_closePdfDlg; revisarCapas();
   _pdfDlg.querySelector('#_pdfDlgYes').onclick=()=>{
     _closePdfDlg();
     try{generateContractPDF(v,buyerData.name,buyerData.dni,buyerData.addr,price,buyerData.payMethod,date,buyerData.tipoIva);}
@@ -6827,12 +6341,12 @@ function handleImport(input) {
       if(!vehicles||!Array.isArray(vehicles)){toast('Archivo no válido',4000,'error');return;}
       S.importPending=vehicles;
       document.getElementById('importModalBody').textContent=`Se importarán ${vehicles.length} vehículo${vehicles.length!==1?'s':''} desde "${file.name}". Se añadirán a los vehículos ya existentes.`;
-      document.getElementById('importModal').classList.remove('hidden');
+      document.getElementById('importModal').classList.remove('hidden'); revisarCapas();
     } catch { toast('Error al leer el archivo',4000,'error'); }
   };
   reader.readAsText(file); input.value='';
 }
-function closeImportModal() { S.importPending=null; document.getElementById('importModal').classList.add('hidden'); }
+function closeImportModal() { S.importPending=null; document.getElementById('importModal').classList.add('hidden'); revisarCapas(); }
 async function confirmImport() {
   if(!S.importPending) return;
   const vehicles=S.importPending; closeImportModal();
@@ -6880,7 +6394,8 @@ document.addEventListener('keydown', e => {
     const abierto = id => { const x = document.getElementById(id); return x && !x.classList.contains('hidden'); };
     if (document.getElementById('delNueva')?.classList.contains('abierta')) closeDelModal();
     else if (_visor) cerrarVisor();
-    else if (!['settingsModal','soldModal','importModal','delModal','loadingOverlay','lightbox'].some(abierto)) escapeFicha(e);
+    else if (cocheHoja() && !['settingsModal','soldModal','loadingOverlay'].some(abierto)) cerrarHoja();
+    else if (!['settingsModal','soldModal','importModal','loadingOverlay'].some(abierto)) escapeFicha(e);
     closeSettingsModal();
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -6889,6 +6404,10 @@ document.addEventListener('keydown', e => {
     setTimeout(() => { const inp=document.getElementById('searchInp'); if(inp){inp.focus();inp.select();} }, 50);
   }
 });
+window.addEventListener('popstate', alVolverAtras);
+for (const t of ['resize','scroll']) window.visualViewport?.addEventListener(t, medirTeclado);
+for (const t of ['focusin','focusout']) document.addEventListener(t, () => setTimeout(medirTeclado, 0));
+revisarCapas(); // al recargar, el historial puede traer pasos de lo que estaba abierto
 initApp();
 
 document.addEventListener('visibilitychange', async () => {
@@ -6899,16 +6418,14 @@ document.addEventListener('visibilitychange', async () => {
   }
 });
 
-// Al cruzar los 1100 px se pasa de una lista a la otra, con lo que se estuviera escribiendo, y de una ficha a la otra.
+// Al cruzar los 1100 px la misma pantalla se vuelve a dibujar para el otro tamaño, con lo que se estuviera escribiendo.
 let _eraOrdenador = esOrdenador();
 window.addEventListener('resize', () => {
   if (esOrdenador() === _eraOrdenador) return;
   _eraOrdenador = !_eraOrdenador;
   if (!panelAbierto()) return;
-  if (!esOrdenador()) cerrarVisor();
-  if (S.view === 'detail' && esOrdenador()) { render(); scrollTo(0,0); return; }
-  if (S.view !== 'home' || S.homeTab !== 'stock') return;
-  if (!esOrdenador() && S.detailId) { guardarNotasAlSalir(); _alturaLista = 0; S.view = 'detail'; render(); scrollTo(0,0); return; }
+  if (S.view !== 'home' || S.homeTab !== 'stock') return revisarCapas();
+  if (cocheHoja() || _hoja) cerrarHoja();
   const cursor = recordarCursor('searchInp');
   render(); cursor();
 });
@@ -6923,7 +6440,7 @@ function toggleMobileHamburgerMenu() {
   if (am) { am.classList.remove('open'); am.style.display = 'none'; }
   m.style.display = 'block';
   ov.style.display = 'block';
-  requestAnimationFrame(function(){ m.classList.add('open'); ov.classList.add('open'); });
+  requestAnimationFrame(function(){ m.classList.add('open'); ov.classList.add('open'); revisarCapas(); });
 }
 function closeMobileHamburgerMenu() {
   var m = document.getElementById('mobileHamburgerMenu');
@@ -6931,6 +6448,7 @@ function closeMobileHamburgerMenu() {
   if (!m) return;
   m.classList.remove('open');
   if (ov) ov.classList.remove('open');
+  revisarCapas();
   setTimeout(function(){ m.style.display = 'none'; if (ov && !ov.classList.contains('open')) ov.style.display = 'none'; }, 160);
 }
 function toggleMobileActionsMenu() {
@@ -6944,7 +6462,7 @@ function toggleMobileActionsMenu() {
   m.style.right = '16px';
   m.style.display = 'block';
   ov.style.display = 'block';
-  requestAnimationFrame(function(){ m.classList.add('open'); ov.classList.add('open'); });
+  requestAnimationFrame(function(){ m.classList.add('open'); ov.classList.add('open'); revisarCapas(); });
 }
 function closeMobileActionsMenu() {
   var m = document.getElementById('mobileActionsMenu');
@@ -6952,6 +6470,7 @@ function closeMobileActionsMenu() {
   if (!m) return;
   m.classList.remove('open');
   if (ov) ov.classList.remove('open');
+  revisarCapas();
   setTimeout(function(){ m.style.display = 'none'; if (ov && !ov.classList.contains('open')) ov.style.display = 'none'; }, 160);
 }
 </script>
@@ -6982,15 +6501,16 @@ if ('serviceWorker' in navigator) {
 // ── SWIPE ENTRE TABS (mobile) ─────────────────────────────────
 (function() {
   const TABS = ['metricas', 'stock', 'ventas', 'web'];
-  let _tx = 0, _ty = 0, _animating = false;
+  let _tx = 0, _ty = 0, _animating = false, _vale = true;
 
   document.addEventListener('touchstart', (e) => {
     _tx = e.touches[0].clientX;
     _ty = e.touches[0].clientY;
+    _vale = !capas().length && !e.target.closest?.('[data-quieto]');
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
-    if (window.innerWidth > 1100) return;
+    if (window.innerWidth > 1100 || !_vale) return;
     if (S.view !== 'home') return;
     if (_animating) return;
     const deltaX = _tx - e.changedTouches[0].clientX;
