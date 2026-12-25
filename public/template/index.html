@@ -1157,6 +1157,57 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 @media (prefers-reduced-motion:reduce){
 .sd * {transition:none!important;animation:none!important}
 }
+/* ── LISTA DE VEHÍCULOS EN ORDENADOR (más de 1100 px) ─────────
+   Valores exactos de las pantallas 02, 03 y 04. Las reglas antiguas de .main, tablas, label, select
+   e input se anulan solo aquí dentro. */
+body:has(.sd-veh){background:var(--sd-fondo)}
+#app:has(.sd-veh){flex:1 0 auto;display:flex;max-width:none;margin:0;padding:16px 16px 16px 0}
+#app:has(.sd-veh) #homeShell,#app:has(.sd-veh) #homeContent{flex:1 1 0%;min-width:0;display:flex}
+.sd-veh{flex:1 1 0%;min-width:0}
+.sd-veh [hidden]{display:none!important}
+.veh-cabecera{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.veh-filtros{display:flex;flex-wrap:wrap;gap:2px;margin:18px 0 0 -12px}
+.sd-veh .veh-filtros .seg{flex:0 0 auto;height:44px;padding:0 9px;border:0;border-radius:10px;background:transparent;color:var(--sd-gris);font-weight:600}
+.sd-veh .veh-filtros .seg[aria-pressed=true]{background:var(--sd-azul-2);color:var(--sd-azul)}
+.veh-barra{display:flex;align-items:center;gap:10px;margin:12px 0 14px}
+.sd-veh .veh-buscar{flex:1 1 0%;min-width:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:12px;background:var(--sd-fondo);color:var(--sd-gris-2);font-size:15px;font-weight:400}
+.sd-veh .veh-buscar:focus-within{outline:2px solid var(--sd-azul);outline-offset:2px}
+.sd-veh .veh-buscar input{flex:1 1 0%;min-width:0;padding:1px 2px;border:0;background:transparent;outline:none;box-shadow:none;color:var(--sd-tinta)}
+.sd-veh .veh-orden{flex:0 0 auto;width:auto;height:44px;padding:0 32px 0 14px;border:0;border-radius:12px;box-shadow:none;-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2312161F' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5'/%3E%3C/svg%3E") right 12px center no-repeat var(--sd-fondo);color:var(--sd-tinta);font-size:14px;font-weight:600;cursor:pointer}
+.sd-veh .veh-vista{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--sd-fondo);display:grid;place-items:center}
+.veh-aviso{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px;padding:4px 6px 4px 16px;border-radius:12px;background:var(--sd-azul-1);font-weight:600}
+.sd-veh .veh-aviso button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;display:grid;place-items:center}
+.veh-tabla{overflow-x:auto;margin:0 -10px}
+.sd-veh .t{width:100%;min-width:540px;border-collapse:separate;border-spacing:0}
+.sd-veh .t thead{background:transparent;border-bottom:0}
+.sd-veh .t th,.sd-veh .t td{padding:8px 10px;border-bottom:0;font-size:15px;font-weight:400;color:inherit;text-align:left;text-transform:none;letter-spacing:normal;white-space:normal}
+.sd-veh .t thead th{font-size:14px;color:var(--sd-gris-2)}
+.sd-veh .t .veh-der{text-align:right}
+.sd-veh .t .veh-estado{color:var(--sd-gris)}
+.sd-veh .t .veh-estado.reservado{color:var(--sd-azul);font-weight:600}
+.sd-veh .t .veh-mucho,.sd-veh .veh-mucho{font-weight:600}
+.sd-veh .veh-coche{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;border-radius:10px;background:transparent;text-align:left}
+.sd-veh .sd-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.sd-veh .veh-mini{flex:0 0 auto;width:84px;height:56px;border-radius:10px;overflow:hidden}
+.veh-texto{min-width:0;overflow-wrap:anywhere}
+.veh-nombre{display:block;font-weight:600}
+.veh-datos{display:block;color:var(--sd-gris-2);font-size:14px}
+.veh-precio{display:block;font-weight:600;white-space:nowrap}
+.veh-margen{display:block;font-size:14px;color:var(--sd-gris-2);white-space:nowrap}
+.veh-margen.gana{color:var(--sd-azul)}
+.veh-margen.pierde{color:var(--sd-tinta);font-weight:600}
+.veh-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px 20px;padding-top:8px}
+.sd-veh .veh-tarjeta{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;padding:0;border:0;border-radius:14px;background:transparent;text-align:left}
+.veh-grande{display:block;aspect-ratio:3/2;border-radius:14px;overflow:hidden}
+.veh-pie{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-weight:600}
+.veh-pie .veh-dias{font-weight:400;color:var(--sd-gris)}
+.veh-pie-nombre{display:block;margin-top:2px;overflow-wrap:anywhere}
+.veh-vacio{margin:40px 0;color:var(--sd-gris)}
+.sd-veh .veh-todos{min-height:44px;margin-top:8px;padding:0;border:0;background:transparent;color:var(--sd-azul);font-weight:600}
+/* Botones de la ficha que hasta 1100 px siguen en la lista antigua. */
+@media(max-width:1100px){.solo-ordenador{display:none!important}}
+/* Con la pestaña "En stock" las antiguas no caben en una línea: el buscador baja entero a la siguiente */
+@media(min-width:769px) and (max-width:1100px){.filter-bar .search-toggle-row{flex-basis:260px}}
 </style>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1599,8 +1650,8 @@ document.title = CLIENT_CONFIG.businessName ? `StockDrive | ${CLIENT_CONFIG.busi
 let vehiclesCache = [];
 let ventasCache   = [];
 let S = {
-  view:'home', homeTab:'metricas', filter:'disponible', q:'', editId:null, detailId:null, delId:null,
-  dashPeriod:'mes', alertVehicleIds:null,
+  view:'home', homeTab:'metricas', filter:'stock', q:'', editId:null, detailId:null, delId:null,
+  dashPeriod:'mes', alertVehicleIds:null, alertText:'', verTodos:false,
   sortCol:null, sortDir:'desc', soldTargetId:null, importPending:null, expandedCard:null,
   ventasPeriod:'mes', ventasDetail:null, webPeriod:'week',
 };
@@ -1612,6 +1663,7 @@ let _pendiente=false;             // al volver a la pestaña había algo a media
 let _cargas=0, _aplicada=0;       // orden de las peticiones de datos: una respuesta antigua no pisa otra más nueva
 let _rapidos=0, _volviendo=0;     // guardados sin pantalla de espera y actualizaciones al volver que siguen en marcha
 let _saleStep=1, _saleVehicleId=null, _saleData={};
+let _alturaLista=0;                // altura a la que estaba la lista al abrir un vehículo
 let dragSrcIdx = null;
 let _webEvCache = null;
 let _webRankedCache = null;
@@ -2057,6 +2109,8 @@ function summary() {
 
 // ─── FORMAT ──────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
+// Solo para el diseño nuevo: los miles siempre con punto (eur y num no lo ponen en 7000).
+const miles = n => { const e=Math.round(+n||0); return (e<0?'−':'')+String(Math.abs(e)).replace(/\B(?=(\d{3})+$)/g,'.'); };
 const pct = n => (n||0).toFixed(1)+'%';
 const num = n => new Intl.NumberFormat('es-ES').format(n||0);
 const dt  = d => d ? new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
@@ -2125,17 +2179,19 @@ function render() {
 
 // ─── VEHICLE CARDS ────────────────────────────────────────────
 function renderDash() {
+  if (esOrdenador()) return renderListaOrdenador();
   const all = vehiclesCache;
   const sm  = summary();
   const vs  = filtered();
   const featuredCount = vehiclesCache.filter(x => x.destacado).length;
-  const vehicleView = localStorage.getItem('stockdrive_vehicle_view') || 'gallery';
+  const vehicleView = vistaVehiculos();
 
   const pageHeader = `<div class="page-header-vehicles" style="margin-bottom:20px"><div><h2 style="font-size:22px;font-weight:700;color:var(--text);margin:0 0 4px">Vehículos</h2><p style="font-size:13px;color:var(--text-2);margin:0">Gestiona tu stock, precios y publicación.</p></div><button class="btn btn-primary" onclick="showAddForm()">${IC.plus} Añadir vehículo</button></div>`;
 
   const filterBar = `
 <div class="filter-bar">
   <select id="filterSelect" class="filter-select-mobile" onchange="setFilter(this.value)">
+    <option value="stock"${S.filter==='stock'?' selected':''}>En stock (${sm.total})</option>
     <option value="all"${S.filter==='all'?' selected':''}>Todos (${vehiclesCache.filter(v=>!v.archivado).length})</option>
     <option value="en_preparacion"${S.filter==='en_preparacion'?' selected':''}>En preparación (${sm.prepCount})</option>
     <option value="disponible"${S.filter==='disponible'?' selected':''}>Disponibles (${sm.availCount})</option>
@@ -2144,7 +2200,7 @@ function renderDash() {
     <option value="archivado"${S.filter==='archivado'?' selected':''}>Archivados (${vehiclesCache.filter(v=>v.archivado).length})</option>
   </select>
   <div class="filter-tabs">
-    ${[['all','Todos',vehiclesCache.filter(v=>!v.archivado).length],['en_preparacion','En preparación',sm.prepCount],['disponible','Disponibles',sm.availCount],['reservado','Reservados',sm.reservedCount],['vendido','Vendidos',sm.soldCount],['archivado','Archivados',vehiclesCache.filter(v=>v.archivado).length]]
+    ${[['stock','En stock',sm.total],['all','Todos',vehiclesCache.filter(v=>!v.archivado).length],['en_preparacion','En preparación',sm.prepCount],['disponible','Disponibles',sm.availCount],['reservado','Reservados',sm.reservedCount],['vendido','Vendidos',sm.soldCount],['archivado','Archivados',vehiclesCache.filter(v=>v.archivado).length]]
       .map(([k,l,n])=>`<button class="ftab${S.filter===k?' active':''}" onclick="setFilter('${k}')">${l} <span style="opacity:.6">(${n})</span></button>`).join('')}
   </div>
   <span class="featured-counter${featuredCount>=5?' at-limit':featuredCount>0?' has-items':''}" title="Vehículos destacados en el catálogo público">${IC.starOn} ${featuredCount}/5 destacados</span>
@@ -2340,6 +2396,116 @@ function renderEmpty() {
     <div class="empty-desc">Añade el primer vehículo para comenzar a gestionar el inventario.</div>
     <div class="empty-actions"><button class="btn btn-primary" onclick="showAddForm()">${IC.plus} Añadir vehículo</button></div>
   </div>`;
+}
+
+// ─── LISTA DE VEHÍCULOS EN ORDENADOR ─────────────────────────
+// A más de 1100 px. Hasta ahí se sigue dibujando la lista antigua (renderDash).
+const POR_PAGINA = 8;
+const ORDENES = { nuevo:['Más nuevos',null,'desc'], viejo:['Más días en stock','days','desc'], margen:['Más margen','margin','desc'], caro:['Más caros','pvp','desc'], barato:['Más baratos','pvp','asc'] };
+const esOrdenador = () => window.innerWidth > 1100;
+const vistaVehiculos = () => localStorage.getItem('stockdrive_vehicle_view') || (esOrdenador() ? 'list' : 'gallery');
+// En ordenador no existe "Todos": se lee como "En stock" sin borrar lo elegido. Con un aviso puesto no hay filtro.
+const filtroVisto = () => S.alertVehicleIds ? null : S.filter==='all' && esOrdenador() ? 'stock' : S.filter;
+const ordenVisto = () => Object.keys(ORDENES).find(k => ORDENES[k][1]===S.sortCol && (!S.sortCol || ORDENES[k][2]===S.sortDir)) || 'nuevo';
+const listaALaVista = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && !!document.getElementById('vehResultados');
+
+// Lo que se enseña de un vehículo. null = no se sabe: nunca se inventa.
+function datosVehiculo(v) {
+  const c = calc(v), dias = v.status==='vendido' ? c.daysSold : v.entryDate ? c.days : null;
+  const precio = c.effectivePvp>0 ? c.effectivePvp : null, comb = v.combustible||'';
+  return {
+    nombre: `${v.brand||''} ${v.model||''}`.trim() || 'Sin nombre',
+    datos: [v.year, +v.km>0 ? miles(v.km)+' km' : '', comb===comb.toUpperCase() ? comb : comb.toLowerCase()].filter(Boolean).join(', '),
+    dias: Number.isFinite(dias) ? dias : null, precio,
+    margen: precio!==null && +v.purchasePrice>0 ? Math.round(c.margin) : null,
+    mucho: v.status!=='vendido' && dias>90,
+  };
+}
+const fotoVehiculo = v => v.photos && v.photos[0] ? `<img src="${esc(v.photos[0])}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">` : '';
+
+function filaVehiculo(v) {
+  const d = datosVehiculo(v), m = d.margen;
+  const margen = d.precio===null ? '' : m===null ? '<span class="veh-margen">Falta la compra</span>'
+    : `<span class="veh-margen${m>0?' gana':m<0?' pierde':''}">${m>0?'+':''}${miles(m)} €</span>`;
+  return `<tr class="row" data-id="${esc(v.id)}" onclick="showDetail(this.dataset.id)"><th scope="row"><button type="button" class="veh-coche"><span class="sd-foto veh-mini">${fotoVehiculo(v)}</span><span class="veh-texto"><span class="veh-nombre">${esc(d.nombre)}</span>${d.datos?`<span class="veh-datos">${esc(d.datos)}</span>`:''}</span></button></th><td class="veh-estado${v.status==='reservado'?' reservado':''}">${esc(STATUS_LABEL[v.status]||v.status)}</td><td class="veh-der${d.mucho?' veh-mucho':''}">${d.dias===null?'–':miles(d.dias)}</td><td class="veh-der"><span class="veh-precio">${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${margen}</td></tr>`;
+}
+function tarjetaVehiculo(v) {
+  const d = datosVehiculo(v);
+  return `<button type="button" class="veh-tarjeta" data-id="${esc(v.id)}" onclick="showDetail(this.dataset.id)"><span class="sd-foto veh-grande">${fotoVehiculo(v)}</span><span class="veh-pie"><span>${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${d.dias===null?'':`<span class="veh-dias${d.mucho?' veh-mucho':''}">${miles(d.dias)} ${d.dias===1?'día':'días'}</span>`}</span><span class="veh-pie-nombre">${esc(d.nombre)}</span></button>`;
+}
+const filasVehiculos = (vs, vista) => (S.verTodos ? vs : vs.slice(0,POR_PAGINA)).map(vista==='gallery' ? tarjetaVehiculo : filaVehiculo).join('');
+const textoSinVehiculos = () => S.q.trim() ? `Ningún coche coincide con «${S.q.trim()}».` : 'No hay coches en este filtro.';
+const quedanVehiculos = vs => vs.length>POR_PAGINA && !S.verTodos;
+
+function resultadosVehiculos(vs, vista) {
+  const filas = filasVehiculos(vs, vista), oculto = vs.length ? '' : ' hidden';
+  return (vista==='gallery'
+    ? `<div class="veh-fotos" id="vehFilas"${oculto}>${filas}</div>`
+    : `<div class="veh-tabla"${oculto}><table class="t"><thead><tr><th scope="col" style="width:50%">Vehículo</th><th scope="col" style="width:19%">Estado</th><th scope="col" class="veh-der" style="width:13%">Días</th><th scope="col" class="veh-der" style="width:18%">Precio</th></tr></thead><tbody id="vehFilas">${filas}</tbody></table></div>`)
+    + `<p class="veh-vacio" id="vehVacio"${vs.length?' hidden':''}>${vs.length?'':esc(textoSinVehiculos())}</p>
+<button type="button" class="veh-todos" id="vehTodos" onclick="verTodosVehiculos()"${quedanVehiculos(vs)?'':' hidden'}>Ver los ${miles(vs.length)}</button>`;
+}
+function filtrosVehiculos() {
+  const sm = summary();
+  return [['stock','En stock',sm.total],['disponible','Disponibles',sm.availCount],['reservado','Reservados',sm.reservedCount],['en_preparacion','En preparación',sm.prepCount],['vendido','Vendidos',sm.soldCount],['archivado','Archivados',vehiclesCache.filter(v=>v.archivado).length]];
+}
+const textoVista = vista => vista==='gallery' ? 'Ver como lista' : 'Ver con fotos grandes';
+const iconoVista = vista => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${vista==='gallery'
+  ? '<path d="M3 5.5h14M3 10h14M3 14.5h14"/>'
+  : '<rect x="3" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2"/>'}</svg>`;
+
+function renderListaOrdenador() {
+  const vista = vistaVehiculos(), filtro = filtroVisto(), orden = ordenVisto();
+  return `
+<section class="sd sd-hoja sd-veh">
+  <header class="veh-cabecera"><h1 class="sd-titulo-1">Vehículos</h1><button type="button" class="sd-btn-pri pri" onclick="showAddForm()">Añadir vehículo</button></header>
+  <div class="veh-filtros" id="vehFiltros">${filtrosVehiculos().map(([k,l,n])=>`<button type="button" class="seg" data-filtro="${k}" aria-pressed="${k===filtro}" onclick="setFilter('${k}')">${l} ${miles(n)}</button>`).join('')}</div>
+  <div class="veh-barra">
+    <label class="veh-buscar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg><input type="search" id="searchInp" aria-label="Buscar vehículo" placeholder="Marca, modelo o matrícula" autocomplete="off" value="${esc(S.q)}" oninput="setQ(this.value)"></label>
+    <select class="veh-orden" id="vehOrden" aria-label="Ordenar" onchange="setOrden(this.value)">${Object.keys(ORDENES).map(k=>`<option value="${k}"${k===orden?' selected':''}>${ORDENES[k][0]}</option>`).join('')}</select>
+    <button type="button" class="veh-vista soft" id="vehVista" aria-label="${textoVista(vista)}" title="${textoVista(vista)}" onclick="setVehicleView(vistaVehiculos()==='gallery'?'list':'gallery')">${iconoVista(vista)}</button>
+  </div>
+  <div class="veh-aviso" id="vehAviso"${S.alertVehicleIds?'':' hidden'}><span>${esc(S.alertText)}</span><button type="button" class="soft" aria-label="Quitar aviso" title="Quitar aviso" onclick="quitarAviso()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <div id="vehResultados" data-vista="${vista}">${resultadosVehiculos(filtered(), vista)}</div>
+</section>`;
+}
+
+// Actualiza la lista sin rehacer la pantalla: el buscador no se toca y las filas que siguen conservan su foto.
+function pintarListaOrdenador(anima) {
+  const el = id => document.getElementById(id), res = el('vehResultados'), vista = vistaVehiculos(), filtro = filtroVisto(), vs = filtered();
+  filtrosVehiculos().forEach(([k]) => el('vehFiltros').querySelector(`[data-filtro="${k}"]`).setAttribute('aria-pressed', k===filtro));
+  el('vehOrden').value = ordenVisto();
+  el('vehAviso').hidden = !S.alertVehicleIds;
+  if (res.dataset.vista !== vista) {
+    const b = el('vehVista');
+    res.dataset.vista = vista; res.innerHTML = resultadosVehiculos(vs, vista);
+    b.innerHTML = iconoVista(vista); b.title = textoVista(vista); b.setAttribute('aria-label', b.title);
+  } else {
+    const filas = el('vehFilas');
+    // Sin resultados la lista solo se esconde, para no volver a cargar las fotos al borrar lo escrito.
+    if (vs.length) {
+      const antes = new Map([...filas.children].map(f => [f.dataset.id, f])), molde = document.createElement(filas.tagName);
+      molde.innerHTML = filasVehiculos(vs, vista);
+      filas.replaceChildren(...[...molde.children].map(f => { const a = antes.get(f.dataset.id); return a && a.outerHTML.replace(' hidden=""','')===f.outerHTML ? a : f; }));
+    }
+    (vista==='gallery' ? filas : filas.closest('.veh-tabla')).hidden = !vs.length;
+    el('vehVacio').hidden = !!vs.length; el('vehVacio').textContent = vs.length ? '' : textoSinVehiculos();
+    el('vehTodos').hidden = !quedanVehiculos(vs); el('vehTodos').textContent = `Ver los ${miles(vs.length)}`;
+  }
+  if (anima) SDMov.lista(el('vehFilas'));
+}
+function setOrden(k) {
+  [, S.sortCol, S.sortDir] = ORDENES[k];
+  if (listaALaVista()) pintarListaOrdenador(true); else render();
+}
+function verTodosVehiculos() {
+  S.verTodos = true; pintarListaOrdenador(false);
+  const f = document.getElementById('vehFilas').children[POR_PAGINA];
+  (f?.querySelector('button') || f)?.focus({preventScroll:true});
+}
+function quitarAviso() {
+  setFilter('all');
+  document.querySelector('#vehFiltros [aria-pressed=true]')?.focus({preventScroll:true});
 }
 
 // ─── FORM ────────────────────────────────────────────────────
@@ -3033,8 +3199,9 @@ function renderDetail() {
     <div class="page-sub">${v.matricula?`<span class="matricula-tag" style="font-size:13px">${esc(v.matricula)}</span> · `:''}${v.year||'—'} · ${v.km?num(v.km)+' km':'Sin km'} · ${esc(v.color)||'Sin color'}</div>
   </div>
   <div class="detail-actions" style="margin-top:28px">
-    <button class="btn btn-secondary btn-star${v.destacado?' active':''}" onclick="toggleDestacado('${v.id}',event)" title="${v.destacado?'Quitar de destacados':'Destacar en catálogo'}">${v.destacado?IC.starOn:IC.starOff} ${v.destacado?'Destacado':'Destacar'}</button>
+    <button class="btn btn-secondary btn-star${v.destacado?' active':''}" onclick="toggleDestacado('${v.id}',event)" title="${v.destacado?'Quitar de destacados':'Destacar en catálogo'}">${v.destacado?IC.starOn:IC.starOff} ${v.destacado?'Destacado':'Destacar'}<span class="solo-ordenador">(${vehiclesCache.filter(x=>x.destacado).length}/5)</span></button>
     <button class="btn btn-secondary" onclick="showEdit('${v.id}')">${IC.edit} Editar</button>
+    <button class="btn btn-secondary solo-ordenador" onclick="archiveVehicle('${v.id}',${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button>
     <button class="btn btn-danger-soft" onclick="openDel('${v.id}')">${IC.trash} Eliminar</button>
   </div>
 </div>
@@ -3209,7 +3376,9 @@ function showDash()  {
   const cameFromDetailOrForm = S.view === 'detail' || S.view === 'form';
   S.view='home'; S.homeTab='stock'; S.editId=null; S.detailId=null;
   fData={}; fExp=[]; fPhotos=[]; fStorageToDelete=[];
-  if (cameFromDetailOrForm) { navigateWithTransition(render); } else { render(); }
+  // En ordenador, al volver de un vehículo la lista queda a la altura a la que estaba.
+  const altura = esOrdenador() ? _alturaLista : 0;
+  if (cameFromDetailOrForm) { navigateWithTransition(() => { render(); if (altura) scrollTo(0, altura); }); } else { render(); }
   syncSidebarActive('stock'); scrollTo(0,0);
 }
 // Transición fade genérica (sin desplazamiento) al reemplazar el
@@ -3255,7 +3424,7 @@ function setHomeTab(tab) {
   syncSidebarActive(tab);
   scrollTo(0,0);
 }
-function showAddForm() { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); S.view='form';S.editId=null;initForm(null);navigateWithTransition(render);scrollTo(0,0); }
+function showAddForm() { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); _alturaLista=0; S.view='form';S.editId=null;initForm(null);navigateWithTransition(render);scrollTo(0,0); }
 
 // ─── HOME DASHBOARD ──────────────────────────────────────────
 function renderHomeContent() {
@@ -3351,6 +3520,7 @@ function renderHomeContent() {
 
   // Alert row with Feather SVG by level
   const alertRow=(key,label,count,level)=>{
+    (window._alertTexts??={})[key]=label;
     const icoSvg={
       crit:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg>`,
       warn:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
@@ -4718,7 +4888,7 @@ function openVehCardMenu(e, id, destacado, archivado, status) {
     d.onclick = () => { document.querySelectorAll('.veh-card-menu').forEach(m=>m.remove()); fn(); };
     return d;
   };
-  const vStatus = status || vehiclesCache.find(x=>x.id===id)?.status || (archivado?'archivado':'disponible');
+  const vStatus = archivado ? 'archivado' : (status || vehiclesCache.find(x=>x.id===id)?.status || 'disponible');
   if (vStatus === 'archivado') {
     menu.appendChild(mi('↩ Desarchivar', () => archiveVehicle(id, false)));
     menu.appendChild(mi('Eliminar', () => openDel(id), true));
@@ -4901,50 +5071,72 @@ function changeDashPeriod(val) {
 function goAlertGroup(key) {
   const ids=(window._alertGroups||{})[key];
   S.alertVehicleIds=ids&&ids.length?ids:null;
-  S.filter='all';
+  S.alertText=(window._alertTexts||{})[key]||'';
+  S.filter='all'; S.verTodos=false;
+  if (esOrdenador()) S.q=''; // algo escrito antes escondería los vehículos del aviso
   setHomeTab('stock');
 }
 
 function showEdit(id)  {
   document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
   const v=vehiclesCache.find(x=>x.id===id); if(!v) return;
+  if (S.view!=='detail') _alturaLista=0;
   S.view='form';S.editId=id;initForm(v);navigateWithTransition(render);scrollTo(0,0);
 }
-function showDetail(id) { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0); }
-function setFilter(f)   { S.alertVehicleIds=null; S.filter=f;render(); }
-function setVehicleView(v) { localStorage.setItem('stockdrive_vehicle_view', v); render(); }
+function showDetail(id) { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); _alturaLista=listaALaVista()?window.scrollY:0; S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0); }
+function setFilter(f) {
+  S.alertVehicleIds=null; S.filter=f; S.verTodos=false;
+  if (listaALaVista()) pintarListaOrdenador(true); else render();
+}
+function setVehicleView(v) { localStorage.setItem('stockdrive_vehicle_view', v); if (listaALaVista()) pintarListaOrdenador(true); else render(); }
 function setQ(q) {
-  S.q=q;render();
+  S.q=q;
+  if (listaALaVista()) { pintarListaOrdenador(false); return; }
+  render();
   setTimeout(()=>{const i=document.getElementById('searchInp');if(i){i.focus();i.setSelectionRange(q.length,q.length);}},0);
 }
 
+// Para buscar: sin mayúsculas ni tildes, y la matrícula además sin espacios ni guiones.
+const sinTildes = t => String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const junto = t => sinTildes(t).replace(/[\s\p{Pd}]+/gu,'');
 function filtered() {
   let vs=[...vehiclesCache];
+  const filtro=filtroVisto();
   if (S.alertVehicleIds) {
     vs=vs.filter(v=>S.alertVehicleIds.includes(v.id));
-  } else if (S.filter==='archivado') {
+  } else if (filtro==='archivado') {
     vs=vs.filter(v=>v.archivado);
   } else {
     vs=vs.filter(v=>!v.archivado);
-    if (S.filter!=='all') vs=vs.filter(v=>v.status===S.filter);
+    if (filtro==='stock') vs=vs.filter(v=>v.status!=='vendido');
+    else if (filtro!=='all') vs=vs.filter(v=>v.status===filtro);
   }
-  if (S.q.trim()) {
-    const q=S.q.toLowerCase();
-    vs=vs.filter(v=>[v.brand,v.model,v.matricula,v.color,v.vin].some(f=>(f||'').toLowerCase().includes(q)));
-  }
-  if (S.sortCol) {
-    vs.sort((a,b)=>{
-      let va=0,vb=0; const ca=calc(a),cb=calc(b);
-      if(S.sortCol==='year'){va=+a.year||0;vb=+b.year||0;}
-      if(S.sortCol==='km'){va=+a.km||0;vb=+b.km||0;}
-      if(S.sortCol==='cost'){va=ca.totalCost;vb=cb.totalCost;}
-      if(S.sortCol==='pvp'){va=ca.effectivePvp;vb=cb.effectivePvp;}
-      if(S.sortCol==='margin'){va=ca.margin;vb=cb.margin;}
-      if(S.sortCol==='days'){va=ca.days;vb=cb.days;}
-      return S.sortDir==='asc'?va-vb:vb-va;
+  // Tienen que aparecer todas las palabras, en cualquier orden.
+  const palabras=sinTildes(S.q).split(/\s+/).filter(junto);
+  if (palabras.length) {
+    vs=vs.filter(v=>{
+      const texto=sinTildes([v.brand,v.model,v.matricula,v.color,v.vin,v.year].join(' ')), matricula=junto(v.matricula);
+      return palabras.every(p=>texto.includes(p)||matricula.includes(junto(p)));
     });
+  }
+  const masNuevo=(a,b)=>new Date(b.createdAt)-new Date(a.createdAt);
+  // Lo que no tiene valor (null) va siempre al final.
+  const porValor=(valor,signo)=>{
+    const de=new Map(vs.map(v=>[v,valor(v)]));
+    vs.sort((a,b)=>{ const va=de.get(a),vb=de.get(b); return va===null||vb===null ? (va===null)-(vb===null) : signo*(va-vb); });
+  };
+  if (S.sortCol) {
+    porValor(v=>{
+      if(S.sortCol==='year') return +v.year||0;
+      if(S.sortCol==='km')   return +v.km||0;
+      if(S.sortCol==='cost') return calc(v).totalCost;
+      const d=datosVehiculo(v);
+      return {pvp:d.precio,margin:d.margen,days:d.dias}[S.sortCol]??null;
+    }, S.sortDir==='asc'?1:-1);
   } else {
-    vs.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    vs.sort(masNuevo);
+    // En Vendidos lo más nuevo es lo último que se ha vendido.
+    if (filtro==='vendido') porValor(v=>{ const t=v.saleDate?new Date(v.saleDate).getTime():NaN; return isNaN(t)?null:t; }, -1);
   }
   return vs;
 }
@@ -5751,6 +5943,16 @@ document.addEventListener('visibilitychange', async () => {
     if (error && await handleAuthError(error)) return;
     if (data?.session) { actualizarAlVolver(); }
   }
+});
+
+// Al cruzar los 1100 px se pasa de una lista a la otra, con lo que se estuviera escribiendo.
+let _eraOrdenador = esOrdenador();
+window.addEventListener('resize', () => {
+  if (esOrdenador() === _eraOrdenador) return;
+  _eraOrdenador = !_eraOrdenador;
+  if (S.view !== 'home' || S.homeTab !== 'stock' || !panelAbierto()) return;
+  const cursor = recordarCursor('searchInp');
+  render(); cursor();
 });
 
 // ── MOBILE HEADER ────────────────────────────────────────────────
