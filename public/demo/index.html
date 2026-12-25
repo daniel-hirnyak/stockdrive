@@ -1205,6 +1205,104 @@ body:has(.sd-veh){background:var(--sd-fondo)}
 .veh-pie-nombre{display:block;margin-top:2px;overflow-wrap:anywhere}
 .veh-vacio{margin:40px 0;color:var(--sd-gris)}
 .sd-veh .veh-todos{min-height:44px;margin-top:8px;padding:0;border:0;background:transparent;color:var(--sd-azul);font-weight:600}
+/* ── FICHA AL LADO DE LA LISTA (más de 1100 px) ───────────────
+   Valores exactos de las pantallas 01, 05, 06, 07 y 12. Las reglas antiguas de label, input y textarea
+   se anulan solo aquí dentro. */
+.sd-veh{container:lista / inline-size}
+/* Con el panel abierto y la lista apretada se quedan Vehículo y Precio. 544 px de hueco son 1280 de ventana. */
+@container lista (max-width:543.9px){
+  .sd-veh .t{min-width:0}
+  .sd-veh .t :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
+}
+.sd-veh .veh-tarjeta[aria-current=true] .veh-grande{box-shadow:0 0 0 3px var(--sd-azul)}
+.ficha{flex:0 0 auto;position:sticky;top:16px;align-self:flex-start}
+.ficha [hidden]{display:none!important}
+/* clip y no hidden: con hidden el navegador corre la tira de lado al enfocar un campo a media animación. */
+.ficha .panel{overflow:hidden;overflow:clip;width:0;margin-left:0;border-radius:22px;background:var(--sd-hoja);opacity:0;visibility:hidden;outline:none;transition:width .34s var(--sd-curva),margin .34s var(--sd-curva),opacity .3s ease,visibility .34s}
+/* Lo que entra se ve desde el primer momento, para poder recibir el foco; lo que sale espera al final. */
+.ficha.abierta .panel{width:420px;margin-left:12px;opacity:1;visibility:visible;transition:width .34s var(--sd-curva),margin .34s var(--sd-curva),opacity .3s ease}
+.ficha.dentro .pane:last-child,.ficha:not(.dentro) .pane:first-child{transition:none}
+.ficha .panel:focus-visible{box-shadow:inset 0 0 0 2px var(--sd-azul)}
+.ficha .via{display:flex;align-items:flex-start;width:840px}
+.ficha.dentro .via{transform:translateX(-420px)}
+.ficha .pane{flex:0 0 auto;width:420px;max-height:calc(100vh - 32px);overflow:hidden auto;scrollbar-width:thin;padding:16px 16px 24px}
+.ficha.dentro .pane:first-child,.ficha:not(.dentro) .pane:last-child{visibility:hidden}
+.fi-media{position:relative}
+.ficha .fi-ver{display:block;width:100%;padding:0;border:0;border-radius:14px;background:transparent}
+.fi-foto{display:block;height:204px;border-radius:14px;overflow:hidden}
+.fi-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.ficha .fi-cerrar{position:absolute;top:10px;right:10px;background:#FFFFFF}
+.ficha .fi-fotos{position:absolute;left:10px;bottom:10px;min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#FFFFFF;font-size:14px;font-weight:600}
+.fi-cuerpo{padding:16px 8px 0}
+.fi-dentro{padding:0 8px}
+.fi-nombre{overflow-wrap:anywhere}
+.fi-datos{margin:2px 0 0;color:var(--sd-gris-2)}
+.fi-precio{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.fi-cifra{font-size:40px;line-height:48px;font-weight:500;letter-spacing:-0.015em}
+.ficha .fi-cambiar{flex:none;padding:0 14px}
+.fi-editar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ficha .fi-editar input{flex:1 1 0%;min-width:0;height:48px;padding:0 12px;border:2px solid var(--sd-azul);border-radius:12px;background:#FFFFFF;box-shadow:none;font-size:26px;font-weight:500;outline:none}
+.fi-editar .sd-btn-pri,.fi-pie button{height:48px}
+.fi-coste{margin:2px 0 0;color:var(--sd-gris)}
+.fi-gana{font-weight:600;color:var(--sd-azul)}
+.fi-pierde{font-weight:600;color:var(--sd-tinta)}
+.fi-error{margin:6px 0 0;font-size:14px;color:var(--sd-rojo)}
+.ficha .fi-error button{min-height:44px;padding:0 6px;border:0;background:transparent;font-weight:600;text-decoration:underline}
+.ficha .sd-grupo{margin:16px 0 6px}
+.ficha .sd-segmento{background:transparent;color:var(--sd-gris)}
+.ficha .sd-segmento[aria-pressed=true]{background:#FFFFFF;color:var(--sd-tinta);box-shadow:0 1px 3px rgba(18,22,31,.14)}
+.fi-menor{color:var(--sd-gris-2)}
+.fi-flecha{display:flex;color:var(--sd-gris-2)}
+.fi-inter{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:var(--sd-apagado);transition:background .2s}
+.fi-inter .knob{display:block;width:20px;height:20px;margin:3px;border-radius:50%;background:#FFFFFF}
+[aria-checked=true] > .fi-inter{background:var(--sd-azul)}
+[aria-checked=true] > .fi-inter .knob{transform:translateX(18px)}
+.ficha [aria-busy=true]{opacity:.6;cursor:default}
+.fi-pie{display:flex;gap:8px;margin-top:18px}
+.fi-pie button{flex:1 1 0%}
+.fi-titulo{display:flex;align-items:center;gap:12px;margin:0 0 14px -4px}
+.fi-resumen{margin:2px 0 16px;color:var(--sd-gris)}
+.fi-lista > div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #EDF0F4}
+.fi-lista dt{color:var(--sd-gris)}
+.fi-lista dt span{display:block;font-size:14px;color:var(--sd-gris-2)}
+.fi-lista dd{min-width:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.fi-lista .fuerte dd{font-weight:600}
+.fi-lista dd.fi-falta{font-weight:400;color:var(--sd-gris-2)}
+.fi-total{border-top:1px solid #C9D0DA}
+.ficha .fi-anadir{display:flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:transparent;font-weight:600;color:var(--sd-azul)}
+.fi-gasto{display:flex;gap:8px;margin:6px 0 12px}
+.ficha .fi-gasto input{flex:1 1 0%;width:auto;margin:0;box-shadow:none}
+.ficha .fi-gasto input + input{flex:0 0 84px;width:84px}
+.fi-gasto .sd-btn-pri{flex:none;height:46px}
+.fi-gasto + .fi-error{margin:0 0 12px}
+.fi-sub{margin:24px 0 4px;font-size:15px;font-weight:600}
+.ficha .fi-notas{display:block;margin-top:20px;font-size:15px;font-weight:600;color:var(--sd-tinta)}
+.ficha .fi-notas textarea{display:block;width:100%;min-height:0;margin-top:6px;padding:12px 14px;border:0;border-radius:12px;background:var(--sd-fondo);box-shadow:none;font-weight:400;resize:vertical}
+.fi-texto{color:var(--sd-gris);white-space:pre-wrap;overflow-wrap:anywhere}
+.fi-notas ~ .fi-sub{margin:25px 0 6px}
+.fi-historial{list-style:none}
+.fi-historial li{margin-top:10px;color:var(--sd-gris);overflow-wrap:anywhere}
+.fi-historial span{display:block;font-size:14px;color:var(--sd-gris-2)}
+.fi-acciones{display:flex;gap:8px;margin-top:24px}
+.fi-acciones button{flex:1 1 0%}
+.ficha .fi-rojo,.ficha .fi-rojo:hover{color:var(--sd-rojo)}
+/* Ventana de eliminar en ordenador */
+.confirma .velo{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(18,22,31,.45);opacity:0}
+.confirma .dlg{width:100%;max-width:380px;padding:26px 24px 20px;border-radius:22px;background:#FFFFFF;transform:scale(.96)}
+.confirma.abierta .velo{opacity:1}
+.confirma.abierta .dlg{transform:scale(1)}
+.confirma h2{overflow-wrap:anywhere}
+.confirma p{margin:8px 0 22px;color:var(--sd-gris);white-space:pre-line}
+.confirma button{width:100%}
+.confirma .fi-si{display:flex;align-items:center;justify-content:center;height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--sd-azul);color:#FFFFFF;font-weight:600}
+.confirma .fi-si.borra{background:var(--sd-rojo)}
+.confirma .sd-btn-sua{height:48px;margin-top:8px}
+/* Con el panel abierto los avisos salen abajo en el centro: a la derecha taparían sus botones. */
+@keyframes sd-aviso{from{opacity:0;translate:0 80px}}
+body:has(.ficha.abierta) .toasts{left:50%;right:auto;bottom:28px;align-items:center;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%)}
+body:has(.ficha.abierta) .toast{padding:13px 20px;border-left:0;border-radius:14px;background:var(--sd-tinta);font:600 15px/1.4 'Hanken Grotesk',system-ui,sans-serif;transform:none!important;animation:sd-aviso .4s var(--sd-curva)}
+body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
+@media(prefers-reduced-motion:reduce){body:has(.ficha.abierta) .toast{animation:none;transition:none!important}}
 /* Botones de la ficha que hasta 1100 px siguen en la lista antigua. */
 @media(max-width:1100px){.solo-ordenador{display:none!important}}
 /* Con la pestaña "En stock" las antiguas no caben en una línea: el buscador baja entero a la siguiente */
@@ -1982,6 +2080,7 @@ async function pedirDatos() {
 }
 function ponerDatos(datos, n) {
   vehiclesCache = datos.vehiculos; ventasCache = datos.ventas;
+  repasarEscrito(n);
   _aplicada = n; _pendiente = false;
   pintarStockMenu();
 }
@@ -2138,12 +2237,18 @@ function _removeFloatingBack() {
 function render() {
   const app = document.getElementById('app'); if (!app) return;
   pintarStockMenu();
+  // En ordenador, la ficha de un coche sin vender va al lado de la lista: al ensanchar la ventana o si deja de estar vendido.
+  if (S.view==='detail' && esOrdenador() && vehiclesCache.some(v => v.id===S.detailId && v.status!=='vendido')) {
+    S.view='home'; S.homeTab='stock'; _seccion=''; syncSidebarActive('stock');
+  }
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
   revisarPendiente();
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
     _removeFloatingBack();
     if (!document.getElementById('homeShell')) {
       app.innerHTML = renderHome();
+    } else if (listaALaVista()) {
+      pintarListaOrdenador(false);
     } else {
       const c = document.getElementById('homeContent');
       if (c) c.innerHTML = renderHomeContent();
@@ -2428,11 +2533,11 @@ function filaVehiculo(v) {
   const d = datosVehiculo(v), m = d.margen;
   const margen = d.precio===null ? '' : m===null ? '<span class="veh-margen">Falta la compra</span>'
     : `<span class="veh-margen${m>0?' gana':m<0?' pierde':''}">${m>0?'+':''}${miles(m)} €</span>`;
-  return `<tr class="row" data-id="${esc(v.id)}" onclick="showDetail(this.dataset.id)"><th scope="row"><button type="button" class="veh-coche"><span class="sd-foto veh-mini">${fotoVehiculo(v)}</span><span class="veh-texto"><span class="veh-nombre">${esc(d.nombre)}</span>${d.datos?`<span class="veh-datos">${esc(d.datos)}</span>`:''}</span></button></th><td class="veh-estado${v.status==='reservado'?' reservado':''}">${esc(STATUS_LABEL[v.status]||v.status)}</td><td class="veh-der${d.mucho?' veh-mucho':''}">${d.dias===null?'–':miles(d.dias)}</td><td class="veh-der"><span class="veh-precio">${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${margen}</td></tr>`;
+  return `<tr class="row" data-id="${esc(v.id)}" aria-selected="${v.id===S.detailId}" onclick="showDetail(this.dataset.id)"><th scope="row"><button type="button" class="veh-coche"><span class="sd-foto veh-mini">${fotoVehiculo(v)}</span><span class="veh-texto"><span class="veh-nombre">${esc(d.nombre)}</span>${d.datos?`<span class="veh-datos">${esc(d.datos)}</span>`:''}</span></button></th><td class="veh-estado${v.status==='reservado'?' reservado':''}">${esc(STATUS_LABEL[v.status]||v.status)}</td><td class="veh-der${d.mucho?' veh-mucho':''}">${d.dias===null?'–':miles(d.dias)}</td><td class="veh-der"><span class="veh-precio">${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${margen}</td></tr>`;
 }
 function tarjetaVehiculo(v) {
   const d = datosVehiculo(v);
-  return `<button type="button" class="veh-tarjeta" data-id="${esc(v.id)}" onclick="showDetail(this.dataset.id)"><span class="sd-foto veh-grande">${fotoVehiculo(v)}</span><span class="veh-pie"><span>${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${d.dias===null?'':`<span class="veh-dias${d.mucho?' veh-mucho':''}">${miles(d.dias)} ${d.dias===1?'día':'días'}</span>`}</span><span class="veh-pie-nombre">${esc(d.nombre)}</span></button>`;
+  return `<button type="button" class="veh-tarjeta" data-id="${esc(v.id)}" aria-current="${v.id===S.detailId}" onclick="showDetail(this.dataset.id)"><span class="sd-foto veh-grande">${fotoVehiculo(v)}</span><span class="veh-pie"><span>${d.precio===null?'Sin precio':miles(d.precio)+' €'}</span>${d.dias===null?'':`<span class="veh-dias${d.mucho?' veh-mucho':''}">${miles(d.dias)} ${d.dias===1?'día':'días'}</span>`}</span><span class="veh-pie-nombre">${esc(d.nombre)}</span></button>`;
 }
 const filasVehiculos = (vs, vista) => (S.verTodos ? vs : vs.slice(0,POR_PAGINA)).map(vista==='gallery' ? tarjetaVehiculo : filaVehiculo).join('');
 const textoSinVehiculos = () => S.q.trim() ? `Ningún coche coincide con «${S.q.trim()}».` : 'No hay coches en este filtro.';
@@ -2474,9 +2579,10 @@ function renderListaOrdenador() {
 // Actualiza la lista sin rehacer la pantalla: el buscador no se toca y las filas que siguen conservan su foto.
 function pintarListaOrdenador(anima) {
   const el = id => document.getElementById(id), res = el('vehResultados'), vista = vistaVehiculos(), filtro = filtroVisto(), vs = filtered();
-  filtrosVehiculos().forEach(([k]) => el('vehFiltros').querySelector(`[data-filtro="${k}"]`).setAttribute('aria-pressed', k===filtro));
+  filtrosVehiculos().forEach(([k,l,n]) => { const b = el('vehFiltros').querySelector(`[data-filtro="${k}"]`); b.setAttribute('aria-pressed', k===filtro); b.textContent = `${l} ${miles(n)}`; });
+  if (el('searchInp').value !== S.q) el('searchInp').value = S.q;
   el('vehOrden').value = ordenVisto();
-  el('vehAviso').hidden = !S.alertVehicleIds;
+  el('vehAviso').hidden = !S.alertVehicleIds; el('vehAviso').firstElementChild.textContent = S.alertText;
   if (res.dataset.vista !== vista) {
     const b = el('vehVista');
     res.dataset.vista = vista; res.innerHTML = resultadosVehiculos(vs, vista);
@@ -2507,6 +2613,396 @@ function verTodosVehiculos() {
 function quitarAviso() {
   setFilter('all');
   document.querySelector('#vehFiltros [aria-pressed=true]')?.focus({preventScroll:true});
+}
+
+// ─── FICHA AL LADO DE LA LISTA (más de 1100 px) ──────────────
+// El coche abierto es S.detailId con la lista a la vista. Vive junto a #homeContent, no dentro: redibujar la
+// lista no la toca. Hasta 1100 px, y siempre para los vendidos, se usa la ficha antigua (renderDetail).
+let _seccion = '';                 // '', 'gastos' o 'datos'
+let _fichaAlVolver = null;         // coche cuya ficha se vuelve a abrir al salir de editarlo
+const _borradores = {};            // lo escrito y aún sin guardar, por coche: { precio, notas, gasto }
+const _enCurso = new Map();        // guardados en marcha: 'id:campo' → promesa que dice si se ha guardado
+const _escritos = [];              // últimos guardados sin recargar: se vuelven a poner sobre una respuesta más antigua
+const coche = id => vehiclesCache.find(v => v.id===id);
+const nombreCoche = v => v ? datosVehiculo(v).nombre : 'este coche';
+const borrador = id => _borradores[id] ??= {};
+const enMarcha = (id, campo) => _enCurso.has(id+':'+campo);
+// Devuelve el coche de la ficha abierta. Un vendido o uno que ya no existe no tiene ficha aquí.
+const cocheAbierto = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && S.detailId && vehiclesCache.find(v => v.id===S.detailId && v.status!=='vendido') || null;
+
+// Acepta 22500, 22.500, 22.500 € y céntimos con coma. Devuelve null si no es un importe mayor que cero.
+function leerImporte(texto) {
+  const t = String(texto??'').replace(/\s/g,'').replace(/€$/,'');
+  if (!/^(\d+|[1-9]\d{0,2}(\.\d{3})+)(,\d{1,2})?$/.test(t)) return null;
+  const n = +t.replace(/\./g,'').replace(',','.');
+  return n>0 ? n : null;
+}
+// Con céntimos solo si los hay: 65 o 65,40. La lista sigue usando miles().
+function conCentimos(n) {
+  const [e,c] = Math.abs(+n||0).toFixed(2).split('.');
+  return (+n<0 && +(e+c)>0 ? '−' : '')+miles(e)+(c==='00'?'':','+c);
+}
+const textoImporte = n => +n>0 ? conCentimos(n) : '';
+
+// ── Abrir, cerrar y moverse ──
+function abrirFicha(id) {
+  guardarNotasAlSalir();
+  _seccion = '';
+  if (!listaALaVista()) setHomeTab('stock', id);
+  else if (S.detailId!==id) { S.detailId = id; sinMoverFila(id, () => { marcarAbierto(); pintarFicha(true); }); }
+  else pintarFicha();
+  enfocar(() => document.querySelector('#ficha .panel'));
+}
+function cerrarFicha() {
+  const id = S.detailId;
+  guardarNotasAlSalir();
+  S.detailId = null;
+  sinMoverFila(id, () => { marcarAbierto(); pintarFicha(); });
+  enfocar(() => filaDe(id)?.querySelector('button') || filaDe(id) || document.querySelector('#vehFiltros [aria-pressed=true]'));
+}
+function irSeccion(sec) {
+  const antes = _seccion;
+  guardarNotasAlSalir();
+  _seccion = sec; pintarFicha();
+  enfocar(() => document.querySelector(sec ? '#fichaSeccion .sd-btn-redondo' : `#fichaPrincipal [data-ir="${antes}"]`));
+}
+const filaDe = id => [...(document.getElementById('vehFilas')?.children||[])].find(f => f.dataset.id===id);
+function marcarAbierto() {
+  for (const f of document.getElementById('vehFilas').children) f.setAttribute(f.tagName==='TR' ? 'aria-selected' : 'aria-current', f.dataset.id===S.detailId);
+}
+// Un elemento que empieza a verse no admite el foco hasta el fotograma siguiente: se reintenta.
+function enfocar(cual, veces=12, desde=document.activeElement) {
+  const ahora = document.activeElement;
+  if (ahora!==desde && ahora!==document.body) return; // mientras tanto el foco ya se ha ido a otro sitio
+  const e = cual(); e?.focus({preventScroll:true});
+  if (e && document.activeElement!==e && veces) setTimeout(() => enfocar(cual, veces-1, desde), 20);
+}
+// Al estrecharse la lista los filtros y los nombres ocupan más líneas. La página se mueve lo justo para que la
+// fila pulsada no cambie de sitio mientras dura la animación. Si la persona se mueve, se deja de corregir.
+let _quieta = 0;
+function sinMoverFila(id, cambio) {
+  const f = filaDe(id), y = f?.getBoundingClientRect().top, turno = ++_quieta;
+  cambio();
+  if (!f) return;
+  const fin = performance.now()+400, suelta = () => { if (turno===_quieta) _quieta++; };
+  ['wheel','pointerdown','keydown'].forEach(t => window.addEventListener(t, suelta, {once:true, passive:true}));
+  const paso = () => {
+    if (turno!==_quieta || !f.isConnected) return;
+    const d = f.getBoundingClientRect().top-y;
+    if (Math.abs(d)>=1) scrollBy(0, d);
+    if (performance.now()<fin || document.querySelector('#ficha .panel')?.getAnimations().length) requestAnimationFrame(paso);
+  };
+  paso();
+}
+
+// ── Dibujar ──
+// Pone al día lo ya dibujado sin rehacerlo: así no se pierde el foco ni el cursor y los interruptores se deslizan.
+function igualar(a, b) {
+  if (a.nodeType!==b.nodeType || a.nodeName!==b.nodeName) return a.replaceWith(b);
+  if (a.nodeType!==1) { if (a.nodeValue!==b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeName==='IMG' && a.getAttribute('src')===b.getAttribute('src')) return;
+  for (const {name} of [...a.attributes]) if (!b.hasAttribute(name) && !(a.nodeName==='TEXTAREA' && name==='style')) a.removeAttribute(name);
+  for (const {name,value} of [...b.attributes]) if (a.getAttribute(name)!==value) a.setAttribute(name, value);
+  igualarHijos(a, b);
+}
+function igualarHijos(a, b) {
+  const viejos = [...a.childNodes], nuevos = [...b.childNodes];
+  nuevos.forEach((n,i) => viejos[i] ? igualar(viejos[i], n) : a.append(n));
+  viejos.slice(nuevos.length).forEach(v => v.remove());
+}
+function pintarHoja(hoja, clave, html) {
+  if (hoja.dataset.clave!==clave) { hoja.dataset.clave = clave; hoja.innerHTML = html; hoja.scrollTop = 0; return; }
+  const molde = document.createElement('div'); molde.innerHTML = html;
+  igualarHijos(hoja, molde);
+}
+function pintarFicha(anima) {
+  const v = cocheAbierto(); let f = document.getElementById('ficha');
+  if (!v) {
+    if (S.view==='home') S.detailId = null;
+    if (!f || !f.classList.contains('abierta')) return;
+    if (!document.getElementById('vehResultados')) return f.remove();
+    const dentro = f.contains(document.activeElement);
+    f.classList.remove('abierta');
+    setTimeout(() => { if (!f.classList.contains('abierta')) f.remove(); }, 340);
+    if (dentro) enfocar(() => document.querySelector('#vehFiltros [aria-pressed=true]'));
+    return;
+  }
+  if (!document.getElementById('vehResultados')) return;
+  if (!f) {
+    f = document.createElement('div'); f.id = 'ficha'; f.className = 'sd ficha';
+    f.innerHTML = '<aside class="panel" tabindex="-1"><div class="via"><div class="pane" id="fichaPrincipal"></div><div class="pane" id="fichaSeccion"></div></div></aside>';
+    document.getElementById('homeShell').append(f);
+  }
+  const abierta = f.classList.contains('abierta'), otro = abierta && f.dataset.id!==v.id;
+  if (f.dataset.id!==v.id) _seccion = '';
+  f.dataset.id = v.id;
+  f.firstElementChild.setAttribute('aria-label', 'Ficha de '+nombreCoche(v));
+  // Al cambiar de coche la hoja nueva entra con un fundido (cam0).
+  pintarHoja(document.getElementById('fichaPrincipal'), v.id, `<div${otro?' class="cam0"':''}>${hojaPrincipal(v)}</div>`);
+  const sec = document.getElementById('fichaSeccion');
+  if (_seccion) pintarHoja(sec, v.id+_seccion, _seccion==='gastos' ? hojaGastos(v) : hojaDatos(v));
+  else if (sec.dataset.clave) {
+    if (otro) { sec.innerHTML = ''; sec.dataset.clave = ''; }
+    else setTimeout(() => { if (!_seccion) { sec.innerHTML = ''; sec.dataset.clave = ''; } }, 340);
+  }
+  ponerEscrito(v);
+  f.classList.toggle('dentro', !!_seccion);
+  if (anima && !abierta) f.offsetWidth; // para que la apertura parta de cero
+  f.classList.add('abierta');
+}
+// Los campos muestran lo escrito en su borrador. Nunca se pisa lo que se está escribiendo.
+function ponerEscrito(v) {
+  const b = _borradores[v.id]||{}, textos = { precio:b.precio?.texto, notas:b.notas?.texto??v.notes, concepto:b.gasto?.concepto, importe:b.gasto?.importe };
+  document.querySelectorAll('#ficha [data-escribe]').forEach(c => {
+    const t = textos[c.dataset.escribe]??'';
+    if (c.value!==t) c.value = t;
+    if (c.dataset.escribe!=='notas') c.readOnly = enMarcha(v.id, c.dataset.escribe==='precio' ? 'precio' : 'gasto');
+  });
+}
+const icono = (d, n=20, ancho=1.8) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const FLECHA = `<span class="fi-flecha">${icono('M7.5 5l5 5-5 5',18,1.7)}</span>`;
+const ocupado = si => si ? ' aria-busy="true"' : '';
+const errorFicha = t => `<p class="fi-error" role="alert"${t?'':' hidden'}>${esc(t)}</p>`;
+
+function hojaPrincipal(v) {
+  const c = calc(v), d = datosVehiculo(v), id = esc(v.id), n = (v.photos||[]).length, p = _borradores[v.id]?.precio;
+  const coste = `Te costó ${miles(c.totalCost)} €.`;
+  const ganancia = !(+v.purchasePrice>0) ? 'Falta el precio de compra' : d.margen===null ? coste
+    : `${coste} <span class="${d.margen>0?'fi-gana':d.margen<0?'fi-pierde':''}">${d.margen<0?'Pierdes':'Ganas'} ${miles(Math.abs(d.margen))} €</span>`;
+  const inter = (texto, si, fn) => `<button type="button" class="sd-fila" role="switch" aria-checked="${si}" data-id="${id}" onclick="tocar(this,()=>${fn})"><span>${texto}</span><span class="fi-inter"><span class="knob"></span></span></button>`;
+  const ir = (sec, texto) => `<button type="button" class="sd-fila" data-ir="${sec}" onclick="irSeccion('${sec}')"><span>${texto}</span>${FLECHA}</button>`;
+  return `<div class="fi-media">
+    ${n?`<button type="button" class="fi-ver" aria-label="Ver fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)"><span class="sd-foto fi-foto">${fotoVehiculo(v)}</span></button>`:'<span class="sd-foto fi-foto"></span>'}
+    <button type="button" class="sd-btn-redondo fi-cerrar" aria-label="Cerrar ficha" onclick="cerrarFicha()">${icono('M5 5l10 10M15 5L5 15',18)}</button>
+    ${n?`<button type="button" class="fi-fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)">${n} ${n===1?'foto':'fotos'}</button>`:''}
+  </div>
+  <div class="fi-cuerpo">
+    <h2 class="sd-titulo-2 fi-nombre">${esc(d.nombre)}</h2>
+    <p class="fi-datos">${esc(d.datos)}</p>
+    ${p?`<div class="fi-editar"><input aria-label="Nuevo precio en euros" inputmode="decimal" autocomplete="off" data-escribe="precio" data-id="${id}" oninput="escribirPrecio(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarPrecio(this.dataset.id)"><button type="button" class="sd-btn-pri pri" data-id="${id}"${ocupado(enMarcha(v.id,'precio'))} onclick="guardarPrecio(this.dataset.id)">Guardar</button></div>`
+      :`<div class="fi-precio"><span class="fi-cifra cam0">${d.precio===null?'Sin precio':conCentimos(d.precio)+' €'}</span><button type="button" class="sd-btn-sua soft fi-cambiar" data-id="${id}" onclick="cambiarPrecio(this.dataset.id)">Cambiar precio</button></div>`}
+    ${errorFicha(p?.error)}
+    <p class="fi-coste">${ganancia}</p>
+    <div class="sd-grupo" role="group" aria-label="Estado">${['en_preparacion','disponible','reservado'].map(st=>`<button type="button" class="sd-segmento seg" aria-pressed="${v.status===st}" data-id="${id}" onclick="changeStatus(this.dataset.id,'${st}')">${STATUS_LABEL[st]}</button>`).join('')}</div>
+    ${inter('Visible en tu web', v.publicado, `updatePublicado(this.dataset.id,${!v.publicado})`)}
+    ${inter(`Destacado en la portada <span class="fi-menor">(${vehiclesCache.filter(x=>x.destacado).length} de 5)</span>`, v.destacado, 'toggleDestacado(this.dataset.id,null)')}
+    ${ir('gastos','Gastos y margen')}
+    ${ir('datos','Datos e historial')}
+    <div class="fi-pie"><button type="button" class="sd-btn-pri pri" data-id="${id}" onclick="venderCoche(this.dataset.id)">Vender</button><button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="showEdit(this.dataset.id)">Editar ficha</button></div>
+  </div>`;
+}
+const tituloSeccion = t => `<div class="fi-titulo"><button type="button" class="sd-btn-redondo soft" aria-label="Volver" onclick="irSeccion('')">${icono('M12.5 5l-5 5 5 5')}</button><h2 class="sd-titulo-2">${t}</h2></div>`;
+// Los textos llegan ya escapados.
+const filaFicha = (l, dato, {sub='', fuerte=false, falta=false}={}) => `<div${fuerte?' class="fuerte"':''}><dt>${l}${sub?`<span>${sub}</span>`:''}</dt><dd${falta?' class="fi-falta"':''}>${dato}</dd></div>`;
+
+function hojaGastos(v) {
+  const c = calc(v), d = datosVehiculo(v), id = esc(v.id), g = _borradores[v.id]?.gasto, euros = n => conCentimos(n)+' €';
+  const compra = +v.purchasePrice>0, mixto = v.forma_pago_compra==='mixto', gastos = v.expenses||[];
+  const pago = mixto ? `Mixto: transferencia ${euros(v.importe_transferencia_compra)}, efectivo ${euros(v.importe_efectivo_compra)}` : v.forma_pago_compra==='efectivo' ? 'Efectivo' : 'Transferencia bancaria';
+  const cats = [...new Set([...EXP_CATS, ...gastos.map(e=>e.categoria).filter(Boolean), ''])].map(k=>[k,gastos.filter(e=>(e.categoria||'')===k)]).filter(([,es])=>es.length);
+  const filas = cats.map(([k,es]) => es.map(e=>filaFicha(esc(e.concept)||'Sin concepto', euros(e.amount), {sub:esc(k)})).join('')
+    + (cats.length>1 && es.length>1 ? filaFicha(k?`Total de ${esc(k.toLowerCase())}`:'Total sin categoría', euros(es.reduce((s,e)=>s+(+e.amount||0),0)), {fuerte:true}) : '')).join('');
+  // El IVA se redondea al céntimo antes de sumar o restar, para que las cifras que se ven cuadren entre sí.
+  const cent = n => Math.round(+(n*100).toFixed(4))/100, base = +(mixto ? v.importe_transferencia_compra : v.purchasePrice)||0;
+  const iva = cent(d.precio*.21), sinIva = cent(base/1.21);
+  return `<div class="fi-dentro">${tituloSeccion('Gastos y margen')}
+    ${d.margen===null ? `<p class="fi-resumen">${[compra?'':'Falta el precio de compra', d.precio===null?'Sin precio de venta':''].filter(Boolean).join('. ')}.</p>`
+      : `<div class="fi-cifra">${euros(c.margin)}</div><p class="fi-resumen">de margen, un ${c.marginPct.toLocaleString('es-ES',{maximumFractionDigits:1}).replace('-','−')} % sobre lo que cuesta</p>`}
+    <dl class="fi-lista">${filaFicha('Precio de compra', compra?euros(v.purchasePrice):'Sin rellenar', {sub:compra||mixto?pago:'', falta:!compra})}${filas}</dl>
+    <button type="button" class="fi-anadir" aria-expanded="${!!g}" data-id="${id}" onclick="anadirGasto(this.dataset.id)">${icono('M10 4v12M4 10h12',18)}Añadir gasto</button>
+    <div>${g?`<div class="fi-gasto"><input class="sd-campo" aria-label="Concepto" placeholder="Concepto" autocomplete="off" data-escribe="concepto" data-id="${id}" oninput="escribirGasto(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarGasto(this.dataset.id)"><input class="sd-campo" aria-label="Importe en euros" placeholder="Importe" inputmode="decimal" autocomplete="off" data-escribe="importe" data-id="${id}" oninput="escribirGasto(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarGasto(this.dataset.id)"><button type="button" class="sd-btn-pri pri" data-id="${id}"${ocupado(enMarcha(v.id,'gasto'))} onclick="guardarGasto(this.dataset.id)">Añadir</button></div>${errorFicha(g.error)}`:''}</div>
+    <dl class="fi-lista fi-total">${gastos.length>1?filaFicha('Total de gastos', euros(c.totalExp), {fuerte:true}):''}${filaFicha('Coste total', compra?euros(c.totalCost):'Falta el precio de compra', {fuerte:compra, falta:!compra})}${filaFicha('Precio de venta', d.precio===null?'Sin precio':euros(d.precio), {fuerte:d.precio!==null, falta:d.precio===null})}</dl>
+    ${v.ivaChecked&&d.precio!==null?`<h3 class="fi-sub">Factura con IVA</h3><dl class="fi-lista">${filaFicha('Base imponible', euros(d.precio))}${filaFicha('IVA 21 %', euros(iva))}${filaFicha('Precio al cliente', euros(d.precio+iva), {fuerte:true})}</dl>`:''}
+    ${v.compra_con_iva&&(base>0||mixto)?`<h3 class="fi-sub">Compra con IVA</h3><dl class="fi-lista">${filaFicha(mixto?'Base imponible (con factura)':'Base imponible', euros(sinIva))}${filaFicha('IVA 21 %', euros(base-sinIva))}${mixto?filaFicha('Sin factura (efectivo)', euros(v.importe_efectivo_compra)):''}</dl>`:''}
+  </div>`;
+}
+
+function hojaDatos(v) {
+  const c = calc(v), id = esc(v.id), n = _borradores[v.id]?.notas;
+  const fecha = f => { const x = f ? new Date(f) : null; return x && !isNaN(x) ? x.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}) : ''; };
+  const hora = f => { const x = f ? new Date(f) : null; return x && !isNaN(x) ? `${fecha(f)}, ${x.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}` : ''; };
+  const siempre = [['Matrícula',v.matricula],['Bastidor',v.vin],['Año',v.year],['Kilómetros',+v.km>0?miles(v.km):''],['Combustible',v.combustible],['Cambio',v.cambio],['Etiqueta',v.etiqueta_dgt],['Entrada',fecha(v.entryDate)],['Proveedor',v.proveedor]];
+  const siHay = [['Color',v.color],['Potencia',v.potencia_cv?v.potencia_cv+' CV':''],['Motor',v.motor],['Puertas',v.puertas],['Plazas',v.plazas],['Origen',v.origen],['Fecha de venta',fecha(v.saleDate)]].filter(([,x])=>x);
+  const historia = (v.statusHistory||[]).slice().reverse();
+  return `<div class="fi-dentro">${tituloSeccion('Datos e historial')}
+    <dl class="fi-lista">${[...siempre,...siHay].map(([l,x])=>filaFicha(l, x?esc(String(x)):'Sin rellenar', {falta:!x})).join('')}</dl>
+    <div>${v.descripcion?`<h3 class="fi-sub">Descripción</h3><p class="fi-texto">${esc(v.descripcion)}</p>`:''}</div>
+    <label class="fi-notas">Notas internas<textarea rows="3" placeholder="Solo las ves tú" data-escribe="notas" data-id="${id}" oninput="escribirNotas(this)" onblur="guardarNotas(this.dataset.id)"></textarea></label>
+    <p class="fi-error" role="alert"${n?.error?'':' hidden'}>No se han guardado. <button type="button" data-id="${id}"${ocupado(enMarcha(v.id,'notas'))} onclick="guardarNotas(this.dataset.id)">Reintentar</button></p>
+    <h3 class="fi-sub">Historial</h3>
+    <p class="fi-texto">${esc(STATUS_LABEL[v.status]||v.status)}${v.archivado?', archivado':''}${v.entryDate&&Number.isFinite(c.days)?`, ${miles(c.days)} ${c.days===1?'día':'días'} en stock`:''}.</p>
+    <ul class="fi-historial">${historia.map(h=>`<li>${esc(h.text||formatSC(h.from,h.to))}<span>${hora(h.date)}</span></li>`).join('')}</ul>
+    <div class="fi-acciones"><button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="archiveVehicle(this.dataset.id,${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button><button type="button" class="sd-btn-sua soft fi-rojo" data-id="${id}" onclick="openDel(this.dataset.id)">Eliminar</button></div>
+  </div>`;
+}
+
+// Bloquea solo el interruptor pulsado mientras se guarda.
+async function tocar(b, guardar) {
+  if (b.getAttribute('aria-busy')) return;
+  b.setAttribute('aria-busy', 'true');
+  try { await guardar(); } finally { b.removeAttribute('aria-busy'); }
+}
+
+// ── Guardados sueltos: precio, notas y un gasto ──
+// Cada uno escribe solo su campo o su fila. Lo escrito no se da por guardado hasta que la base lo confirma.
+function guardarSuelto(id, campo, accion, falla) {
+  const k = id+':'+campo, nombre = nombreCoche(coche(id));
+  _rapidos++;
+  const p = Promise.resolve().then(async () => {
+    try {
+      const { data, error } = await accion();
+      if (error) throw error;
+      if (!data?.length) throw new Error('la base de datos no ha confirmado el cambio');
+      return true;
+    } catch (err) {
+      console.error('Guardado de '+campo+':', err.message||err);
+      if (await handleAuthError(err)) return false;
+      // Si el campo sigue a la vista, el mensaje sale debajo de él. Si no, un aviso dice de qué coche es.
+      if (cocheAbierto()?.id!==id || _seccion!=={precio:'',notas:'datos',gasto:'gastos'}[campo]) toast(`${falla} de ${nombre}`, 6000, 'error');
+      return false;
+    }
+  });
+  _enCurso.set(k, p);
+  pintarFicha();
+  return p;
+}
+function finSuelto(id, campo) { _enCurso.delete(id+':'+campo); pintarTrasGuardar(); finGuardadoRapido(); }
+function pintarTrasGuardar() { if (listaALaVista()) pintarListaOrdenador(false); pintarFicha(); }
+// Deja el cambio en los datos del panel, también si llega después una respuesta que se pidió antes de guardarlo.
+function apuntar(id, cambio) {
+  const v = coche(id); if (v) cambio(v);
+  _escritos.push({ n:_cargas, id, cambio });
+  if (_escritos.length>50) _escritos.shift();
+}
+// Con datos recién llegados: repone lo guardado mientras venían y da por hecho lo que resultó estar guardado.
+function repasarEscrito(n) {
+  _escritos.forEach(e => { const v = e.n>=n && coche(e.id); if (v) e.cambio(v); });
+  for (const id of Object.keys(_borradores)) {
+    const b = _borradores[id], v = coche(id);
+    if (!v) { delete _borradores[id]; continue; }
+    if (b.precio?.dudoso && !enMarcha(id,'precio') && leerImporte(b.precio.texto)===+v.salePrice) delete b.precio;
+    if (b.notas && !enMarcha(id,'notas') && b.notas.texto.trim()===v.notes) delete b.notas;
+    const g = !enMarcha(id,'gasto') && b.gasto, ya = g && v.expenses.find(e => e.id===g.id);
+    if (!ya) continue;
+    if (g.concepto.trim()===ya.concept && leerImporte(g.importe)===+ya.amount) delete b.gasto;
+    else b.gasto = { ...g, id:newUuid(), dudoso:false }; // ha cambiado lo escrito: será otro gasto
+  }
+}
+
+function cambiarPrecio(id) {
+  borrador(id).precio ??= { texto:textoImporte(coche(id)?.salePrice) };
+  pintarFicha();
+  const i = document.querySelector('#ficha [data-escribe=precio]'); i?.focus({preventScroll:true}); i?.select();
+}
+function escribirPrecio(i) { borrador(i.dataset.id).precio = { ...borrador(i.dataset.id).precio, texto:i.value }; }
+async function guardarPrecio(id) {
+  if (enMarcha(id,'precio')) return _enCurso.get(id+':precio');
+  const b = borrador(id), v = coche(id); if (!b.precio || !v) return false;
+  const precio = leerImporte(b.precio.texto);
+  if (precio===null) { b.precio.error = 'Escribe un precio mayor que cero, por ejemplo 22.500.'; pintarFicha(); enfocar(() => document.querySelector('#ficha [data-escribe=precio]')); return false; }
+  if (precio===+v.salePrice && !b.precio.dudoso) { delete b.precio; pintarFicha(); enfocar(() => document.querySelector('#ficha .fi-cambiar')); return true; }
+  b.precio.error = '';
+  const ok = await guardarSuelto(id, 'precio', () => sb.from('vehiculos').update({precio_venta:precio,updated_at:new Date().toISOString()}).eq('id',id).select('id'), 'No se ha guardado el precio');
+  if (ok) { apuntar(id, x => { x.salePrice = precio; }); delete b.precio; toast('Precio guardado',2500,'success'); }
+  else if (b.precio) Object.assign(b.precio, { dudoso:true, error:'No se ha podido guardar. Lo escrito sigue aquí: pulsa Guardar otra vez.' });
+  finSuelto(id, 'precio');
+  if (ok && document.activeElement===document.body && S.detailId===id) enfocar(() => document.querySelector('#ficha .fi-cambiar'));
+  return ok;
+}
+
+function escribirNotas(t) { borrador(t.dataset.id).notas = { ...borrador(t.dataset.id).notas, texto:t.value }; }
+async function guardarNotas(id) {
+  // Si se siguió escribiendo durante el guardado anterior, al terminar se guarda lo nuevo.
+  if (enMarcha(id,'notas')) return await _enCurso.get(id+':notas') ? new Promise(r => setTimeout(() => r(guardarNotas(id)), 0)) : false;
+  const b = borrador(id), v = coche(id); if (!b.notas || !v) return true;
+  const enviado = b.notas.texto, notas = enviado.trim();
+  if (notas===v.notes.trim() && !b.notas.dudoso) { delete b.notas; pintarFicha(); return true; }
+  const ok = await guardarSuelto(id, 'notas', () => sb.from('vehiculos').update({notas:notas||null,updated_at:new Date().toISOString()}).eq('id',id).select('id'), 'No se han guardado las notas');
+  if (ok) {
+    apuntar(id, x => { x.notes = notas; });
+    if (b.notas?.texto===enviado) delete b.notas; else if (b.notas) b.notas = { texto:b.notas.texto };
+    toast('Notas guardadas',2500,'success');
+  } else if (b.notas) Object.assign(b.notas, { dudoso:true, error:true });
+  finSuelto(id, 'notas');
+  return ok;
+}
+// Antes de cambiar de coche, de sección o de pantalla. Las notas van siempre al coche donde se escribieron.
+function guardarNotasAlSalir() { for (const id of Object.keys(_borradores)) if (_borradores[id].notas && !_borradores[id].notas.error) guardarNotas(id); }
+
+function anadirGasto(id) {
+  borrador(id).gasto ??= { id:newUuid(), concepto:'', importe:'' };
+  pintarFicha();
+  const i = document.querySelector('#ficha [data-escribe=concepto]'); i?.focus({preventScroll:true}); i?.scrollIntoView({block:'nearest'});
+}
+function escribirGasto(i) { const b = borrador(i.dataset.id); b.gasto = { ...b.gasto, [i.dataset.escribe]:i.value }; }
+async function guardarGasto(id) {
+  if (enMarcha(id,'gasto')) return _enCurso.get(id+':gasto');
+  const b = borrador(id), g = b.gasto; if (!g || !coche(id)) return false;
+  const concept = g.concepto.trim(), amount = leerImporte(g.importe);
+  if (!concept || amount===null) {
+    g.error = !concept ? 'Escribe el concepto.' : 'Escribe un importe mayor que cero, por ejemplo 120 o 12,50.';
+    pintarFicha(); enfocar(() => document.querySelector(`#ficha [data-escribe=${concept?'importe':'concepto'}]`)); return false;
+  }
+  g.error = '';
+  // El id va puesto desde antes de enviarlo: si se perdió la respuesta, reintentar no crea otro gasto.
+  const gasto = { id:g.id, concept, amount, categoria:'' };
+  const ok = await guardarSuelto(id, 'gasto', () => sb.from('gastos').upsert({id:g.id,vehiculo_id:id,concepto:concept,importe:amount,categoria:null}).select('id'), 'No se ha guardado el gasto');
+  if (ok) { apuntar(id, x => { x.expenses = [...x.expenses.filter(e => e.id!==gasto.id), gasto]; }); delete b.gasto; toast('Gasto añadido',2500,'success'); }
+  else if (b.gasto) Object.assign(b.gasto, { dudoso:true, error:'No se ha podido guardar. Lo escrito sigue aquí: pulsa Añadir otra vez.' });
+  finSuelto(id, 'gasto');
+  if (ok && document.activeElement===document.body && S.detailId===id) enfocar(() => document.querySelector('#ficha .fi-anadir'));
+  return ok;
+}
+// Descarta el precio o el gasto a medio escribir. Tras un fallo no se sabe si llegó a guardarse: se mira.
+function descartar(id, campo, foco) {
+  const dudoso = _borradores[id][campo].dudoso;
+  delete _borradores[id][campo];
+  pintarFicha();
+  enfocar(() => document.querySelector('#ficha '+foco));
+  if (dudoso) actualizarAlVolver();
+}
+
+// Editar escribe el vehículo entero y Vender calcula su coste: si hay algo guardándose, esperan a que termine.
+// Devuelve true si no hay que esperar. Si el guardado falla no se sigue: el motivo ya está en pantalla.
+function nadaPorGuardar(id, seguir) {
+  if (_borradores[id]?.notas) guardarNotas(id);
+  const ps = [..._enCurso].filter(([k]) => k.startsWith(id+':')).map(([,p]) => p);
+  if (!ps.length) return true;
+  const donde = () => [S.view,S.homeTab,S.detailId].join(), antes = donde();
+  Promise.all(ps).then(r => setTimeout(() => { if (r.every(Boolean) && donde()===antes) seguir(); }, 0));
+  return false;
+}
+function venderCoche(id) { if (nadaPorGuardar(id, () => venderCoche(id))) openSoldModal(id); }
+
+// Escape va de dentro afuera: lo que se está escribiendo, la sección y la ficha.
+function escapeFicha(e) {
+  const v = cocheAbierto(), b = v && _borradores[v.id]||{};
+  if (!v || e.isComposing) return;
+  if (e.target.id==='searchInp' && e.target.value) { e.preventDefault(); e.target.value = ''; return setQ(''); }
+  if (!_seccion && b.precio) { if (!enMarcha(v.id,'precio')) descartar(v.id, 'precio', '.fi-cambiar'); return; }
+  if (_seccion==='gastos' && b.gasto) { if (!enMarcha(v.id,'gasto')) descartar(v.id, 'gasto', '.fi-anadir'); return; }
+  if (_seccion) irSeccion(''); else cerrarFicha();
+}
+
+// Ventana de eliminar en ordenador (pantalla 12). Lo que hace cada botón lo decide openDel.
+function ventanaEliminar({titulo, texto, boton, borra, alConfirmar}) {
+  document.getElementById('delNueva')?.remove();
+  const w = document.createElement('div'), antes = document.activeElement;
+  w.id = 'delNueva'; w.className = 'sd confirma';
+  w.innerHTML = `<div class="velo" role="dialog" aria-modal="true" aria-labelledby="delNuevaT" aria-describedby="delNuevaP"><div class="dlg"><h2 class="sd-titulo-2" id="delNuevaT">${esc(titulo)}</h2><p id="delNuevaP">${esc(texto)}</p><button type="button" class="fi-si${borra?' borra':''}">${boton}</button><button type="button" class="sd-btn-sua soft">Cancelar</button></div></div>`;
+  const [si, no] = w.querySelectorAll('button'), velo = w.firstElementChild;
+  si.onclick = () => { if (w.classList.contains('abierta')) alConfirmar(); }; // mientras se cierra ya no cuenta
+  no.onclick = closeDelModal;
+  velo.onclick = e => { if (e.target===velo) closeDelModal(); };
+  w.onkeydown = e => { if (e.key==='Tab') { e.preventDefault(); (document.activeElement===no ? si : no).focus(); } };
+  w._volver = () => { if (antes?.isConnected) antes.focus({preventScroll:true}); };
+  document.body.append(w); w.offsetWidth; w.classList.add('abierta');
+  enfocar(() => no);
+}
+function cerrarVentanaEliminar() {
+  const w = document.getElementById('delNueva'); if (!w || !w.classList.contains('abierta')) return;
+  w.classList.remove('abierta'); w._volver();
+  setTimeout(() => w.remove(), 300);
 }
 
 // ─── FORM ────────────────────────────────────────────────────
@@ -3375,7 +3871,8 @@ function showDash()  {
   // un fade innecesario de toda la vista (incluida la barra de tabs, que
   // no cambia) sin motivo.
   const cameFromDetailOrForm = S.view === 'detail' || S.view === 'form';
-  S.view='home'; S.homeTab='stock'; S.editId=null; S.detailId=null;
+  S.detailId = S.view==='form' && S.editId && S.editId===_fichaAlVolver ? S.editId : null; // vuelve a su ficha
+  S.view='home'; S.homeTab='stock'; S.editId=null; _fichaAlVolver=null;
   fData={}; fExp=[]; fPhotos=[]; fStorageToDelete=[];
   // En ordenador, al volver de un vehículo la lista queda a la altura a la que estaba.
   const altura = esOrdenador() ? _alturaLista : 0;
@@ -3406,12 +3903,15 @@ function renderWithTransition(container, newHtmlFn, afterRender) {
 }
 // Lo que cada pestaña carga después de dibujarse, venga de donde venga.
 function cargarPestana() {
+  pintarFicha();
   if (S.homeTab==='metricas') initDashCharts();
   if (S.homeTab==='web') return loadWebAnalytics();
   if (S.homeTab==='ventas' && S.ventasDetail) return loadVentaAdjuntos(S.ventasDetail);
 }
-function setHomeTab(tab) {
-  S.homeTab=tab; S.view='home';
+// ficha: coche que se abre al lado de la lista al llegar a Vehículos.
+function setHomeTab(tab, ficha=null) {
+  guardarNotasAlSalir();
+  S.homeTab=tab; S.view='home'; S.detailId=ficha; _seccion='';
   const c = document.getElementById('homeContent');
   const dc = document.getElementById('dashControls');
   if (dc) dc.style.display = tab==='metricas'?'flex':'none';
@@ -5080,11 +5580,18 @@ function goAlertGroup(key) {
 
 function showEdit(id)  {
   document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
+  if (!nadaPorGuardar(id, () => showEdit(id))) return;
   const v=vehiclesCache.find(x=>x.id===id); if(!v) return;
-  if (S.view!=='detail') _alturaLista=0;
+  _fichaAlVolver = cocheAbierto()?.id===id ? id : null;
+  if (S.view!=='detail') _alturaLista=_fichaAlVolver?window.scrollY:0;
   S.view='form';S.editId=id;initForm(v);navigateWithTransition(render);scrollTo(0,0);
 }
-function showDetail(id) { document.querySelectorAll('.veh-card-menu').forEach(m => m.remove()); _alturaLista=listaALaVista()?window.scrollY:0; S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0); }
+function showDetail(id) {
+  document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
+  if (esOrdenador() && vehiclesCache.some(v => v.id===id && v.status!=='vendido')) return abrirFicha(id);
+  guardarNotasAlSalir();
+  _alturaLista=listaALaVista()?window.scrollY:0; S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0);
+}
 function setFilter(f) {
   S.alertVehicleIds=null; S.filter=f; S.verTodos=false;
   if (listaALaVista()) pintarListaOrdenador(true); else render();
@@ -5331,20 +5838,29 @@ async function archiveVehicle(id, archive) {
 }
 
 // ─── DELETE ───────────────────────────────────────────────────
+const AVISO_CON_VENTA=`Este vehículo tiene una venta y un contrato registrados. Si lo eliminas se perdería esa información.\n\n¿Quieres archivarlo en su lugar? Quedará oculto del panel y del catálogo, pero podrás consultarlo en la pestaña Archivados.`;
 function openDel(id) {
   S.delId=id;
   const v=vehiclesCache.find(x=>x.id===id), name=v?`${v.brand} ${v.model}`:'este vehículo';
   const hasVenta=ventasCache.some(s=>s.vehiculo_id===id);
+  const alConfirmar=hasVenta?()=>{closeDelModal();archiveVehicle(id,true);}:execDel;
+  if (esOrdenador()) {
+    const modelo=v?.model||name;
+    ventanaEliminar({ boton:hasVenta?'Archivar':'Eliminar', borra:!hasVenta, alConfirmar,
+      titulo:hasVenta?`No se puede eliminar ${modelo}`:`¿Eliminar ${modelo}?`,
+      texto:hasVenta?AVISO_CON_VENTA:'Se borran sus datos, fotos y gastos. No se puede deshacer.' });
+    return;
+  }
   document.getElementById('delModalHead').textContent=hasVenta?`No se puede eliminar ${name}`:`Eliminar ${name}`;
   document.getElementById('delModalBody').textContent=hasVenta
-    ?`Este vehículo tiene una venta y un contrato registrados. Si lo eliminas se perdería esa información.\n\n¿Quieres archivarlo en su lugar? Quedará oculto del panel y del catálogo, pero podrás consultarlo en la pestaña Archivados.`
+    ?AVISO_CON_VENTA
     :`¿Seguro que quieres eliminar ${name}? Esta acción no se puede deshacer.`;
   const btn=document.getElementById('delConfirmBtn');
   btn.textContent=hasVenta?'Archivar':'Eliminar';
-  btn.onclick=hasVenta?()=>{closeDelModal();archiveVehicle(id,true);}:execDel;
+  btn.onclick=alConfirmar;
   document.getElementById('delModal').classList.remove('hidden');
 }
-function closeDelModal() { S.delId=null; document.getElementById('delModal').classList.add('hidden'); }
+function closeDelModal() { S.delId=null; document.getElementById('delModal').classList.add('hidden'); cerrarVentanaEliminar(); }
 async function execDel() {
   const id=S.delId, v=vehiclesCache.find(x=>x.id===id);
   closeDelModal(); setLoading(true,'Eliminando...');
@@ -5929,7 +6445,12 @@ function toast(msg, ms=3500, type='') {
 
 // ─── INIT ─────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeSettingsModal(); }
+  if (e.key === 'Escape') {
+    const abierto = id => { const x = document.getElementById(id); return x && !x.classList.contains('hidden'); };
+    if (document.getElementById('delNueva')?.classList.contains('abierta')) closeDelModal();
+    else if (!['settingsModal','soldModal','importModal','delModal','loadingOverlay','lightbox'].some(abierto)) escapeFicha(e);
+    closeSettingsModal();
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault();
     if (S.view !== 'home' || S.homeTab !== 'stock') { S.view='home'; S.homeTab='stock'; render(); scrollTo(0,0); }
@@ -5946,12 +6467,15 @@ document.addEventListener('visibilitychange', async () => {
   }
 });
 
-// Al cruzar los 1100 px se pasa de una lista a la otra, con lo que se estuviera escribiendo.
+// Al cruzar los 1100 px se pasa de una lista a la otra, con lo que se estuviera escribiendo, y de una ficha a la otra.
 let _eraOrdenador = esOrdenador();
 window.addEventListener('resize', () => {
   if (esOrdenador() === _eraOrdenador) return;
   _eraOrdenador = !_eraOrdenador;
-  if (S.view !== 'home' || S.homeTab !== 'stock' || !panelAbierto()) return;
+  if (!panelAbierto()) return;
+  if (S.view === 'detail' && esOrdenador()) { if (coche(S.detailId)?.status !== 'vendido') { render(); scrollTo(0,0); } return; }
+  if (S.view !== 'home' || S.homeTab !== 'stock') return;
+  if (!esOrdenador() && S.detailId) { guardarNotasAlSalir(); _alturaLista = 0; S.view = 'detail'; render(); scrollTo(0,0); return; }
   const cursor = recordarCursor('searchInp');
   render(); cursor();
 });

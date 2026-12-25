@@ -155,7 +155,8 @@ class Panel {
     p.oyentes = {};
     const document = {
       body: p.body, title: '', visibilityState: 'visible', activeElement: null, documentElement: new Elemento(),
-      getElementById: id => (els[id] ??= new Elemento()), createElement: () => new Elemento(),
+      // La lista nueva, su ficha y sus ventanas solo existen cuando se dibujan, y esta pantalla no las dibuja.
+      getElementById: id => (['vehResultados', 'vehFilas', 'ficha', 'delNueva'].includes(id) ? null : els[id] ??= new Elemento()), createElement: () => new Elemento(),
       querySelector: () => null, querySelectorAll: q => (q === '.web-period-btn' ? p.periodos : []),
       addEventListener: (tipo, f) => (p.oyentes[tipo] ??= []).push(f), removeEventListener() {},
     };
@@ -532,7 +533,9 @@ for (const periodo of ['week', 'mes', '3m', '12m']) {
   });
 }
 await prueba('Rendimiento web: se carga también si se llega redibujando toda la pantalla, con el periodo elegido', async () => {
-  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas());
+  // Con un vendido: es el que en ordenador sigue abriendo la ficha a pantalla completa.
+  const servidor = conVisitas(); servidor.t.vehiculos[0].estado = 'vendido';
+  const { p } = await panelEn(q => q.js("setHomeTab('web')"), servidor);
   p.js("applyWebPeriod('3m')");
   p.js(`showDetail('${V1}')`); await p.reposo();
   p.js("S.view='home'; render()"); await p.reposo();
@@ -704,6 +707,208 @@ for (const [nombre, abrir] of [['en Vehículos', 'render()'], ['con el formulari
     exigir(p.els.loginError.textContent.includes('ha caducado'), 'no lo explica');
   });
 }
+
+// ─── Guardados sueltos de la ficha: precio, notas y un gasto ──
+// Cada uno escribe solo su campo o su fila, y nada se da por guardado hasta que la base lo confirma.
+console.log('\n── Ficha al lado de la lista ──');
+const V9 = '22222222-2222-4222-8222-222222222222';
+const conDosCoches = () => {
+  const s = servidorConCoche();
+  s.t.vehiculos.push({ id: V9, marca: 'Ford', modelo: 'Focus', anio: 2019, estado: 'disponible', precio_compra: 4000, precio_venta: 6000, publicado: true, notas: 'Nota de V9', fotos: [], created_at: '2026-01-11T10:00:00Z' });
+  s.insertar('gastos', { vehiculo_id: V9, concepto: 'Lavado', importe: 20, categoria: null });
+  return s;
+};
+const enFicha = (servidor = conDosCoches()) => panelEn(q => q.js(`showDetail('${V1}')`), servidor);
+const borradorDe = (p, id) => JSON.parse(p.js(`JSON.stringify(_borradores['${id}']||{})`));
+const enPanel = (p, id = V1) => JSON.parse(p.js(`JSON.stringify(coche('${id}'))`));
+const escribir = (p, campo, texto, id = V1) => p.js(`${{ precio: 'escribirPrecio', notas: 'escribirNotas' }[campo] || 'escribirGasto'}({dataset:{id:'${id}',escribe:'${campo}'},value:${JSON.stringify(texto)}})`);
+// Todo lo que hay en la base menos lo que ese guardado puede cambiar.
+const resto = (s, ...quita) => JSON.stringify({ ...s.t, vehiculos: s.t.vehiculos.map(v => (v.id === V1 ? Object.fromEntries(Object.entries(v).filter(([k]) => !['updated_at', ...quita].includes(k))) : v)) });
+const sueltos = {
+  Precio: {
+    paso: 'vehiculos.update', campo: 'precio', columna: 'precio_venta', exito: 'Precio guardado',
+    escribir(p) { p.js(`cambiarPrecio('${V1}')`); escribir(p, 'precio', '7.500 €'); },
+    hacer: p => p.js(`guardarPrecio('${V1}')`),
+    guardado: s => s.t.vehiculos[0].precio_venta === 7500, enPanel: p => enPanel(p).salePrice === 7500,
+    escrito: b => b.precio?.texto === '7.500 €' && !!b.precio.error,
+  },
+  Notas: {
+    paso: 'vehiculos.update', campo: 'notas', columna: 'notas', exito: 'Notas guardadas',
+    escribir: p => escribir(p, 'notas', 'Falta la segunda llave'),
+    hacer: p => p.js(`guardarNotas('${V1}')`),
+    guardado: s => s.t.vehiculos[0].notas === 'Falta la segunda llave', enPanel: p => enPanel(p).notes === 'Falta la segunda llave',
+    escrito: b => b.notas?.texto === 'Falta la segunda llave' && !!b.notas.error,
+  },
+  Gasto: {
+    paso: 'gastos.upsert', campo: 'gasto', exito: 'Gasto añadido',
+    escribir(p) { p.js(`anadirGasto('${V1}')`); escribir(p, 'concepto', 'Ruedas'); escribir(p, 'importe', '1.200,50'); },
+    hacer: p => p.js(`guardarGasto('${V1}')`),
+    guardado: s => igual(listaGastos(s, V1), [...VIEJOS, 'Ruedas:1200.5']), enPanel: p => enPanel(p).expenses.filter(e => e.concept === 'Ruedas' && e.amount === 1200.5).length === 1,
+    escrito: b => b.gasto?.concepto === 'Ruedas' && b.gasto.importe === '1.200,50' && !!b.gasto.error,
+  },
+};
+for (const [nombre, x] of Object.entries(sueltos)) {
+  // Lo que no debe cambiar nunca: el resto del coche, los otros coches, las ventas y los gastos que ya había.
+  const intacto = s => { const g = s.t.gastos; s.t.gastos = g.filter(e => e.concepto !== 'Ruedas'); const r = resto(s, x.columna); s.t.gastos = g; return r; };
+  const quedaBien = (s, p, antes) => {
+    exigir(x.guardado(s), 'no queda guardado una sola vez');
+    exigir(x.enPanel(p), 'el panel no lo enseña');
+    exigir(intacto(s) === antes, 'ha cambiado algo más');
+    exigir(!borradorDe(p, V1)[x.campo], 'sigue como si estuviera sin guardar');
+    exigir(p.avisos.includes(x.exito), 'no avisa de que se ha guardado');
+    exigir(p.js('_enCurso.size') === 0 && p.js('_rapidos') === 0, 'se queda bloqueado');
+    exigir(p.esperas === 0, 'tapa la pantalla');
+  };
+  await prueba(`${nombre}: se guarda y no cambia nada más`, async () => {
+    const { s, p } = await enFicha(), antes = intacto(s);
+    s.vigilar(null); x.escribir(p); await intentar(x, p);
+    exigir(igual(s.pasos, [x.paso]), `pasos: ${s.pasos}`);
+    quedaBien(s, p, antes);
+  });
+  for (const [caso, fallo, llega] of [['con error', { nombres: [x.paso], modo: 'no llega' }, false], ['respuesta perdida', { en: 0, modo: 'llega sin respuesta' }, true]]) {
+    await prueba(`${nombre}: ${caso} → avisa, conserva lo escrito y el reintento lo deja bien`, async () => {
+      const { s, p } = await enFicha(), antes = intacto(s);
+      s.vigilar(fallo); x.escribir(p); await intentar(x, p);
+      exigir(x.guardado(s) === llega, 'la prueba no ha simulado bien el fallo');
+      exigir(x.escrito(borradorDe(p, V1)), 'pierde lo escrito o no dice que ha fallado');
+      exigir(!x.enPanel(p) && !p.avisos.includes(x.exito), 'lo enseña como guardado');
+      exigir(intacto(s) === antes, 'ha cambiado algo más');
+      s.vigilar(null); await intentar(x, p);
+      quedaBien(s, p, antes);
+    });
+  }
+  await prueba(`${nombre}: doble clic → un solo guardado`, async () => {
+    const { s, p } = await enFicha(), antes = intacto(s);
+    const soltar = s.retener(x.paso); s.vigilar(null); x.escribir(p);
+    x.hacer(p); x.hacer(p); await p.reposo(); x.hacer(p); await p.reposo();
+    soltar(); await p.reposo();
+    exigir(s.pasos.filter(n => n === x.paso).length === 1, `se ha enviado ${s.pasos.length} veces`);
+    quedaBien(s, p, antes);
+  });
+  await prueba(`${nombre}: falla cuando ya se está en otro coche → el aviso dice de cuál es y lo escrito sigue`, async () => {
+    const { s, p } = await enFicha(), soltar = s.retener(x.paso);
+    const paso = s.paso; s.paso = async (n, f) => { if (n !== x.paso) return paso.call(s, n, f); await s.freno?.espera; return { data: null, error: { message: 'Failed to fetch' } }; };
+    x.escribir(p); x.hacer(p); await p.reposo();
+    p.js(`showDetail('${V9}')`); await p.reposo(); soltar(); await p.reposo();
+    exigir(p.avisos.some(a => a.startsWith('No se ha') && a.includes('Seat Ibiza')), 'no dice de qué coche es');
+    exigir(x.escrito(borradorDe(p, V1)) && igual(borradorDe(p, V9), {}), 'pierde lo escrito o lo pasa a otro coche');
+  });
+  await prueba(`${nombre}: se cambia de coche a medio guardar → queda en el suyo`, async () => {
+    const { s, p } = await enFicha(), antes = intacto(s);
+    const soltar = s.retener(x.paso); x.escribir(p); x.hacer(p); await p.reposo();
+    p.js(`showDetail('${V9}')`); await p.reposo();
+    soltar(); await p.reposo();
+    exigir(p.js('S.detailId') === V9, 'cambia de ficha');
+    quedaBien(s, p, antes);
+  });
+  await prueba(`${nombre}: volver a la pestaña con algo escrito no lo borra ni lo guarda solo`, async () => {
+    const { s, p } = await enFicha();
+    x.escribir(p); const escrito = JSON.stringify(borradorDe(p, V1)), antes = JSON.stringify(s.t.gastos);
+    s.t.vehiculos[0].color = 'Rojo';
+    await p.volver();
+    exigir(enPanel(p).color === 'Rojo', 'no actualiza los datos');
+    exigir(JSON.stringify(borradorDe(p, V1)) === escrito, 'pierde lo escrito');
+    exigir(!x.guardado(s) && JSON.stringify(s.t.gastos) === antes, 'lo guarda sin pedirlo');
+  });
+  for (const [desde, recargar] of [['volver a la pestaña', p => p.volver()], ['una recarga completa', async p => { p.js('loadData()'); await p.reposo(); p.esperas = 0; }]]) {
+    await prueba(`${nombre}: una respuesta pedida antes de guardar no lo deshace (${desde})`, async () => {
+      const { s, p } = await enFicha(), antes = intacto(s);
+      const soltar = s.retener('vehiculos.cargar', 'gastos.cargar');
+      await recargar(p);
+      x.escribir(p); await intentar(x, p);
+      soltar(); await p.reposo(); p.esperas = 0; // la recarga completa sí tapa la pantalla
+      quedaBien(s, p, antes);
+    });
+  }
+  await prueba(`${nombre}: la base no confirma ninguna fila → cuenta como fallo`, async () => {
+    const { s, p } = await enFicha();
+    x.escribir(p);
+    const paso = s.paso; s.paso = async (n, f) => (n === x.paso ? { data: [], error: null } : paso.call(s, n, f));
+    await intentar(x, p);
+    exigir(x.escrito(borradorDe(p, V1)) && !x.enPanel(p) && !p.avisos.includes(x.exito), 'lo da por guardado');
+  });
+  for (const [accion, abrir, abierto] of [['Editar', `showEdit('${V1}')`, p => p.js('S.view') === 'form'], ['Vender', `venderCoche('${V1}')`, p => p.js('_saleVehicleId') === V1 && p.ventanaVenta]]) {
+    await prueba(`${nombre}: ${accion} espera a que termine el guardado`, async () => {
+      const { s, p } = await enFicha();
+      p.els.soldModal ??= new Elemento(); p.els.soldModal.classList.add('hidden');
+      const soltar = s.retener(x.paso); x.escribir(p); x.hacer(p); await p.reposo();
+      p.js(abrir); await p.reposo();
+      exigir(!abierto(p), 'se abre con los datos de antes');
+      soltar(); await p.reposo();
+      exigir(abierto(p) && x.enPanel(p), 'no se abre al terminar');
+    });
+    await prueba(`${nombre}: si falla el guardado, ${accion} no se abre`, async () => {
+      const { s, p } = await enFicha();
+      p.els.soldModal ??= new Elemento(); p.els.soldModal.classList.add('hidden');
+      s.vigilar({ nombres: [x.paso], modo: 'no llega' }); x.escribir(p); x.hacer(p);
+      p.js(abrir); await p.reposo();
+      exigir(!abierto(p) && x.escrito(borradorDe(p, V1)), 'sigue adelante sin lo escrito');
+    });
+  }
+}
+await prueba('Importes: acepta los formatos normales y rechaza el resto', async () => {
+  const { p } = await enFicha(), lee = t => p.js(`leerImporte(${JSON.stringify(t)})`);
+  for (const [t, n] of [['22.500', 22500], ['22500', 22500], ['22.500 €', 22500], [' 22.500€ ', 22500], ['22.499,50', 22499.5], ['1.234.567', 1234567], ['0,50', 0.5], ['12,5', 12.5]]) exigir(lee(t) === n, `"${t}" da ${lee(t)}`);
+  for (const t of ['', '   ', '0', '0,00', '-5', '−5', 'abc', '22.50', '22.5000', '12a', '1,234', '1e5', 'Infinity', '22,500.00', '€', '.500', '0.500']) exigir(lee(t) === null, `"${t}" da ${lee(t)}`);
+});
+await prueba('Céntimos: se ven en la ficha y en Gastos si los hay, el campo enseña el valor exacto y la lista no cambia', async () => {
+  const servidor = conDosCoches(); servidor.t.vehiculos[0].precio_venta = 22499.5; servidor.t.gastos[0].importe = 65.4;
+  const { p } = await enFicha(servidor), hoja = f => p.js(`${f}(coche('${V1}'))`);
+  for (const [n, t] of [[65, '65'], [65.4, '65,40'], [1234.56, '1.234,56'], [-1200.5, '−1.200,50'], [0.999, '1'], [-0.001, '0'], [null, '0'], [0.1 + 0.2, '0,30']]) exigir(p.js(`conCentimos(${n})`) === t, `${n} da ${p.js(`conCentimos(${n})`)}`);
+  exigir(hoja('hojaPrincipal').includes('22.499,50 €'), 'el precio de la ficha');
+  for (const t of ['>65,40 €', '>300 €', '>365,40 €', '>5.365,40 €', '>17.134,10 €', '>22.499,50 €']) exigir(hoja('hojaGastos').includes(t), `en Gastos falta ${t}`);
+  exigir(!p.js(`filaVehiculo(coche('${V1}'))`).includes(',50') && p.js(`filaVehiculo(coche('${V1}'))`).includes('22.500 €'), 'la lista');
+  p.js(`cambiarPrecio('${V1}')`);
+  exigir(borradorDe(p, V1).precio.texto === '22.499,50', `el campo enseña ${borradorDe(p, V1).precio.texto}`);
+});
+await prueba('Céntimos: en las facturas, base más IVA da siempre el total que se enseña', async () => {
+  const { p } = await enFicha(); let vistos = 0;
+  for (const n of [122499.5, 22499.5, 8000, 7999.99, 0.5, 1234.56, 65.4, 19999.95]) {
+    p.js(`Object.assign(coche('${V1}'),{salePrice:${n},purchasePrice:${n},ivaChecked:true,compra_con_iva:true})`);
+    const h = p.js(`hojaGastos(coche('${V1}'))`), valor = (t, l) => Math.round(100 * p.js(`leerImporte(${JSON.stringify(h.slice(h.indexOf(t)).split(l)[1].match(/<dd[^>]*>([^<]+)</)[1])})`));
+    exigir(valor('Factura con IVA', 'Base imponible') + valor('Factura con IVA', 'IVA 21 %') === valor('Factura con IVA', 'Precio al cliente'), `venta de ${n}`);
+    exigir(valor('Compra con IVA', 'Base imponible') + valor('Compra con IVA', 'IVA 21 %') === Math.round(n * 100), `compra de ${n}`); vistos++;
+  }
+  exigir(vistos === 8, 'no se han mirado todos');
+});
+await prueba('Precio y gasto: con un valor no válido no se envía nada y lo escrito sigue', async () => {
+  const { s, p } = await enFicha(); s.vigilar(null);
+  for (const t of ['', '0', '-100', 'mucho']) { p.js(`cambiarPrecio('${V1}')`); escribir(p, 'precio', t); await intentar(sueltos.Precio, p); exigir(borradorDe(p, V1).precio?.texto === t && borradorDe(p, V1).precio.error, `precio "${t}"`); }
+  for (const [c, i] of [['', '10'], ['Ruedas', ''], ['Ruedas', '0'], ['Ruedas', '-3']]) { p.js(`anadirGasto('${V1}')`); escribir(p, 'concepto', c); escribir(p, 'importe', i); await intentar(sueltos.Gasto, p); exigir(borradorDe(p, V1).gasto?.importe === i && borradorDe(p, V1).gasto.error, `gasto "${c}" "${i}"`); }
+  exigir(s.pasos.length === 0 && enPanel(p).salePrice === 8000, 'ha enviado algo');
+});
+await prueba('Notas: escribir en un coche y pasar a otro las guarda en el suyo', async () => {
+  const { s, p } = await enFicha();
+  escribir(p, 'notas', 'Solo de V1'); p.js(`showDetail('${V9}')`); await p.reposo();
+  exigir(s.t.vehiculos[0].notas === 'Solo de V1' && s.t.vehiculos[1].notas === 'Nota de V9', 'acaban en otro coche');
+});
+await prueba('Notas: lo que se escribe durante el guardado también se guarda', async () => {
+  const { s, p } = await enFicha(), soltar = s.retener('vehiculos.update');
+  escribir(p, 'notas', 'Uno'); p.js(`guardarNotas('${V1}')`); await p.reposo();
+  escribir(p, 'notas', 'Uno y dos'); p.js(`guardarNotas('${V1}')`);
+  soltar(); await p.reposo();
+  exigir(s.t.vehiculos[0].notas === 'Uno y dos' && enPanel(p).notes === 'Uno y dos' && !borradorDe(p, V1).notas, `queda "${s.t.vehiculos[0].notas}"`);
+});
+await prueba('Notas: vaciarlas las borra, y sin cambios no se envía nada', async () => {
+  const { s, p } = await enFicha(); s.vigilar(null);
+  escribir(p, 'notas', 'Nota de V9', V9); p.js(`guardarNotas('${V9}')`); await p.reposo();
+  exigir(s.pasos.length === 0, 'guarda sin haber cambios');
+  escribir(p, 'notas', '  ', V9); p.js(`guardarNotas('${V9}')`); await p.reposo();
+  exigir(s.t.vehiculos[1].notas === null, 'no se vacían');
+});
+await prueba('Gasto: respuesta perdida y al volver a la pestaña aparece → se da por guardado, sin repetirlo', async () => {
+  const { s, p } = await enFicha();
+  s.vigilar({ en: 0, modo: 'llega sin respuesta' }); sueltos.Gasto.escribir(p); await intentar(sueltos.Gasto, p);
+  s.vigilar(null); await p.volver();
+  exigir(!borradorDe(p, V1).gasto && sueltos.Gasto.guardado(s) && sueltos.Gasto.enPanel(p), 'queda pendiente o repetido');
+});
+await prueba('Gasto: respuesta perdida, se cambia lo escrito y se recarga → son dos gastos y no se pisa el primero', async () => {
+  const { s, p } = await enFicha();
+  s.vigilar({ en: 0, modo: 'llega sin respuesta' }); sueltos.Gasto.escribir(p); await intentar(sueltos.Gasto, p);
+  s.vigilar(null); escribir(p, 'concepto', 'Batería'); await p.volver();
+  await intentar(sueltos.Gasto, p);
+  exigir(igual(listaGastos(s, V1), ['Batería:1200.5', ...VIEJOS, 'Ruedas:1200.5'].sort()), listaGastos(s, V1).join(', '));
+});
 
 const mal = resultados.filter(r => !r.ok).length;
 console.log(`\n${resultados.length - mal}/${resultados.length} pruebas pasan${version ? ` con el panel de la versión ${version}` : ''}.`);
