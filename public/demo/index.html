@@ -1286,13 +1286,55 @@ body:has(.sd-veh){background:var(--sd-fondo)}
 .fi-acciones{display:flex;gap:8px;margin-top:24px}
 .fi-acciones button{flex:1 1 0%}
 .ficha .fi-rojo,.ficha .fi-rojo:hover{color:var(--sd-rojo)}
-/* Ventana de eliminar en ordenador */
+.ficha button:disabled{opacity:.55;cursor:default}
+.fi-dato{display:flex;align-items:center;gap:6px;color:var(--sd-gris-2)}
+.fi-dos{display:flex;gap:8px;margin-top:12px}
+.fi-dos > *{flex:1 1 0%;height:48px;padding:0 8px;text-align:center}
+.fi-vendido{margin:16px 0 6px;padding:16px;border-radius:14px;background:var(--sd-azul-1)}
+.fi-vendido p{overflow-wrap:anywhere}
+.fi-vendido .fi-mas{margin-top:2px;font-size:14px;color:var(--sd-gris)}
+.fi-vendido .fi-dos > *{height:44px;background:#FFFFFF}
+.fi-ayuda{margin:0 0 12px;color:var(--sd-gris)}
+.ficha .fi-anuncio{display:block;width:100%;margin-bottom:18px;min-width:0;height:auto;min-height:0;padding:14px;border:0;border-radius:12px;background:var(--sd-fondo);box-shadow:none;line-height:1.5;resize:vertical}
+.ficha .fi-enlace{min-height:44px;padding:0;border:0;background:transparent;font-weight:600;color:var(--sd-azul)}
+.fi-aviso{margin-top:10px;font-size:14px;color:var(--sd-gris)}
+.fi-portal{display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--sd-linea)}
+.fi-portal span{flex:1 1 0%;min-width:0;font-weight:600}
+.fi-portal a{display:flex;align-items:center;min-height:44px;padding:0 8px;font-weight:600;color:var(--sd-azul)}
+.fi-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.fi-num{font-size:26px;line-height:32px;font-weight:500;letter-spacing:-0.015em}
+.fi-num-pie{font-size:14px;color:var(--sd-gris)}
+.fi-grafica{margin-top:8px;cursor:crosshair}
+.fi-eje{position:relative;height:26px;border-top:1px solid #DDE2EA;font-size:13px;color:var(--sd-gris-2)}
+.fi-eje span{position:absolute;top:7px;transform:translateX(-50%);white-space:nowrap}
+.fi-eje span:last-child{transform:translateX(-100%);color:var(--sd-tinta)}
+.fi-porque{margin-top:14px;color:var(--sd-gris)}
+.fi-envios{margin-top:22px}
+.fi-envios > :first-child{flex-grow:1.35;padding:0 6px;white-space:nowrap}
+.fi-no{margin-top:10px;font-size:14px;color:var(--sd-gris)}
+/* Visor de fotos en ordenador (pantalla 10). Cada foto se ve entera: --r es su proporción. */
+.visor .vi-fondo{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;background:rgba(13,16,22,.97);color:#FFFFFF;opacity:0;transition:opacity .2s ease}
+.visor.abierta .vi-fondo{opacity:1}
+.vi-alto{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px 24px;font-weight:600}
+.visor .vi-boton{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.visor .vi-boton:focus-visible{outline-color:#FFFFFF}
+.vi-tira{flex:1 1 0%;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden}
+.vi-hoja{flex:0 0 auto;width:100%;height:100%;padding:8px 12px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;container-type:size}
+.vi-hoja img{display:block;width:min(100cqw,1000px,100cqh*var(--r,1.5));aspect-ratio:var(--r,1.5);object-fit:cover;border-radius:14px}
+.vi-bajo{flex:0 0 auto;min-height:88px;display:flex;justify-content:center;gap:12px;padding:12px 0 28px}
+/* Ventana de confirmar en ordenador */
+.confirma .dlg{max-height:calc(100vh - 40px);overflow-y:auto;outline:none}
+.confirma [aria-busy=true]{opacity:.6;cursor:default}
+.confirma .fi-error{color:var(--sd-rojo)}
+.ve-archivos{list-style:none;margin-top:4px}
+.ve-archivos a{display:flex;align-items:center;min-height:44px;font-weight:600;color:var(--sd-azul);overflow-wrap:anywhere}
 .confirma .velo{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(18,22,31,.45);opacity:0}
 .confirma .dlg{width:100%;max-width:380px;padding:26px 24px 20px;border-radius:22px;background:#FFFFFF;transform:scale(.96)}
 .confirma.abierta .velo{opacity:1}
 .confirma.abierta .dlg{transform:scale(1)}
 .confirma h2{overflow-wrap:anywhere}
-.confirma p{margin:8px 0 22px;color:var(--sd-gris);white-space:pre-line}
+.confirma p{margin:8px 0 0;color:var(--sd-gris);white-space:pre-line;overflow-wrap:anywhere}
+#delNuevaP{margin-bottom:22px}
 .confirma button{width:100%}
 .confirma .fi-si{display:flex;align-items:center;justify-content:center;height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--sd-azul);color:#FFFFFF;font-weight:600}
 .confirma .fi-si.borra{background:var(--sd-rojo)}
@@ -1859,7 +1901,7 @@ async function initApp() {
   sb.auth.onAuthStateChange((event, _s) => {
     // Supabase repite SIGNED_IN cada vez que se vuelve a la pestaña: con el panel ya abierto no es una entrada nueva.
     if (event === 'SIGNED_IN' && !panelAbierto()) { showApp(); syncSidebarActive(S.homeTab); loadData(); }
-    if (event === 'SIGNED_OUT') { vehiclesCache=[]; document.getElementById('appContainer').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
+    if (event === 'SIGNED_OUT') { vehiclesCache=[]; for (const x of [_anuncios, _web]) for (const id in x) delete x[id]; document.getElementById('appContainer').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
   });
 
   // 1. Sesión activa existente
@@ -2081,6 +2123,7 @@ async function pedirDatos() {
 function ponerDatos(datos, n) {
   vehiclesCache = datos.vehiculos; ventasCache = datos.ventas;
   repasarEscrito(n);
+  for (const id in _web) _web[id].vieja = true;
   _aplicada = n; _pendiente = false;
   pintarStockMenu();
 }
@@ -2237,8 +2280,8 @@ function _removeFloatingBack() {
 function render() {
   const app = document.getElementById('app'); if (!app) return;
   pintarStockMenu();
-  // En ordenador, la ficha de un coche sin vender va al lado de la lista: al ensanchar la ventana o si deja de estar vendido.
-  if (S.view==='detail' && esOrdenador() && vehiclesCache.some(v => v.id===S.detailId && v.status!=='vendido')) {
+  // En ordenador la ficha va siempre al lado de la lista: aquí se llega al ensanchar la ventana.
+  if (S.view==='detail' && esOrdenador() && coche(S.detailId)) {
     S.view='home'; S.homeTab='stock'; _seccion=''; syncSidebarActive('stock');
   }
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
@@ -2617,8 +2660,8 @@ function quitarAviso() {
 
 // ─── FICHA AL LADO DE LA LISTA (más de 1100 px) ──────────────
 // El coche abierto es S.detailId con la lista a la vista. Vive junto a #homeContent, no dentro: redibujar la
-// lista no la toca. Hasta 1100 px, y siempre para los vendidos, se usa la ficha antigua (renderDetail).
-let _seccion = '';                 // '', 'gastos' o 'datos'
+// lista no la toca. Hasta 1100 px se usa la ficha antigua (renderDetail).
+let _seccion = '';                 // '' o una de SECCIONES
 let _fichaAlVolver = null;         // coche cuya ficha se vuelve a abrir al salir de editarlo
 const _borradores = {};            // lo escrito y aún sin guardar, por coche: { precio, notas, gasto }
 const _enCurso = new Map();        // guardados en marcha: 'id:campo' → promesa que dice si se ha guardado
@@ -2627,8 +2670,8 @@ const coche = id => vehiclesCache.find(v => v.id===id);
 const nombreCoche = v => v ? datosVehiculo(v).nombre : 'este coche';
 const borrador = id => _borradores[id] ??= {};
 const enMarcha = (id, campo) => _enCurso.has(id+':'+campo);
-// Devuelve el coche de la ficha abierta. Un vendido o uno que ya no existe no tiene ficha aquí.
-const cocheAbierto = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && S.detailId && vehiclesCache.find(v => v.id===S.detailId && v.status!=='vendido') || null;
+// Devuelve el coche de la ficha abierta.
+const cocheAbierto = () => esOrdenador() && S.view==='home' && S.homeTab==='stock' && S.detailId && coche(S.detailId) || null;
 
 // Acepta 22500, 22.500, 22.500 € y céntimos con coma. Devuelve null si no es un importe mayor que cero.
 function leerImporte(texto) {
@@ -2648,6 +2691,7 @@ const textoImporte = n => +n>0 ? conCentimos(n) : '';
 function abrirFicha(id) {
   guardarNotasAlSalir();
   _seccion = '';
+  if (S.detailId!==id && _web[id]) _web[id].vieja = true;
   if (!listaALaVista()) setHomeTab('stock', id);
   else if (S.detailId!==id) { S.detailId = id; sinMoverFila(id, () => { marcarAbierto(); pintarFicha(true); }); }
   else pintarFicha();
@@ -2700,6 +2744,8 @@ function sinMoverFila(id, cambio) {
 function igualar(a, b) {
   if (a.nodeType!==b.nodeType || a.nodeName!==b.nodeName) return a.replaceWith(b);
   if (a.nodeType!==1) { if (a.nodeValue!==b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  // La gráfica la dibuja SDMov.grafica y se pone al día en ponerGrafica: aquí solo cambia su descripción.
+  if (a.hasAttribute('data-grafica') && b.hasAttribute('data-grafica')) return a.setAttribute('aria-label', b.getAttribute('aria-label'));
   if (a.nodeName==='IMG' && a.getAttribute('src')===b.getAttribute('src')) return;
   for (const {name} of [...a.attributes]) if (!b.hasAttribute(name) && !(a.nodeName==='TEXTAREA' && name==='style')) a.removeAttribute(name);
   for (const {name,value} of [...b.attributes]) if (a.getAttribute(name)!==value) a.setAttribute(name, value);
@@ -2717,6 +2763,7 @@ function pintarHoja(hoja, clave, html) {
 }
 function pintarFicha(anima) {
   const v = cocheAbierto(); let f = document.getElementById('ficha');
+  if (v?.status==='vendido' && _seccion==='anuncio') _seccion = ''; // se ha vendido desde otro sitio
   if (!v) {
     if (S.view==='home') S.detailId = null;
     if (!f || !f.classList.contains('abierta')) return;
@@ -2736,27 +2783,29 @@ function pintarFicha(anima) {
   const abierta = f.classList.contains('abierta'), otro = abierta && f.dataset.id!==v.id;
   if (f.dataset.id!==v.id) _seccion = '';
   f.dataset.id = v.id;
+  if (!_web[v.id] || _web[v.id].vieja) pedirWeb(v.id);
   f.firstElementChild.setAttribute('aria-label', 'Ficha de '+nombreCoche(v));
   // Al cambiar de coche la hoja nueva entra con un fundido (cam0).
   pintarHoja(document.getElementById('fichaPrincipal'), v.id, `<div${otro?' class="cam0"':''}>${hojaPrincipal(v)}</div>`);
   const sec = document.getElementById('fichaSeccion');
-  if (_seccion) pintarHoja(sec, v.id+_seccion, _seccion==='gastos' ? hojaGastos(v) : hojaDatos(v));
+  if (_seccion) pintarHoja(sec, v.id+_seccion, SECCIONES[_seccion](v));
   else if (sec.dataset.clave) {
     if (otro) { sec.innerHTML = ''; sec.dataset.clave = ''; }
     else setTimeout(() => { if (!_seccion) { sec.innerHTML = ''; sec.dataset.clave = ''; } }, 340);
   }
   ponerEscrito(v);
+  ponerGrafica(v);
   f.classList.toggle('dentro', !!_seccion);
   if (anima && !abierta) f.offsetWidth; // para que la apertura parta de cero
   f.classList.add('abierta');
 }
 // Los campos muestran lo escrito en su borrador. Nunca se pisa lo que se está escribiendo.
 function ponerEscrito(v) {
-  const b = _borradores[v.id]||{}, textos = { precio:b.precio?.texto, notas:b.notas?.texto??v.notes, concepto:b.gasto?.concepto, importe:b.gasto?.importe };
+  const b = _borradores[v.id]||{}, textos = { precio:b.precio?.texto, notas:b.notas?.texto??v.notes, concepto:b.gasto?.concepto, importe:b.gasto?.importe, anuncio:anuncioDe(v) };
   document.querySelectorAll('#ficha [data-escribe]').forEach(c => {
     const t = textos[c.dataset.escribe]??'';
     if (c.value!==t) c.value = t;
-    if (c.dataset.escribe!=='notas') c.readOnly = enMarcha(v.id, c.dataset.escribe==='precio' ? 'precio' : 'gasto');
+    if (!['notas','anuncio'].includes(c.dataset.escribe)) c.readOnly = enMarcha(v.id, c.dataset.escribe==='precio' ? 'precio' : 'gasto');
   });
 }
 const icono = (d, n=20, ancho=1.8) => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -2765,31 +2814,60 @@ const ocupado = si => si ? ' aria-busy="true"' : '';
 const errorFicha = t => `<p class="fi-error" role="alert"${t?'':' hidden'}>${esc(t)}</p>`;
 
 function hojaPrincipal(v) {
-  const c = calc(v), d = datosVehiculo(v), id = esc(v.id), n = (v.photos||[]).length, p = _borradores[v.id]?.precio;
+  const c = calc(v), d = datosVehiculo(v), id = esc(v.id), n = (v.photos||[]).length, vendido = v.status==='vendido', p = !vendido && _borradores[v.id]?.precio, vistas = _web[v.id]?.datos?.vistas;
   const coste = `Te costó ${miles(c.totalCost)} €.`;
   const ganancia = !(+v.purchasePrice>0) ? 'Falta el precio de compra' : d.margen===null ? coste
-    : `${coste} <span class="${d.margen>0?'fi-gana':d.margen<0?'fi-pierde':''}">${d.margen<0?'Pierdes':'Ganas'} ${miles(Math.abs(d.margen))} €</span>`;
+    : `${coste} <span class="${d.margen>0?'fi-gana':d.margen<0?'fi-pierde':''}">${vendido?(d.margen<0?'Perdiste':'Ganaste'):d.margen<0?'Pierdes':'Ganas'} ${miles(Math.abs(d.margen))} €</span>`;
   const inter = (texto, si, fn) => `<button type="button" class="sd-fila" role="switch" aria-checked="${si}" data-id="${id}" onclick="tocar(this,()=>${fn})"><span>${texto}</span><span class="fi-inter"><span class="knob"></span></span></button>`;
-  const ir = (sec, texto) => `<button type="button" class="sd-fila" data-ir="${sec}" onclick="irSeccion('${sec}')"><span>${texto}</span>${FLECHA}</button>`;
+  const ir = (sec, texto, dato='') => `<button type="button" class="sd-fila" data-ir="${sec}" onclick="irSeccion('${sec}')"><span>${texto}</span><span class="fi-dato">${dato}${FLECHA}</span></button>`;
+  const publicado = inter('Visible en tu web', v.publicado, `updatePublicado(this.dataset.id,${!v.publicado})`);
+  const destacado = inter(`Destacado en la portada <span class="fi-menor">(${vehiclesCache.filter(x=>x.destacado).length} de 5)</span>`, v.destacado, 'toggleDestacado(this.dataset.id,null)');
+  const enWeb = ir('web', 'En tu web', vistas===undefined ? '' : `${miles(vistas)} ${vistas===1?'vista':'vistas'}`);
   return `<div class="fi-media">
     ${n?`<button type="button" class="fi-ver" aria-label="Ver fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)"><span class="sd-foto fi-foto">${fotoVehiculo(v)}</span></button>`:'<span class="sd-foto fi-foto"></span>'}
     <button type="button" class="sd-btn-redondo fi-cerrar" aria-label="Cerrar ficha" onclick="cerrarFicha()">${icono('M5 5l10 10M15 5L5 15',18)}</button>
-    ${n?`<button type="button" class="fi-fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)">${n} ${n===1?'foto':'fotos'}</button>`:''}
+    ${n?`<button type="button" class="fi-fotos" data-id="${id}" onclick="openLightbox(this.dataset.id,0)">${n===1?'Ver foto':n+' fotos'}</button>`:''}
   </div>
   <div class="fi-cuerpo">
     <h2 class="sd-titulo-2 fi-nombre">${esc(d.nombre)}</h2>
     <p class="fi-datos">${esc(d.datos)}</p>
     ${p?`<div class="fi-editar"><input aria-label="Nuevo precio en euros" inputmode="decimal" autocomplete="off" data-escribe="precio" data-id="${id}" oninput="escribirPrecio(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarPrecio(this.dataset.id)"><button type="button" class="sd-btn-pri pri" data-id="${id}"${ocupado(enMarcha(v.id,'precio'))} onclick="guardarPrecio(this.dataset.id)">Guardar</button></div>`
-      :`<div class="fi-precio"><span class="fi-cifra cam0">${d.precio===null?'Sin precio':conCentimos(d.precio)+' €'}</span><button type="button" class="sd-btn-sua soft fi-cambiar" data-id="${id}" onclick="cambiarPrecio(this.dataset.id)">Cambiar precio</button></div>`}
+      :`<div class="fi-precio"><span class="fi-cifra cam0">${d.precio===null?'Sin precio':conCentimos(d.precio)+' €'}</span>${vendido?'':`<button type="button" class="sd-btn-sua soft fi-cambiar" data-id="${id}" onclick="cambiarPrecio(this.dataset.id)">Cambiar precio</button>`}</div>`}
     ${errorFicha(p?.error)}
     <p class="fi-coste">${ganancia}</p>
-    <div class="sd-grupo" role="group" aria-label="Estado">${['en_preparacion','disponible','reservado'].map(st=>`<button type="button" class="sd-segmento seg" aria-pressed="${v.status===st}" data-id="${id}" onclick="changeStatus(this.dataset.id,'${st}')">${STATUS_LABEL[st]}</button>`).join('')}</div>
-    ${inter('Visible en tu web', v.publicado, `updatePublicado(this.dataset.id,${!v.publicado})`)}
-    ${inter(`Destacado en la portada <span class="fi-menor">(${vehiclesCache.filter(x=>x.destacado).length} de 5)</span>`, v.destacado, 'toggleDestacado(this.dataset.id,null)')}
+    ${recuadroPendiente(v)}
+    ${vendido ? `${recuadroVendido(v)}${v.publicado?publicado:''}${v.destacado?destacado:''}
+    ${enWeb}` : `<div class="sd-grupo" role="group" aria-label="Estado">${['en_preparacion','disponible','reservado'].map(st=>`<button type="button" class="sd-segmento seg" aria-pressed="${v.status===st}" data-id="${id}" onclick="changeStatus(this.dataset.id,'${st}')">${STATUS_LABEL[st]}</button>`).join('')}</div>
+    ${publicado}
+    ${destacado}
+    ${ir('anuncio','Anuncio para portales')}
+    ${enWeb}`}
     ${ir('gastos','Gastos y margen')}
     ${ir('datos','Datos e historial')}
-    <div class="fi-pie"><button type="button" class="sd-btn-pri pri" data-id="${id}" onclick="venderCoche(this.dataset.id)">Vender</button><button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="showEdit(this.dataset.id)">Editar ficha</button></div>
+    <div class="fi-pie">${vendido?'':`<button type="button" class="sd-btn-pri pri" data-id="${id}" onclick="venderCoche(this.dataset.id)">Vender</button>`}<button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="showEdit(this.dataset.id)">Editar ficha</button>${vendido?`<button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="archiveVehicle(this.dataset.id,${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button>`:''}</div>
   </div>`;
+}
+// Coche vendido (pantalla 11). La venta actual es la última registrada, según created_at. Si alguna no lo tiene,
+// o empatan, decide el id, que en algunas bases es un número y en otras un texto.
+function masReciente(ventas) {
+  const reg = s => s.created_at ? new Date(s.created_at).getTime() : NaN, cifras = x => /^\d+$/.test(x), conFecha = ventas.every(s => !isNaN(reg(s)));
+  const porId = (a, b) => { const x = String(a.id), y = String(b.id); return cifras(x)&&cifras(y) ? x-y : x<y ? -1 : x>y ? 1 : 0; };
+  return ventas.reduce((a, b) => !a || (conFecha && reg(b)-reg(a) || porId(b, a))>0 ? b : a, null);
+}
+const ventaDe = id => masReciente(ventasCache.filter(s => s.vehiculo_id===id));
+function fechaCorta(f) {
+  const x = f ? new Date(f) : null; if (!x || isNaN(x)) return '';
+  return x.toLocaleDateString('es-ES', {day:'numeric', month:'short', ...(x.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
+}
+const enDias = n => n===0 ? 'el mismo día que entró' : `en ${miles(n)} ${n===1?'día':'días'}`;
+function recuadroVendido(v) {
+  const c = calc(v), s = ventaDe(v.id), id = esc(v.id), fecha = fechaCorta(v.saleDate||s?.fecha_venta), quien = (s?.nombre_comprador||'').trim();
+  const mas = [c.daysSold===null?'':`Vendido ${enDias(c.daysSold)}.`, !c.saleRealPrice?'Sin precio final: se enseña el objetivo.':c.pvp>0?`Precio objetivo: ${conCentimos(c.pvp)} €.`:''].filter(Boolean).join(' ');
+  return `<div class="fi-vendido"><p>Vendido${fecha?` el ${esc(fecha)}`:''}${quien?` a ${esc(quien)}`:''}.</p>${mas?`<p class="fi-mas">${mas}</p>`:''}<div class="fi-dos">${s?`<button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="verVenta(this.dataset.id)">Ver la venta</button>`:''}<button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="devolverAlStock(this.dataset.id)">Devolver al stock</button></div></div>`;
+}
+function verVenta(id) {
+  const s = ventaDe(id); if (!s) return;
+  S.ventasDetail = s.id; setHomeTab('ventas');
 }
 const tituloSeccion = t => `<div class="fi-titulo"><button type="button" class="sd-btn-redondo soft" aria-label="Volver" onclick="irSeccion('')">${icono('M12.5 5l-5 5 5 5')}</button><h2 class="sd-titulo-2">${t}</h2></div>`;
 // Los textos llegan ya escapados.
@@ -2811,7 +2889,7 @@ function hojaGastos(v) {
     <dl class="fi-lista">${filaFicha('Precio de compra', compra?euros(v.purchasePrice):'Sin rellenar', {sub:compra||mixto?pago:'', falta:!compra})}${filas}</dl>
     <button type="button" class="fi-anadir" aria-expanded="${!!g}" data-id="${id}" onclick="anadirGasto(this.dataset.id)">${icono('M10 4v12M4 10h12',18)}Añadir gasto</button>
     <div>${g?`<div class="fi-gasto"><input class="sd-campo" aria-label="Concepto" placeholder="Concepto" autocomplete="off" data-escribe="concepto" data-id="${id}" oninput="escribirGasto(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarGasto(this.dataset.id)"><input class="sd-campo" aria-label="Importe en euros" placeholder="Importe" inputmode="decimal" autocomplete="off" data-escribe="importe" data-id="${id}" oninput="escribirGasto(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing)guardarGasto(this.dataset.id)"><button type="button" class="sd-btn-pri pri" data-id="${id}"${ocupado(enMarcha(v.id,'gasto'))} onclick="guardarGasto(this.dataset.id)">Añadir</button></div>${errorFicha(g.error)}`:''}</div>
-    <dl class="fi-lista fi-total">${gastos.length>1?filaFicha('Total de gastos', euros(c.totalExp), {fuerte:true}):''}${filaFicha('Coste total', compra?euros(c.totalCost):'Falta el precio de compra', {fuerte:compra, falta:!compra})}${filaFicha('Precio de venta', d.precio===null?'Sin precio':euros(d.precio), {fuerte:d.precio!==null, falta:d.precio===null})}</dl>
+    <dl class="fi-lista fi-total">${gastos.length>1?filaFicha('Total de gastos', euros(c.totalExp), {fuerte:true}):''}${filaFicha('Coste total', compra?euros(c.totalCost):'Falta el precio de compra', {fuerte:compra, falta:!compra})}${filaFicha(v.status!=='vendido'?'Precio de venta':c.saleRealPrice?'Precio final':'Precio objetivo', d.precio===null?'Sin precio':euros(d.precio), {fuerte:d.precio!==null, falta:d.precio===null})}${c.saleRealPrice&&c.pvp>0?filaFicha('Precio objetivo', euros(c.pvp)):''}</dl>
     ${v.ivaChecked&&d.precio!==null?`<h3 class="fi-sub">Factura con IVA</h3><dl class="fi-lista">${filaFicha('Base imponible', euros(d.precio))}${filaFicha('IVA 21 %', euros(iva))}${filaFicha('Precio al cliente', euros(d.precio+iva), {fuerte:true})}</dl>`:''}
     ${v.compra_con_iva&&(base>0||mixto)?`<h3 class="fi-sub">Compra con IVA</h3><dl class="fi-lista">${filaFicha(mixto?'Base imponible (con factura)':'Base imponible', euros(sinIva))}${filaFicha('IVA 21 %', euros(base-sinIva))}${mixto?filaFicha('Sin factura (efectivo)', euros(v.importe_efectivo_compra)):''}</dl>`:''}
   </div>`;
@@ -2830,9 +2908,9 @@ function hojaDatos(v) {
     <label class="fi-notas">Notas internas<textarea rows="3" placeholder="Solo las ves tú" data-escribe="notas" data-id="${id}" oninput="escribirNotas(this)" onblur="guardarNotas(this.dataset.id)"></textarea></label>
     <p class="fi-error" role="alert"${n?.error?'':' hidden'}>No se han guardado. <button type="button" data-id="${id}"${ocupado(enMarcha(v.id,'notas'))} onclick="guardarNotas(this.dataset.id)">Reintentar</button></p>
     <h3 class="fi-sub">Historial</h3>
-    <p class="fi-texto">${esc(STATUS_LABEL[v.status]||v.status)}${v.archivado?', archivado':''}${v.entryDate&&Number.isFinite(c.days)?`, ${miles(c.days)} ${c.days===1?'día':'días'} en stock`:''}.</p>
+    <p class="fi-texto">${v.archivado?'Archivado. ':''}${esc(STATUS_LABEL[v.status]||v.status)}${v.status==='vendido'?(c.daysSold===null?'':' '+enDias(c.daysSold)):v.entryDate&&Number.isFinite(c.days)?`, ${miles(c.days)} ${c.days===1?'día':'días'} en stock`:''}.</p>
     <ul class="fi-historial">${historia.map(h=>`<li>${esc(h.text||formatSC(h.from,h.to))}<span>${hora(h.date)}</span></li>`).join('')}</ul>
-    <div class="fi-acciones"><button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="archiveVehicle(this.dataset.id,${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button><button type="button" class="sd-btn-sua soft fi-rojo" data-id="${id}" onclick="openDel(this.dataset.id)">Eliminar</button></div>
+    <div class="fi-acciones">${v.status==='vendido'?'':`<button type="button" class="sd-btn-sua soft" data-id="${id}" onclick="archiveVehicle(this.dataset.id,${!v.archivado})">${v.archivado?'Desarchivar':'Archivar'}</button>`}<button type="button" class="sd-btn-sua soft fi-rojo" data-id="${id}" onclick="openDel(this.dataset.id)">Eliminar</button></div>
   </div>`;
 }
 
@@ -2984,23 +3062,313 @@ function escapeFicha(e) {
   if (_seccion) irSeccion(''); else cerrarFicha();
 }
 
-// Ventana de eliminar en ordenador (pantalla 12). Lo que hace cada botón lo decide openDel.
-function ventanaEliminar({titulo, texto, boton, borra, alConfirmar}) {
-  document.getElementById('delNueva')?.remove();
-  const w = document.createElement('div'), antes = document.activeElement;
-  w.id = 'delNueva'; w.className = 'sd confirma';
-  w.innerHTML = `<div class="velo" role="dialog" aria-modal="true" aria-labelledby="delNuevaT" aria-describedby="delNuevaP"><div class="dlg"><h2 class="sd-titulo-2" id="delNuevaT">${esc(titulo)}</h2><p id="delNuevaP">${esc(texto)}</p><button type="button" class="fi-si${borra?' borra':''}">${boton}</button><button type="button" class="sd-btn-sua soft">Cancelar</button></div></div>`;
-  const [si, no] = w.querySelectorAll('button'), velo = w.firstElementChild;
-  si.onclick = () => { if (w.classList.contains('abierta')) alConfirmar(); }; // mientras se cierra ya no cuenta
+// ── Anuncio para portales (pantalla 08) ──
+// Solo entran los datos escritos aquí: nada de compra, gastos, margen, notas, proveedor, matrícula ni bastidor.
+const _anuncios = {};              // texto retocado, por coche: { texto, base }. Dura mientras el panel esté abierto
+const _descargas = {};             // descarga de fotos, por coche: { en, total, mal }
+const PORTALES = [['Wallapop','https://es.wallapop.com'],['coches.net','https://www.coches.net'],['Milanuncios','https://www.milanuncios.com']];
+const precioVisto = v => +v.salePrice>0 ? `${conCentimos(v.salePrice)} €${v.ivaChecked?' + IVA':''}` : '';
+function textoAnuncio(v) {
+  const t = x => String(x??'').trim(), telefono = t(CLIENT_CONFIG.phone), whatsapp = t(CLIENT_CONFIG.whatsapp), cifras = x => x.replace(/\D/g,'').slice(-9), comb = t(v.combustible);
+  const datos = [t(v.year)&&`Año ${t(v.year)}`, +v.km>0&&`${miles(v.km)} km`, comb===comb.toUpperCase() ? comb : comb.toLowerCase()].filter(Boolean).join(', ');
+  const ficha = [datos&&datos[0].toUpperCase()+datos.slice(1)+'.', precioVisto(v)&&`Precio: ${precioVisto(v)}.`];
+  const negocio = [[t(CLIENT_CONFIG.businessName), t(CLIENT_CONFIG.address)].filter(Boolean).join(', '),
+    ...(telefono && cifras(telefono)===cifras(whatsapp) ? [`Teléfono y WhatsApp: ${telefono}`] : [telefono&&`Teléfono: ${telefono}`, whatsapp&&`WhatsApp: ${whatsapp}`])];
+  return [[`${t(v.brand)} ${t(v.model)}`.trim()], ficha, [t(v.descripcion).replace(/\r/g,'').replace(/\n\s*\n\s*/g,'\n\n')], negocio]
+    .map(lineas => lineas.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+}
+const anuncioDe = v => _anuncios[v.id]?.texto ?? textoAnuncio(v);
+function hojaAnuncio(v) {
+  const id = esc(v.id), n = (v.photos||[]).length, a = _anuncios[v.id], d = _descargas[v.id];
+  return `<div class="fi-dentro">${tituloSeccion('Anuncio para portales')}
+    <p class="fi-ayuda">El texto ya está escrito con los datos de la ficha. Cópialo, descarga las fotos y pégalo en cada portal.</p>
+    <textarea class="fi-anuncio" aria-label="Texto del anuncio" rows="10" data-escribe="anuncio" data-id="${id}" oninput="escribirAnuncio(this)"></textarea>
+    <div>${a?`${a.base!==textoAnuncio(v)?'<p class="fi-aviso">Los datos de la ficha han cambiado desde que retocaste el texto. Revísalo.</p>':''}<button type="button" class="fi-enlace" data-id="${id}" onclick="volverAlAnuncio(this.dataset.id)">Volver al texto original</button>`:''}</div>
+    <div class="fi-dos"><button type="button" class="sd-btn-pri pri" data-id="${id}" onclick="copiarAnuncio(this.dataset.id)">Copiar texto</button><button type="button" class="sd-btn-sua soft" data-id="${id}"${n?'':' disabled'}${ocupado(!!d?.en)} onclick="descargarFotos(this.dataset.id)">${d?.en?`Descargando ${d.en} de ${d.total}`:n?`Descargar ${n} ${n===1?'foto':'fotos'}`:'Sin fotos'}</button></div>
+    ${errorFicha(d&&!d.en?textoFotosMal(d):'')}
+    <h3 class="fi-sub">Portales</h3>
+    ${PORTALES.map(([nombre,url])=>`<div class="fi-portal"><span>${nombre}</span><a href="${url}" target="_blank" rel="noopener" aria-label="Abrir ${nombre}">Abrir</a></div>`).join('')}
+  </div>`;
+}
+function escribirAnuncio(t) {
+  const id = t.dataset.id, v = coche(id), antes = _anuncios[id]; if (!v) return;
+  const original = textoAnuncio(v);
+  if (t.value===original) delete _anuncios[id]; else _anuncios[id] = { texto:t.value, base:antes ? antes.base : original };
+  if (!antes!==!_anuncios[id]) pintarFicha();
+}
+function volverAlAnuncio(id) {
+  delete _anuncios[id]; pintarFicha();
+  enfocar(() => document.querySelector('#ficha .fi-anuncio'));
+}
+async function copiarAnuncio(id) {
+  const v = coche(id); if (!v) return;
+  try { await navigator.clipboard.writeText(anuncioDe(v)); toast('Texto copiado',2500,'success'); }
+  catch (e) {
+    const t = document.querySelector('#ficha .fi-anuncio'); t?.focus(); t?.select();
+    toast('El navegador no deja copiar. El texto está seleccionado: cópialo con Cmd+C o Ctrl+C.',7000,'error');
+  }
+}
+const nombreFoto = (v, i) => `${String(i+1).padStart(2,'0')}-${sinTildes(`${v.brand} ${v.model}`).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'coche'}.jpg`;
+const enLista = xs => xs.length<2 ? xs.join('') : xs.slice(0,-1).join(', ')+' y '+xs.at(-1);
+const textoFotosMal = d => !d.mal.length ? '' : d.mal.length===d.total ? 'No se ha podido descargar ninguna foto.' : `No se ${d.mal.length===1?'ha':'han'} podido descargar ${d.mal.length===1?'la foto':'las fotos'} ${enLista(d.mal)}. El resto sí.`;
+async function fotoEnJpg(url) {
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 30000);
+  try {
+    const r = await fetch(url, { cache:'no-store', signal:corte.signal }); if (!r.ok) throw new Error('respuesta '+r.status);
+    const b = await r.blob(); if (b.type==='image/jpeg') return b;
+    const img = await createImageBitmap(b), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = img.width; c.height = img.height; x.fillStyle = '#FFFFFF'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0);
+    return await new Promise((ok,ko) => c.toBlob(j => j ? ok(j) : ko(new Error('no se ha podido convertir')), 'image/jpeg', .92));
+  } finally { clearTimeout(reloj); }
+}
+function bajarArchivo(b, nombre) {
+  const a = document.createElement('a'), url = URL.createObjectURL(b);
+  a.href = url; a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// De una en una y en orden. Si alguna falla se apunta su número y se sigue con el resto.
+async function descargarFotos(id) {
+  const v = coche(id); if (!v?.photos?.length || _descargas[id]?.en) return;
+  const fotos = [...v.photos], nombres = fotos.map((_,i) => nombreFoto(v,i)), coches = nombreCoche(v), d = _descargas[id] = { en:0, total:fotos.length, mal:[] };
+  for (let i=0; i<fotos.length; i++) {
+    d.en = i+1; pintarFicha();
+    try { bajarArchivo(await fotoEnJpg(fotos[i]), nombres[i]); } catch (e) { console.warn('Foto '+(i+1)+':', e.message||e); d.mal.push(i+1); }
+    await new Promise(r => setTimeout(r, 100)); // seguidas del todo, algunos navegadores se saltan alguna
+  }
+  d.en = 0; pintarFicha();
+  if (!d.mal.length) toast(d.total===1?'Foto descargada':`${d.total} fotos descargadas`,2500,'success');
+  else if (cocheAbierto()?.id!==id || _seccion!=='anuncio') toast(`${coches}: ${textoFotosMal(d)}`,7000,'error');
+}
+
+// ── En tu web (pantalla 09) ──
+const _web = {};                   // visitas por coche: { datos, pidiendo, error, vieja }
+async function pedirWeb(id) {
+  const w = _web[id] ??= {}; w.vieja = false;
+  if (w.pidiendo) return;
+  w.pidiendo = true; w.error = false;
+  try {
+    const { data, error } = await sb.from('eventos_catalogo').select('tipo,timestamp').eq('vehiculo_id', id);
+    if (error) throw error;
+    w.datos = { ...cuentasWeb(data||[]), hay:!!data?.length };
+  } catch (err) {
+    console.error('Visitas del coche:', err.message||err);
+    w.error = true;
+    if (await handleAuthError(err)) return;
+  } finally {
+    w.pidiendo = false;
+    if (cocheAbierto()?.id===id) pintarFicha(); // si ya se mira otro coche, esto no se pinta
+  }
+}
+const enlaceCoche = id => CLIENT_CONFIG.catalogUrl + '?vehiculo=' + encodeURIComponent(id);
+const porQueNoEnWeb = v => v.status==='vendido' ? 'Está vendido: ya no sale en tu web.' : v.archivado ? 'Está archivado: no sale en tu web.' : !v.publicado ? 'No está publicado. Activa "Visible en tu web" en su ficha para poder enviarlo.' : !CLIENT_CONFIG.catalogUrl ? 'Falta la dirección de tu web.' : '';
+const textoWhatsApp = v => `${[nombreCoche(v), precioVisto(v)].filter(Boolean).join(', ')}\n${enlaceCoche(v.id)}`;
+const vistasDe = n => `${miles(n)} ${n===1?'vista':'vistas'}`;
+function hojaWeb(v) {
+  const w = _web[v.id]||{}, d = w.datos, no = porQueNoEnWeb(v);
+  const cifra = (n, l) => `<div><div class="fi-num">${n}</div><div class="fi-num-pie">${l}</div></div>`;
+  const cuerpo = !d ? (w.error ? `<p class="fi-error" role="alert">No se han podido cargar las visitas. <button type="button" data-id="${esc(v.id)}" onclick="reintentarWeb(this.dataset.id)">Reintentar</button></p>` : '<p class="fi-ayuda" role="status">Cargando visitas...</p>')
+    : !d.hay ? '<p class="fi-ayuda">Todavía no hay visitas de este coche.</p>'
+    : `<div class="fi-cifras">${cifra(miles(d.vistas),d.vistas===1?'vista':'vistas')}${cifra(miles(d.contactos),d.contactos===1?'contacto':'contactos')}${cifra(d.tasa+' %','conversión')}</div>
+    <div class="fi-grafica" data-grafica role="img" aria-label="Vistas de las últimas 8 semanas: ${esc(d.weekLabels.map((l,i)=>`${l}, ${d.weekData[i]}`).join('; '))}"></div>
+    <div class="fi-eje" aria-hidden="true">${[1,3,5,7].map(i=>`<span style="left:${i/7*100}%">${esc(d.weekLabels[i])}</span>`).join('')}</div>
+    <p class="fi-porque">${miles(d.calls)} por llamada y ${miles(d.wa)} por WhatsApp.</p>`;
+  const boton = (clase, texto, url) => no ? `<button type="button" class="${clase}" disabled>${texto}</button>` : `<a class="${clase}" href="${esc(url)}" target="_blank" rel="noopener">${texto}</a>`;
+  return `<div class="fi-dentro">${tituloSeccion('En tu web')}
+    <div>${cuerpo}</div>
+    <div class="fi-dos fi-envios">${boton('sd-btn-pri pri','Enviar por WhatsApp','https://wa.me/?text='+encodeURIComponent(textoWhatsApp(v)))}${boton('sd-btn-sua soft','Abrir en tu web',enlaceCoche(v.id))}</div>
+    <p class="fi-no"${no?'':' hidden'}>${esc(no)}</p>
+  </div>`;
+}
+function reintentarWeb(id) {
+  pedirWeb(id); pintarFicha();
+  enfocar(() => document.querySelector('#fichaSeccion .sd-btn-redondo'));
+}
+// Se dibuja al entrar en la sección, o cuando llegan los datos. Si cambian con ella a la vista, se transforma.
+function ponerGrafica(v) {
+  const caja = document.querySelector('#fichaSeccion [data-grafica]'), d = _web[v.id]?.datos;
+  if (_seccion!=='web' || !caja || !d) return;
+  const etiquetas = d.weekLabels.map(l => 'Semana del '+l), clave = JSON.stringify([d.weekLabels, d.weekData]);
+  if (caja._clave===clave) return;
+  if (caja._grafica) caja._grafica.cambiar(d.weekData, etiquetas);
+  else { caja._grafica = SDMov.grafica(caja, { valores:d.weekData, etiquetas, texto:vistasDe, alto:150 }); caja._grafica.entrar(); }
+  caja._clave = clave;
+}
+const SECCIONES = { anuncio:hojaAnuncio, web:hojaWeb, gastos:hojaGastos, datos:hojaDatos };
+
+// ── Devolver al stock ──
+// Orden: el coche, su anotación en el historial y, al final, la venta. Lo ya hecho se recuerda en el navegador
+// (sin datos personales), para que un reintento siga donde se quedó aunque se haya recargado la página.
+let _devolucion = null;            // lo que enseña la ventana: { id, nombre, archivado, venta, otras, archivos, mirando, lista, haciendo, error }
+const _claveDevolver = id => 'stockdrive_devolucion_'+id;
+function devolucionDe(id) { try { return JSON.parse(localStorage.getItem(_claveDevolver(id))||'null'); } catch (e) { return null; } }
+// La que se quedó a medias: el coche ya ha vuelto al stock y falta algo.
+const devolucionAMedias = id => { const p = devolucionDe(id); return p && (p.paso!=='coche' || coche(id)?.status==='en_preparacion') ? p : null; };
+function faltaDevolver(id) {
+  const falta = esOrdenador() && !!devolucionAMedias(id);
+  if (falta) toast('Antes termina de quitar la venta anterior: pulsa Reintentar en la ficha del coche.',6000,'error');
+  return falta;
+}
+function textoAMedias(p) {
+  if (p.paso!=='venta') return p.venta===null ? 'El coche ya está en preparación. Falta anotarlo en el historial.' : 'El coche ya está en preparación. Falta anotarlo y quitar la venta, que sigue contando en tus cifras.';
+  const quien = (ventasCache.find(s => String(s.id)===String(p.venta))?.nombre_comprador||'').trim();
+  return `El coche ya está en preparación, pero la venta${quien?' a '+quien:''} sigue contando en tus cifras.`;
+}
+function recuadroPendiente(v) {
+  const p = devolucionAMedias(v.id);
+  return p ? `<div class="fi-vendido"><p>${esc(textoAMedias(p))}</p><div class="fi-dos"><button type="button" class="sd-btn-sua soft" data-id="${esc(v.id)}" onclick="devolverAlStock(this.dataset.id)">Reintentar</button></div></div>` : '';
+}
+async function leerVentas(id) {
+  const { data, error } = await sb.from('ventas').select('*').eq('vehiculo_id',id); if (error) throw error;
+  return data||[];
+}
+async function leerEstado(id) {
+  const { data, error } = await sb.from('vehiculos').select('estado').eq('id',id); if (error) throw error;
+  return data?.[0]?.estado || null;
+}
+async function anotacionesIguales(id, nota) {
+  const { data, error } = await sb.from('historial_estados').select('id').eq('vehiculo_id',id).eq('nota',nota); if (error) throw error;
+  return (data||[]).length;
+}
+async function adjuntosDe(ventaId) {
+  const caja = sb.storage.from(CLIENT_CONFIG.bucket), ruta = 'ventas/'+ventaId;
+  const { data, error } = await caja.list(ruta, { limit:1000 }); if (error) throw error;
+  return (data||[]).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ nombre:f.name, url:caja.getPublicUrl(ruta+'/'+f.name, { download:f.name }).data.publicUrl }));
+}
+function devolverAlStock(id) {
+  const v = coche(id); if (!v || _devolucion?.haciendo || !nadaPorGuardar(id, () => devolverAlStock(id))) return;
+  _devolucion = { id, nombre:nombreCoche(v), archivado:v.archivado, venta:null, otras:0, archivos:[] };
+  if (devolucionAMedias(id)) { _devolucion.lista = true; return confirmarDevolucion(); } // ya se confirmó: sigue donde se quedó
+  return mirarDevolucion(_devolucion);
+}
+// Antes de confirmar se mira en la base qué venta es y si tiene archivos. Si no se puede saber, no se sigue.
+async function mirarDevolucion(d) {
+  Object.assign(d, { mirando:true, lista:false, error:'' }); pintarDevolucion();
+  try {
+    const [estado, ventas] = await Promise.all([leerEstado(d.id), leerVentas(d.id)]);
+    if (estado!=='vendido') d.error = 'Este coche ya no está vendido. No se ha tocado nada.';
+    else {
+      d.venta = masReciente(ventas); d.otras = Math.max(0, ventas.length-1);
+      d.archivos = d.venta ? await adjuntosDe(d.venta.id) : [];
+      d.lista = true;
+    }
+  } catch (err) {
+    console.error('Mirar la venta:', err.message||err);
+    if (await handleAuthError(err)) { d.mirando = false; return cerrarVentanaEliminar(); }
+    d.error = 'No se ha podido comprobar la venta. No se ha tocado nada.';
+  }
+  d.mirando = false;
+  if (_devolucion===d) pintarDevolucion();
+  if (d.error) { _pendiente = true; revisarPendiente(); }
+}
+async function confirmarDevolucion() {
+  const d = _devolucion; if (!d || d.haciendo || d.mirando) return;
+  if (!d.lista) return mirarDevolucion(d);
+  d.haciendo = true; d.error = ''; _rapidos++; pintarDevolucion();
+  try { await hacerDevolucion(d); }
+  catch (err) {
+    console.error('Devolver al stock:', err.message||err);
+    const p = devolucionDe(d.id);
+    if (err.mirar) d.lista = false;
+    d.error = err.aviso ? err.message : p && p.paso!=='coche' ? textoAMedias(p) : p ? 'No se sabe si el coche ha llegado a cambiar. Al reintentar se comprueba antes de seguir.' : 'No se ha podido guardar. No ha cambiado nada.';
+    await handleAuthError(err);
+  }
+  d.haciendo = false; _pendiente = true; // al acabar se vuelve a pedir todo, sin tapar la pantalla
+  pintarStockMenu(); pintarTrasGuardar(); finGuardadoRapido();
+  if (d.error) return pintarDevolucion();
+  cerrarVentanaEliminar();
+  toast(`${d.nombre} vuelve a estar en preparación`,4000,'success');
+  enfocar(() => document.querySelector('#ficha .panel'));
+}
+async function hacerDevolucion(d) {
+  const id = d.id, clave = _claveDevolver(id), guarda = x => localStorage.setItem(clave, JSON.stringify(x)), nada = t => Object.assign(errorConAviso(t), { mirar:true });
+  let p = devolucionDe(id);
+  if (!p || p.paso==='coche') {
+    const estado = await leerEstado(id);
+    if (!(p && estado==='en_preparacion')) { // si no, el intento anterior sí llegó: solo se perdió la respuesta
+      const venta = masReciente(await leerVentas(id));
+      if (estado!=='vendido' || String(venta?.id??'')!==String(d.venta?.id??'')) { localStorage.removeItem(clave); throw nada('El coche o su venta han cambiado desde otro sitio. No se ha tocado nada.'); }
+      const nota = formatSC('vendido','en_preparacion')+(venta ? ` · venta ${venta.id} quitada`+(d.archivos.length?`, con ${d.archivos.length} ${d.archivos.length===1?'archivo adjunto':'archivos adjuntos'}`:'') : '');
+      p = { paso:'coche', venta:venta ? venta.id : null, nota, iguales:await anotacionesIguales(id, nota) }; guarda(p);
+      const { data, error } = await sb.from('vehiculos').update({estado:'en_preparacion',publicado:false,archivado:false,precio_venta_final:null,fecha_venta:null,updated_at:new Date().toISOString()}).eq('id',id).eq('estado','vendido').select('id');
+      // Con error, o sin confirmación, no se supone nada: se mira cómo ha quedado.
+      if (error || !data?.length) {
+        const ahora = await leerEstado(id);
+        if (ahora!=='en_preparacion') { localStorage.removeItem(clave); throw error || new Error('la base de datos no ha confirmado el cambio'); }
+      }
+    }
+    p.paso = 'historial'; guarda(p);
+    apuntar(id, x => Object.assign(x, { status:'en_preparacion', publicado:false, archivado:false, saleRealPrice:null, saleDate:null }));
+  }
+  if (p.paso==='historial') {
+    // Si hay una anotación más que al empezar, el intento anterior llegó y solo se perdió la respuesta: no se repite.
+    if (await anotacionesIguales(id, p.nota) <= p.iguales) {
+      const { error } = await sb.from('historial_estados').insert({vehiculo_id:id,estado_anterior:'vendido',estado_nuevo:'en_preparacion',nota:p.nota});
+      if (error) throw error;
+    }
+    apuntar(id, x => { x.statusHistory.push({ date:new Date().toISOString(), from:'vendido', to:'en_preparacion', text:p.nota }); });
+    p.paso = 'venta'; guarda(p);
+  }
+  if (p.venta!==null) {
+    const { error } = await sb.from('ventas').delete().eq('id',p.venta).eq('vehiculo_id',id);
+    // Se da por quitada solo cuando se comprueba que ya no está.
+    if ((await leerVentas(id)).some(s => String(s.id)===String(p.venta))) throw error || new Error('la venta sigue en la base de datos');
+    ventasCache = ventasCache.filter(s => String(s.id)!==String(p.venta));
+    if (String(S.ventasDetail)===String(p.venta)) S.ventasDetail = null;
+  }
+  sessionStorage.removeItem(_claveVenta(id));
+  localStorage.removeItem(clave);
+}
+function pintarDevolucion() {
+  const d = _devolucion, s = d.venta, parrafo = t => `<p>${esc(t)}</p>`, n = d.archivos.length, sigue = !!devolucionAMedias(d.id);
+  const quien = (s?.nombre_comprador||'').trim(), precio = +s?.precio_venta>0 ? conCentimos(s.precio_venta)+' €' : '';
+  const html = d.mirando ? parrafo('Comprobando la venta...') : !d.lista ? '' : sigue ? (d.error ? '' : parrafo('Terminando de devolverlo...'))
+    : (s ? parrafo(`Vendido${quien?' a '+quien:', sin comprador anotado'}${precio?', por '+precio:', sin precio anotado'}.`)
+        + parrafo('Se quita la venta de tus cifras y el coche vuelve a En preparación, sin publicar en tu web.')
+      : parrafo('No tiene ninguna venta registrada, así que Ventas no cambia. El coche vuelve a En preparación, sin publicar en tu web.'))
+    + (d.archivado ? parrafo('También deja de estar archivado.') : '')
+    + (d.otras ? parrafo(`Tiene ${d.otras===1?'otra venta registrada, que no se toca':`otras ${d.otras} ventas registradas, que no se tocan`}. Comprueba que la de arriba es la que quieres quitar.`) : '')
+    + (s?.numero_contrato ? parrafo('Si necesitas el contrato, descárgalo antes desde Ver la venta.') : '')
+    + (n ? parrafo(`Tiene ${n} ${n===1?'archivo adjunto':'archivos adjuntos'}. No se ${n===1?'borra':'borran'}, pero ${n===1?'dejará':'dejarán'} de verse en el panel. ${n===1?'Descárgalo':'Descárgalos'} antes si ${n===1?'lo':'los'} necesitas:`)
+        + `<ul class="ve-archivos">${d.archivos.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nombre)}</a></li>`).join('')}</ul>` : '');
+  ventana({ titulo:`¿Devolver ${d.nombre} al stock?`, html:html+(d.error?`<p class="fi-error" role="alert">${esc(d.error)}</p>`:''),
+    boton:d.haciendo ? 'Devolviendo...' : d.error ? 'Reintentar' : 'Devolver al stock', espera:d.mirando||d.haciendo, ocupada:d.haciendo, alConfirmar:confirmarDevolucion });
+}
+
+// Ventana de confirmar en ordenador (pantalla 12): eliminar y devolver al stock. Si ya está abierta, cambia lo de dentro.
+// espera: el botón no responde todavía. ocupada: además, no se puede cerrar.
+function ventanaEliminar({titulo, texto, boton, borra, alConfirmar}) { ventana({ titulo, html:`<p>${esc(texto)}</p>`, boton, borra, alConfirmar }); }
+function ventana({titulo, html, boton, borra, espera, ocupada, alConfirmar}) {
+  let w = document.getElementById('delNueva');
+  if (!w?.classList.contains('abierta')) {
+    w?.remove();
+    const antes = document.activeElement;
+    w = document.createElement('div'); w.id = 'delNueva'; w.className = 'sd confirma';
+    w.innerHTML = '<div class="velo" role="dialog" aria-modal="true" aria-labelledby="delNuevaT" aria-describedby="delNuevaP"><div class="dlg" tabindex="-1"></div></div>';
+    w.onclick = e => { if (e.target.classList.contains('velo')) closeDelModal(); };
+    w.onkeydown = e => { if (e.key==='Tab') sinSalir(e, w); };
+    w._volver = () => { if (antes?.isConnected) antes.focus({preventScroll:true}); };
+    document.body.appendChild(w);
+  }
+  w.dataset.ocupada = ocupada ? '1' : '';
+  const dlg = w.querySelector('.dlg');
+  dlg.innerHTML = `<h2 class="sd-titulo-2" id="delNuevaT">${esc(titulo)}</h2><div id="delNuevaP">${html}</div><button type="button" class="fi-si${borra?' borra':''}"${ocupado(espera)}>${boton}</button><button type="button" class="sd-btn-sua soft"${ocupado(ocupada)}>Cancelar</button>`;
+  const si = dlg.querySelector('.fi-si'), no = dlg.querySelector('.sd-btn-sua');
+  si.onclick = () => { if (w.classList.contains('abierta') && !espera) alConfirmar(); }; // mientras se cierra ya no cuenta
   no.onclick = closeDelModal;
-  velo.onclick = e => { if (e.target===velo) closeDelModal(); };
-  w.onkeydown = e => { if (e.key==='Tab') { e.preventDefault(); (document.activeElement===no ? si : no).focus(); } };
-  w._volver = () => { if (antes?.isConnected) antes.focus({preventScroll:true}); };
-  document.body.append(w); w.offsetWidth; w.classList.add('abierta');
+  w.offsetWidth; w.classList.add('abierta');
   enfocar(() => no);
 }
+// Con el tabulador no se sale de una ventana abierta.
+function sinSalir(e, w) {
+  const xs = [...w.querySelectorAll('a[href],button:not([disabled])')], i = xs.indexOf(document.activeElement);
+  e.preventDefault();
+  xs[(i<0 ? (e.shiftKey ? xs.length-1 : 0) : i+(e.shiftKey?-1:1)+xs.length)%xs.length]?.focus();
+}
 function cerrarVentanaEliminar() {
-  const w = document.getElementById('delNueva'); if (!w || !w.classList.contains('abierta')) return;
+  const w = document.getElementById('delNueva');
+  if (_devolucion?.haciendo) return;
+  _devolucion = null;
+  if (!w || !w.classList.contains('abierta')) return;
   w.classList.remove('abierta'); w._volver();
   setTimeout(() => w.remove(), 300);
 }
@@ -3020,6 +3388,7 @@ function renderForm() {
   const isEdit = !!S.editId;
   const today  = new Date().toISOString().split('T')[0];
   const isSold = (fData.status||'disponible')==='vendido';
+  const soloVendido = isEdit && isSold && esOrdenador(); // el estado se cambia con "Devolver al stock"
   const origenOpts = ['Particular','Profesional','Subasta','Otro'];
   return `
 <div class="page-header">
@@ -3049,11 +3418,11 @@ function renderForm() {
         <input type="text" name="color" value="${esc(fData.color||'')}" placeholder="Blanco" autocomplete="off"></div>
       <div class="fg"><label>Estado</label>
         <select name="status" onchange="updateSoldFields(this.value)">
-          <option value="en_preparacion"${(fData.status||'en_preparacion')==='en_preparacion'?' selected':''}>En preparación</option>
+${soloVendido?'':`          <option value="en_preparacion"${(fData.status||'en_preparacion')==='en_preparacion'?' selected':''}>En preparación</option>
           <option value="disponible"${fData.status==='disponible'?' selected':''}>Disponible</option>
           <option value="reservado"${fData.status==='reservado'?' selected':''}>Reservado</option>
-          <option value="vendido"${fData.status==='vendido'?' selected':''}>Vendido</option>
-        </select></div>
+`}          <option value="vendido"${fData.status==='vendido'?' selected':''}>Vendido</option>
+        </select>${soloVendido?'<div class="input-hint">Para que vuelva al stock, usa "Devolver al stock" en su ficha.</div>':''}</div>
     </div>
     <div class="fg" style="margin-top:10px">
       <label class="toggle-wrap">
@@ -3613,7 +3982,7 @@ function refreshPhotos()  { const el=document.getElementById('photoGrid'); if(el
 
 // ─── LIGHTBOX ────────────────────────────────────────────────
 let lbVid=null, lbIdx=0;
-function openLightbox(vid,idx) { lbVid=vid; lbIdx=idx; showLightbox(); }
+function openLightbox(vid,idx) { if (esOrdenador()) return abrirVisor(vid,idx); lbVid=vid; lbIdx=idx; showLightbox(); }
 function showLightbox() {
   const v=vehiclesCache.find(x=>x.id===lbVid); if(!v?.photos?.length) return;
   const existing=document.getElementById('lightbox');
@@ -3639,6 +4008,60 @@ function closeLightbox() {
   lb.classList.add('lb-hidden');
   setTimeout(()=>lb.remove(),200);
 }
+
+// Visor de fotos en ordenador (pantalla 10). Hasta 1100 px sigue el de arriba.
+let _visor = null;                 // { w, tira, n, meta, aMano, reloj, antes }
+function abrirVisor(id, idx) {
+  const v = coche(id), fotos = v?.photos||[], n = fotos.length; if (!n) return;
+  cerrarVisor();
+  const w = document.createElement('div'), antes = document.activeElement, redondo = (clase, texto, dibujo, fn) => `<button type="button" class="${clase}" aria-label="${texto}" onclick="${fn}">${dibujo}</button>`;
+  w.id = 'visor'; w.className = 'sd visor';
+  w.innerHTML = `<div class="vi-fondo" role="dialog" aria-modal="true" aria-label="Fotos de ${esc(nombreCoche(v))}">
+    <div class="vi-alto"><span id="visorCuenta" role="status">1 de ${n}</span>${redondo('vi-boton','Cerrar fotos',icono('M5 5l10 10M15 5L5 15',18),'cerrarVisor()')}</div>
+    <div class="luz sb vi-tira">${fotos.map((f,i)=>`<div class="vi-hoja"><img src="${esc(f)}" alt="Foto ${i+1} de ${n}" draggable="false" onload="this.style.setProperty('--r',this.naturalWidth/this.naturalHeight||1.5)" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'No se ha podido cargar esta foto.'}))"></div>`).join('')}</div>
+    <div class="vi-bajo">${n>1?redondo('vi-boton','Foto anterior',icono('M12.5 5l-5 5 5 5'),'moverVisor(-1)')+redondo('vi-boton','Foto siguiente',icono('M7.5 5l5 5-5 5'),'moverVisor(1)'):''}</div>
+  </div>`;
+  document.body.appendChild(w);
+  const tira = w.querySelector('.vi-tira');
+  _visor = { w, tira, n, meta:Math.min(n-1, Math.max(0, idx||0)), antes };
+  tira.scrollLeft = _visor.meta*tira.clientWidth; contarVisor();
+  // Con las flechas manda la foto pedida, aunque el navegador tarde en llegar. Al deslizar a mano, la que se ve.
+  for (const gesto of ['wheel','pointerdown','touchstart']) tira.addEventListener(gesto, () => { if (_visor) _visor.aMano = true; }, {passive:true});
+  tira.addEventListener('scroll', () => {
+    if (!_visor?.aMano) return;
+    clearTimeout(_visor.reloj);
+    _visor.reloj = setTimeout(() => { if (_visor?.aMano) { _visor.meta = Math.round(tira.scrollLeft/tira.clientWidth); contarVisor(); } }, 120);
+  }, {passive:true});
+  w.addEventListener('wheel', e => { if (Math.abs(e.deltaY)>Math.abs(e.deltaX)) e.preventDefault(); }, {passive:false}); // la página de detrás no se mueve
+  w.addEventListener('click', e => { if (!e.target.closest('button,img')) cerrarVisor(); });
+  document.addEventListener('keydown', teclasVisor);
+  window.addEventListener('resize', encajarVisor);
+  w.offsetWidth; w.classList.add('abierta');
+  enfocar(() => w.querySelector('.vi-boton'));
+}
+const contarVisor = () => { document.getElementById('visorCuenta').textContent = `${_visor.meta+1} de ${_visor.n}`; };
+const encajarVisor = () => { if (_visor) _visor.tira.scrollTo({ left:_visor.meta*_visor.tira.clientWidth, behavior:'instant' }); };
+function moverVisor(dir) {
+  const x = _visor; if (!x || x.n<2) return;
+  const a = (x.meta+dir+x.n)%x.n, vuelta = Math.abs(a-x.meta)>1, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  x.meta = a; x.aMano = false; contarVisor();
+  x.tira.scrollTo({ left:a*x.tira.clientWidth, behavior:vuelta||quieto ? 'instant' : 'smooth' });
+  clearTimeout(x.reloj); x.reloj = setTimeout(() => { if (_visor===x && !x.aMano) encajarVisor(); }, 700); // si el deslizamiento se corta, acaba en su foto
+}
+function teclasVisor(e) {
+  if (!_visor) return;
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') { e.preventDefault(); moverVisor(e.key==='ArrowLeft' ? -1 : 1); }
+  else if (e.key==='Tab') sinSalir(e, _visor.w);
+  else if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)) e.preventDefault();
+}
+function cerrarVisor() {
+  const x = _visor; if (!x) return;
+  _visor = null; clearTimeout(x.reloj);
+  document.removeEventListener('keydown', teclasVisor); window.removeEventListener('resize', encajarVisor);
+  x.w.classList.remove('abierta'); setTimeout(() => x.w.remove(), 200);
+  if (x.antes?.isConnected) x.antes.focus({preventScroll:true});
+}
+
 
 // ─── DETAIL ──────────────────────────────────────────────────
 function renderExpensesGrouped(expenses, totalExp) {
@@ -5358,7 +5781,7 @@ function openWebVehMenu(e, id) {
   document.removeEventListener('click', _closeWebVehMenu);
   const btn = e.currentTarget;
   const rect = btn.getBoundingClientRect();
-  const catUrl = CLIENT_CONFIG.catalogUrl + '?vehiculo=' + encodeURIComponent(id);
+  const catUrl = enlaceCoche(id);
   const menu = document.createElement('div');
   menu.className = 'web-veh-menu';
   menu.style.cssText = 'position:fixed;top:' + (rect.bottom + 4) + 'px;right:' + (window.innerWidth - rect.right) + 'px;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:9999;min-width:180px;overflow:hidden';
@@ -5445,6 +5868,23 @@ function drawSparkline(id, data, color) {
   ctx.stroke();
 }
 
+// Las cifras de la web de un coche. Las usan la ficha antigua y la nueva: así no pueden dar números distintos.
+function cuentasWeb(events) {
+  const vistas = events.filter(e => e.tipo==='vista').length;
+  const calls  = events.filter(e => e.tipo==='clic_llamar').length;
+  const wa     = events.filter(e => e.tipo==='clic_whatsapp').length;
+  const contactos = calls + wa;
+  const tasa = vistas > 0 ? (contactos/vistas*100).toFixed(1).replace('.',',') : '0,0';
+  const now = new Date();
+  const weekLabels = [], weekData = [];
+  for (let i = 7; i >= 0; i--) {
+    const ws = new Date(now.getTime() - (i+1)*7*86400000);
+    const we = new Date(now.getTime() - i*7*86400000);
+    weekLabels.push(`${ws.getDate()} ${ws.toLocaleString('es-ES',{month:'short'})}`);
+    weekData.push(events.filter(e => { const d=new Date(e.timestamp); return e.tipo==='vista'&&d>=ws&&d<we; }).length);
+  }
+  return { vistas, calls, wa, contactos, tasa, weekLabels, weekData };
+}
 async function loadDetailWebStats(vehicleId) {
   const sec = document.getElementById('detailWebSection');
   if (!sec || !vehicleId) return;
@@ -5457,19 +5897,7 @@ async function loadDetailWebStats(vehicleId) {
       sec.innerHTML = `<div class="dcard" style="margin-top:18px"><div class="dcard-head">Rendimiento web</div><div class="dcard-body" style="text-align:center;font-size:13px;color:var(--text-2);padding:28px">Sin datos de visitas aún.</div></div>`;
       return;
     }
-    const vistas = events.filter(e => e.tipo==='vista').length;
-    const calls  = events.filter(e => e.tipo==='clic_llamar').length;
-    const wa     = events.filter(e => e.tipo==='clic_whatsapp').length;
-    const contactos = calls + wa;
-    const tasa = vistas > 0 ? (contactos/vistas*100).toFixed(1).replace('.',',') : '0,0';
-    const now = new Date();
-    const weekLabels = [], weekData = [];
-    for (let i = 7; i >= 0; i--) {
-      const ws = new Date(now.getTime() - (i+1)*7*86400000);
-      const we = new Date(now.getTime() - i*7*86400000);
-      weekLabels.push(`${ws.getDate()} ${ws.toLocaleString('es-ES',{month:'short'})}`);
-      weekData.push(events.filter(e => { const d=new Date(e.timestamp); return e.tipo==='vista'&&d>=ws&&d<we; }).length);
-    }
+    const { vistas, calls, wa, contactos, tasa, weekLabels, weekData } = cuentasWeb(events);
     sec.innerHTML = `
 <div class="dcard" style="margin-top:18px">
   <div class="dcard-head">Rendimiento web</div>
@@ -5588,7 +6016,7 @@ function showEdit(id)  {
 }
 function showDetail(id) {
   document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
-  if (esOrdenador() && vehiclesCache.some(v => v.id===id && v.status!=='vendido')) return abrirFicha(id);
+  if (esOrdenador() && coche(id)) return abrirFicha(id);
   guardarNotasAlSalir();
   _alturaLista=listaALaVista()?window.scrollY:0; S.view='detail';S.detailId=id;navigateWithTransition(render);scrollTo(0,0);
 }
@@ -5738,6 +6166,7 @@ async function saveVehicle() {
   if (!d.brand?.trim()||!d.model?.trim()||!d.year) { toast('Completa: marca, modelo y año',3500,'error'); return; }
 
   const isSold     = d.status==='vendido';
+  if (esOrdenador() && S.editId && fData.status==='vendido' && !isSold) { toast('Para que vuelva al stock, usa "Devolver al stock" en su ficha.',5000,'error'); return; }
   const expWithConceptNoAmount = fExp.filter(e => (e.concept||'').trim() && !+e.amount);
   if (expWithConceptNoAmount.length) {
     const names = expWithConceptNoAmount.map(e => `"${e.concept}"`).join(', ');
@@ -5888,6 +6317,7 @@ document.getElementById('delModal').addEventListener('click',e=>{if(e.target===e
 // ─── CHANGE STATUS ────────────────────────────────────────────
 function changeStatus(id, newSt) {
   const v=vehiclesCache.find(x=>x.id===id); if(!v||v.status===newSt) return;
+  if(esOrdenador()&&v.status==='vendido') return; // en ordenador solo vuelve con devolverAlStock, que quita también la venta
   if(newSt==='vendido'){openSoldModal(id);return;}
   doChangeStatus(id,v.status,newSt,null,null);
 }
@@ -5970,6 +6400,7 @@ async function doChangeStatus(id, oldSt, newSt, salePrice, saleDate, buyerData=n
 
 // ─── SOLD MODAL (3 pasos) ─────────────────────────────────────
 function openSoldModal(id) {
+  if (faltaDevolver(id)) return;
   document.querySelectorAll('.veh-card-menu').forEach(m => m.remove());
   _saleStep = id ? 2 : 1;
   _saleVehicleId = id || null;
@@ -6119,6 +6550,7 @@ ${!_saleData._fromVender?`<button class="btn btn-secondary" onclick="_saleStep=1
   }
 }
 function _selectSaleVehicle(id) {
+  if (faltaDevolver(id)) return;
   _saleVehicleId=id; _saleStep=2;
   const v=vehiclesCache.find(x=>x.id===id);
   _saleData.price=v&&v.salePrice?v.salePrice:'';
@@ -6448,6 +6880,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const abierto = id => { const x = document.getElementById(id); return x && !x.classList.contains('hidden'); };
     if (document.getElementById('delNueva')?.classList.contains('abierta')) closeDelModal();
+    else if (_visor) cerrarVisor();
     else if (!['settingsModal','soldModal','importModal','delModal','loadingOverlay','lightbox'].some(abierto)) escapeFicha(e);
     closeSettingsModal();
   }
@@ -6473,7 +6906,8 @@ window.addEventListener('resize', () => {
   if (esOrdenador() === _eraOrdenador) return;
   _eraOrdenador = !_eraOrdenador;
   if (!panelAbierto()) return;
-  if (S.view === 'detail' && esOrdenador()) { if (coche(S.detailId)?.status !== 'vendido') { render(); scrollTo(0,0); } return; }
+  if (!esOrdenador()) cerrarVisor();
+  if (S.view === 'detail' && esOrdenador()) { render(); scrollTo(0,0); return; }
   if (S.view !== 'home' || S.homeTab !== 'stock') return;
   if (!esOrdenador() && S.detailId) { guardarNotasAlSalir(); _alturaLista = 0; S.view = 'detail'; render(); scrollTo(0,0); return; }
   const cursor = recordarCursor('searchInp');

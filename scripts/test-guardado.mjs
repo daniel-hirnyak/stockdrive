@@ -104,7 +104,7 @@ class Servidor {
         upload: ruta => srv.paso('foto.subir', () => { srv.archivos.add(ruta); return { data: {}, error: null }; }),
         remove: rutas => { const rs = [...rutas]; return srv.paso('foto.borrar', () => { rs.forEach(r => srv.archivos.delete(r)); return { data: [], error: null }; }); },
         getPublicUrl: ruta => ({ data: { publicUrl: URL_BASE + ruta } }),
-        list: async () => ({ data: [], error: null }),
+        list: ruta => srv.paso('foto.listar', () => ({ data: [...srv.archivos].filter(a => a.startsWith(ruta + '/')).map(a => ({ name: a.slice(ruta.length + 1) })), error: null })),
       }) },
     };
   }
@@ -129,9 +129,9 @@ class Elemento {
 const memoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 
 class Panel {
-  static async abrir(srv, sesion = memoria()) {
+  static async abrir(srv, sesion = memoria(), { ancho = 1200, recuerdo = memoria(), config = {} } = {}) {
     const p = new Panel();
-    p.srv = srv; p.sesion = sesion; p.campos = {}; p.pdfs = []; p.errores = [];
+    p.srv = srv; p.sesion = sesion; p.recuerdo = recuerdo; p.campos = {}; p.pdfs = []; p.errores = [];
     const els = p.els = {};
     els.vForm = Object.assign(new Elemento(), { querySelectorAll: () => Object.entries(p.campos).map(([name, value]) => ({ name, value })) });
     els._dashData = Object.assign(new Elemento(), { textContent: '{}' }); // datos de las gráficas del inicio
@@ -166,10 +166,10 @@ class Panel {
       }
     }
     const ctx = p.ctx = vm.createContext({
-      document, CLIENT_CONFIG: { businessName: 'Prueba', bucket: BUCKET, address: '', city: '' },
+      document, CLIENT_CONFIG: { businessName: 'Prueba', bucket: BUCKET, address: '', city: '', ...config },
       supabase: { createClient: () => srv.cliente() }, jspdf: { jsPDF },
       Chart: class { static getChart() {} destroy() {} update() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
-      localStorage: memoria(), sessionStorage: sesion, navigator: {}, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: 1200,
+      localStorage: recuerdo, sessionStorage: sesion, navigator: {}, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: ancho,
       addEventListener() {}, requestAnimationFrame: f => setImmediate(f), clearTimeout() {},
       setTimeout: (f, ms = 0) => { if (ms <= 100) setImmediate(f); }, // los avisos y esperas largas no hacen falta
       // Como en el móvil por la red local: sin crypto.randomUUID.
@@ -401,10 +401,11 @@ for (const esc of [anadir, editar, vender(false)]) {
 }
 // ─── Publicado en el catálogo ─────────────────────────────────
 const fichaCoche = cambios => ({ brand: 'Seat', model: 'Ibiza', year: '2020', status: 'vendido', purchasePrice: '5000', salePrice: '8000', saleRealPrice: '7800', saleDate: '2026-03-15', publicado: 'false', entryDate: '2026-01-10', ...cambios });
-async function panelConVendido(publicado) {
+// La ficha a pantalla completa y sus botones de estado solo existen hasta 1100 px.
+async function panelConVendido(publicado, ancho = 1000) {
   const s = servidorConCoche();
   Object.assign(s.t.vehiculos[0], { estado: 'vendido', publicado });
-  const p = await Panel.abrir(s);
+  const p = await Panel.abrir(s, undefined, { ancho });
   p.avisa = texto => p.avisos.some(a => a.includes(texto));
   return { s, p, coche: () => s.t.vehiculos[0] };
 }
@@ -503,8 +504,8 @@ const cambiosDeOtro = s => {
   s.t.vehiculos.push({ ...clone(s.t.vehiculos[0]), id: V2, modelo: 'León', matricula: '1111BBB', fotos: [] });
 };
 const alDia = p => p.js('vehiclesCache.length') === 2 && p.js(`vehiclesCache.find(v=>v.id==='${V1}').salePrice`) === 9999;
-async function panelEn(preparar = () => {}, s = servidorConCoche()) {
-  const p = await Panel.abrir(s);
+async function panelEn(preparar = () => {}, s = servidorConCoche(), opciones) {
+  const p = await Panel.abrir(s, undefined, opciones);
   preparar(p); await p.reposo();
   p.esperas = 0;
   return { s, p };
@@ -533,9 +534,8 @@ for (const periodo of ['week', 'mes', '3m', '12m']) {
   });
 }
 await prueba('Rendimiento web: se carga también si se llega redibujando toda la pantalla, con el periodo elegido', async () => {
-  // Con un vendido: es el que en ordenador sigue abriendo la ficha a pantalla completa.
-  const servidor = conVisitas(); servidor.t.vehiculos[0].estado = 'vendido';
-  const { p } = await panelEn(q => q.js("setHomeTab('web')"), servidor);
+  // Hasta 1100 px, donde la ficha se abre a pantalla completa.
+  const { p } = await panelEn(q => q.js("setHomeTab('web')"), conVisitas(), { ancho: 1000 });
   p.js("applyWebPeriod('3m')");
   p.js(`showDetail('${V1}')`); await p.reposo();
   p.js("S.view='home'; render()"); await p.reposo();
@@ -908,6 +908,266 @@ await prueba('Gasto: respuesta perdida, se cambia lo escrito y se recarga → so
   s.vigilar(null); escribir(p, 'concepto', 'Batería'); await p.volver();
   await intentar(sueltos.Gasto, p);
   exigir(igual(listaGastos(s, V1), ['Batería:1200.5', ...VIEJOS, 'Ruedas:1200.5'].sort()), listaGastos(s, V1).join(', '));
+});
+
+// ─── Vendidos en ordenador ────────────────────────────────────
+console.log('\n── Devolver al stock ──');
+const VENTA = { vehiculo_id: V1, marca: 'Seat', modelo: 'Ibiza', nombre_comprador: 'Compradora Prueba', precio_venta: 7800, fecha_venta: '2026-03-15', numero_contrato: 'CONTRATO-1', created_at: '2026-03-15T10:00:00Z' };
+function conVendido({ ventas = [{ id: 7, ...VENTA }], archivado = false, adjuntos = [] } = {}) {
+  const s = conDosCoches();
+  Object.assign(s.t.vehiculos[0], { estado: 'vendido', publicado: false, archivado, precio_venta_final: 7800, fecha_venta: '2026-03-15' });
+  s.t.ventas.push(...clone(ventas), { id: 900, ...VENTA, vehiculo_id: V9, nombre_comprador: 'De otro coche' });
+  adjuntos.forEach(a => s.archivos.add(a));
+  return s;
+}
+// La ventana se crea entera cada vez que cambia: la última es la que se ve.
+const ventanaDe = p => p.body.hijos.filter(h => h.id === 'delNueva').at(-1)?.querySelector('.dlg').innerHTML || '';
+const ventasDe = (s, id) => s.t.ventas.filter(x => x.vehiculo_id === id).map(x => x.id);
+const pendienteDe = p => p.recuerdo.getItem('stockdrive_devolucion_' + V1);
+async function pedirDevolver(p) { p.js(`devolverAlStock('${V1}')`); await p.reposo(); }
+async function confirmarDevolver(p) { p.js('confirmarDevolucion()'); await p.reposo(); }
+const devuelto = (s, p, quedan = [], enWeb = false) => {
+  const v = s.t.vehiculos[0], h = s.t.historial_estados.filter(x => x.vehiculo_id === V1);
+  exigir(v.estado === 'en_preparacion' && v.publicado === enWeb && v.precio_venta_final === null && v.fecha_venta === null && !v.archivado, 'el coche no ha quedado bien');
+  exigir(igual(ventasDe(s, V1), quedan), `ventas del coche: ${ventasDe(s, V1)}`);
+  exigir(igual(ventasDe(s, V9), [900]), 'ha tocado la venta de otro coche');
+  exigir(h.length === 1 && h[0].estado_anterior === 'vendido' && h[0].estado_nuevo === 'en_preparacion', `anotaciones en el historial: ${h.length}`);
+  exigir(v.precio_compra === 5000 && v.precio_venta === 8000 && igual(listaGastos(s, V1), VIEJOS), 'ha cambiado algo más del coche');
+  exigir(!pendienteDe(p) && p.js(`devolucionAMedias('${V1}')`) === null, 'sigue como pendiente');
+  exigir(p.js(`coche('${V1}').status`) === 'en_preparacion' && p.js(`ventasCache.filter(x=>x.vehiculo_id==='${V1}').length`) === quedan.length, 'el panel no lo refleja');
+  exigir(p.pdfs.length === 0 && p.ofertaContrato.length === 0, 'ha tocado el contrato');
+};
+let pasosDevolver = [];
+await prueba('Devolver: caso normal, con el texto y los datos de la venta', async () => {
+  const s = conVendido(), { p } = await enFicha(s);
+  await pedirDevolver(p);
+  const w = ventanaDe(p);
+  for (const t of ['¿Devolver Seat Ibiza al stock?', 'Vendido a Compradora Prueba, por 7.800 €.', 'Se quita la venta de tus cifras y el coche vuelve a En preparación, sin publicar en tu web.', 'Si necesitas el contrato, descárgalo antes desde Ver la venta.']) exigir(w.includes(t), `falta "${t}"`);
+  exigir(!w.includes('adjunto') && !w.includes('archivado'), 'avisa de algo que no hay');
+  exigir(s.t.vehiculos[0].estado === 'vendido' && s.t.ventas.length === 2, 'ha cambiado algo antes de confirmar');
+  const antes = p.js('ventasCache.length');
+  s.vigilar(null); p.js('confirmarDevolucion()'); await p.reposo(); pasosDevolver = s.pasos.slice(0, s.pasos.indexOf('ventas.delete') + 2);
+  exigir(igual(pasosDevolver, ['vehiculos.select', 'ventas.cargar', 'historial_estados.select', 'vehiculos.update', 'historial_estados.select', 'historial_estados.insert', 'ventas.delete', 'ventas.cargar']), `pasos: ${pasosDevolver}`);
+  devuelto(s, p);
+  exigir(p.js('ventasCache.length') === antes - 1, 'la venta sigue en las cifras');
+  exigir(!s.t.historial_estados[0].nota.includes('Compradora') && s.t.historial_estados[0].nota.includes('venta 7'), 'la anotación no es la prevista');
+  exigir(s.pasos.indexOf('vehiculos.update') < s.pasos.indexOf('historial_estados.insert') && s.pasos.indexOf('historial_estados.insert') < s.pasos.indexOf('ventas.delete'), 'el orden no es coche, historial y venta');
+});
+for (const en of pasosDevolver.keys()) for (const modo of MODOS) for (const recargar of [false, true]) {
+  await prueba(`Devolver: fallo en el paso ${en + 1}, ${modo}${recargar ? ', y se recarga la página' : ''} → se reintenta y queda bien`, async () => {
+    const s = conVendido(); let { p } = await enFicha(s);
+    await pedirDevolver(p);
+    s.vigilar({ en, modo }); await confirmarDevolver(p); s.vigilar(null);
+    const v = s.t.vehiculos[0], cambiado = v.estado === 'en_preparacion', quedan = ventasDe(s, V1).length;
+    exigir(quedan === 1 || cambiado, 'la venta se ha quitado antes que el coche');
+    exigir(igual(ventasDe(s, V9), [900]), 'ha tocado la venta de otro coche');
+    if (pendienteDe(p) || !cambiado) {
+      exigir(!p.avisos.some(a => a.includes('vuelve a estar')) && ventanaDe(p).includes('Reintentar'), 'no dice que ha fallado');
+      if (recargar) p = await Panel.abrir(s, p.sesion, { recuerdo: p.recuerdo });
+      if (recargar) { p.js(`showDetail('${V1}')`); await p.reposo(); }
+      if (recargar && cambiado) exigir(p.js(`hojaPrincipal(coche('${V1}'))`).includes('Reintentar'), 'tras recargar no avisa de que falta algo');
+      s.vigilar(null);
+      if (recargar) await pedirDevolver(p);
+      if (pendienteDe(p) || s.t.vehiculos[0].estado === 'vendido') await confirmarDevolver(p);
+      if (cambiado) exigir(!s.pasos.includes('vehiculos.update'), 'repite el cambio del coche');
+    }
+    devuelto(s, p);
+  });
+}
+await prueba('Devolver: error en el coche → no cambia nada y se puede reintentar', async () => {
+  const s = conVendido(), { p } = await enFicha(s);
+  await pedirDevolver(p); s.vigilar({ nombres: ['vehiculos.update'] }); await confirmarDevolver(p);
+  exigir(s.t.vehiculos[0].estado === 'vendido' && s.t.vehiculos[0].precio_venta_final === 7800 && ventasDe(s, V1).length === 1 && !s.t.historial_estados.length, 'ha cambiado algo');
+  exigir(ventanaDe(p).includes('No ha cambiado nada'), 'no lo explica');
+  s.vigilar(null); await confirmarDevolver(p); devuelto(s, p);
+});
+await prueba('Devolver: error en la venta → lo dice claro, no deja vender y el reintento repite solo la venta', async () => {
+  const s = conVendido(), { p } = await enFicha(s);
+  await pedirDevolver(p); s.vigilar({ nombres: ['ventas.delete'] }); await confirmarDevolver(p);
+  const dice = 'El coche ya está en preparación, pero la venta a Compradora Prueba sigue contando en tus cifras.';
+  exigir(ventanaDe(p).includes(dice) && p.js(`hojaPrincipal(coche('${V1}'))`).includes(dice), 'no lo dice en la ventana y en la ficha');
+  p.js('closeDelModal()'); p.els.soldModal.classList.add('hidden');
+  p.js(`venderCoche('${V1}')`); exigir(!p.ventanaVenta && p.avisos.some(a => a.includes('termina de quitar la venta')), 'deja vender');
+  s.vigilar(null); await pedirDevolver(p);
+  exigir(igual(s.pasos.filter(x => !x.endsWith('.cargar')), ['ventas.delete']), `repite ${s.pasos}`);
+  devuelto(s, p);
+});
+await prueba('Devolver: doble clic → una sola vez', async () => {
+  const s = conVendido(), { p } = await enFicha(s);
+  await pedirDevolver(p); s.vigilar(null);
+  p.js(`confirmarDevolucion(); confirmarDevolucion(); devolverAlStock('${V1}'); closeDelModal(); confirmarDevolucion()`); await p.reposo();
+  for (const x of ['vehiculos.update', 'historial_estados.insert', 'ventas.delete']) exigir(s.pasos.filter(y => y === x).length === 1, `${x} más de una vez`);
+  devuelto(s, p);
+});
+const UUID_A = 'aaaaaaaa-0000-4000-8000-000000000001', UUID_B = 'bbbbbbbb-0000-4000-8000-000000000002';
+for (const [nombre, vieja, nueva] of [
+  ['decide cuándo se registró, no la fecha de venta', { id: 9, created_at: '2026-02-01T10:00:00Z', fecha_venta: '2026-12-01' }, { id: 7, created_at: '2026-03-15T10:00:00Z', fecha_venta: '2026-01-01' }],
+  ['si empatan, decide el número', { id: 9, created_at: '2026-03-15T10:00:00Z' }, { id: 10, created_at: '2026-03-15T10:00:00Z' }],
+  ['si falta la fecha de registro, decide el número', { id: 9, created_at: undefined }, { id: 10, created_at: undefined }],
+  ['identificadores de texto', { id: UUID_B, created_at: '2026-02-01T10:00:00Z' }, { id: UUID_A, created_at: '2026-03-15T10:00:00Z' }],
+  ['identificadores de texto que empatan', { id: UUID_A, created_at: '2026-03-15T10:00:00Z' }, { id: UUID_B, created_at: '2026-03-15T10:00:00Z' }],
+]) await prueba(`Devolver con dos ventas: ${nombre} → solo se quita la más reciente`, async () => {
+  for (const alReves of [false, true]) {
+    const dos = [{ ...VENTA, nombre_comprador: 'Comprador antiguo', ...vieja }, { ...VENTA, ...nueva }], s = conVendido({ ventas: alReves ? dos.reverse() : dos }), { p } = await enFicha(s);
+    await pedirDevolver(p);
+    exigir(ventanaDe(p).includes('Compradora Prueba') && ventanaDe(p).includes('otra venta registrada'), 'no enseña la actual o no avisa de la otra');
+    await confirmarDevolver(p); devuelto(s, p, [vieja.id]);
+  }
+});
+await prueba('Devolver: la venta o el coche cambian desde otro sitio → no toca nada', async () => {
+  for (const cambio of [s => s.t.ventas.push({ id: 50, ...VENTA, created_at: '2026-04-01T10:00:00Z' }), s => { s.t.vehiculos[0].estado = 'reservado'; }]) {
+    const s = conVendido(), { p } = await enFicha(s);
+    await pedirDevolver(p); cambio(s); const antes = JSON.stringify(s.t); await confirmarDevolver(p);
+    exigir(JSON.stringify(s.t) === antes && ventanaDe(p).includes('No se ha tocado nada') && !pendienteDe(p), 'ha seguido');
+  }
+});
+await prueba('Devolver: si no se puede comprobar la venta o sus archivos, no deja confirmar', async () => {
+  for (const paso of ['ventas.cargar', 'foto.listar', 'vehiculos.select']) {
+    const s = conVendido(), { p } = await enFicha(s);
+    s.vigilar({ nombres: [paso] }); await pedirDevolver(p); await confirmarDevolver(p);
+    exigir(!s.pasos.includes('vehiculos.update') && ventanaDe(p).includes('No se ha tocado nada'), `sigue sin saberlo (${paso})`);
+    s.vigilar(null); await confirmarDevolver(p); exigir(s.t.vehiculos[0].estado === 'vendido', 'reintentar confirma sin enseñar la venta');
+    await confirmarDevolver(p); devuelto(s, p);
+  }
+});
+await prueba('Devolver: con archivos adjuntos avisa, los enlaza y no borra ninguno', async () => {
+  const s = conVendido({ adjuntos: ['ventas/7/contrato firmado.pdf', 'ventas/7/dni.jpg', 'ventas/7/.vacio', 'ventas/70/otro.pdf'] }), { p } = await enFicha(s), antes = [...s.archivos];
+  await pedirDevolver(p); const w = ventanaDe(p);
+  exigir(w.includes('Tiene 2 archivos adjuntos. No se borran') && w.includes('contrato firmado.pdf</a>') && w.includes('dni.jpg</a>') && !w.includes('otro.pdf'), 'el aviso no es el previsto');
+  s.vigilar(null); await confirmarDevolver(p);
+  exigir(igual([...s.archivos], antes) && !s.pasos.includes('foto.borrar'), 'ha borrado archivos');
+  exigir(s.t.historial_estados[0].nota.includes('2 archivos adjuntos'), 'no queda anotado'); devuelto(s, p);
+});
+await prueba('Devolver: sin venta registrada, y archivado', async () => {
+  const s = conVendido({ ventas: [], archivado: true }), { p } = await enFicha(s);
+  exigir(!p.js(`recuadroVendido(coche('${V1}'))`).includes('Ver la venta'), 'enseña "Ver la venta"');
+  await pedirDevolver(p);
+  exigir(ventanaDe(p).includes('No tiene ninguna venta registrada') && ventanaDe(p).includes('deja de estar archivado'), 'no lo explica');
+  s.vigilar(null); await confirmarDevolver(p); exigir(!s.pasos.includes('ventas.delete'), 'intenta quitar una venta'); devuelto(s, p);
+});
+await prueba('Devolver dos veces el mismo coche sin venta registrada → quedan las dos anotaciones', async () => {
+  const s = conVendido({ ventas: [] }), { p } = await enFicha(s);
+  for (const n of [1, 2]) {
+    s.t.vehiculos[0].estado = 'vendido'; await p.js('actualizarAlVolver()'); await p.reposo();
+    await pedirDevolver(p); await confirmarDevolver(p);
+    exigir(s.t.vehiculos[0].estado === 'en_preparacion' && s.t.historial_estados.length === n, `anotaciones: ${s.t.historial_estados.length}`);
+  }
+});
+await prueba('Vendido en ordenador: no cambia de estado por ningún otro camino', async () => {
+  const s = conVendido(), { p } = await enFicha(s); s.vigilar(null);
+  p.js(`changeStatus('${V1}','disponible')`); await p.reposo();
+  p.js(`showEdit('${V1}')`); await p.reposo();
+  exigir(!p.els.app.innerHTML.includes('<option value="disponible"') && p.els.app.innerHTML.includes('Devolver al stock'), 'el formulario deja elegir otro estado');
+  p.campos = fichaCoche({ status: 'disponible' }); await p.js('saveVehicle()'); await p.reposo();
+  exigir(s.t.vehiculos[0].estado === 'vendido' && !s.pasos.includes('vehiculos.update'), 'ha cambiado');
+  p.campos = fichaCoche({ saleRealPrice: '7700' }); await p.js('saveVehicle()'); await p.reposo();
+  exigir(s.t.vehiculos[0].estado === 'vendido' && s.t.vehiculos[0].precio_venta_final === 7700, 'no deja editar lo demás');
+});
+await prueba('Vendido en ordenador: la ficha conserva precio final, objetivo, días, comprador y venta', async () => {
+  const s = conVendido(), { p } = await enFicha(s), h = p.js(`hojaPrincipal(coche('${V1}'))`);
+  for (const t of ['7.800 €', 'Precio objetivo: 8.000 €', 'Vendido en 64 días', 'a Compradora Prueba.', 'Ganaste', 'Ver la venta', 'Devolver al stock', 'Archivar', 'En tu web']) exigir(h.includes(t), `falta "${t}"`);
+  for (const t of ['Anuncio para portales', 'Cambiar precio', 'aria-label="Estado"', '>Vender<']) exigir(!h.includes(t), `sobra "${t}"`);
+  p.js(`verVenta('${V1}')`); await p.reposo();
+  exigir(p.js('S.homeTab') === 'ventas' && p.els.homeContent.innerHTML.includes('Compradora Prueba') && !p.els.homeContent.innerHTML.includes('De otro coche'), 'no abre su venta');
+});
+
+console.log('\n── Anuncio y web ──');
+// Esta pantalla no dibuja el panel, que es quien pide las visitas al abrir un coche: se piden a mano.
+const abrirConVisitas = (p, id) => p.js(`showDetail('${id}'); pedirWeb('${id}')`);
+const PRIVADO = { matricula: 'PRIV-MATRICULA', bastidor: 'PRIV-BASTIDOR', notas: 'PRIV-NOTAS', proveedor: 'PRIV-PROVEEDOR', precio_compra: 4321, origen: 'PRIV-ORIGEN', color: 'PRIV-COLOR' };
+const NEGOCIO = { businessName: 'Autos Prueba', address: 'Calle Uno 1', phone: '600 00 00 00', whatsapp: '+34600000000', catalogUrl: 'https://web.test/' };
+const PUBLICO = { marca: 'Mercedes-Benz', modelo: 'Vito 119', anio: 2021, kilometraje: 98000, combustible: 'Diésel', precio_venta: 22500, factura_con_iva: true, descripcion: 'Furgoneta revisada.\n\n\nDos llaves.' };
+async function conAnuncio(cambios = {}, config = {}) {
+  const s = conDosCoches(); Object.assign(s.t.vehiculos[0], PRIVADO, PUBLICO, cambios);
+  s.t.gastos[0].concepto = 'PRIV-GASTO'; s.t.gastos[0].importe = 1357;
+  const p = await Panel.abrir(s, undefined, { config: { ...NEGOCIO, ...config } });
+  p.js(`Object.assign(coche('${V1}'),{ivaChecked:${cambios.iva !== false}}); showDetail('${V1}')`); await p.reposo();
+  return { s, p, texto: () => p.js(`textoAnuncio(coche('${V1}'))`) };
+}
+const COMPLETO = 'Mercedes-Benz Vito 119\n\nAño 2021, 98.000 km, diésel.\nPrecio: 22.500 € + IVA.\n\nFurgoneta revisada.\n\nDos llaves.\n\nAutos Prueba, Calle Uno 1\nTeléfono y WhatsApp: 600 00 00 00';
+await prueba('Anuncio: completo', async () => { const { texto } = await conAnuncio(); exigir(texto() === COMPLETO, JSON.stringify(texto())); });
+await prueba('Anuncio: con cualquier combinación de datos que faltan, sin líneas vacías de más, "undefined" ni datos privados', async () => {
+  const { p } = await conAnuncio(), campos = ['year', 'km', 'combustible', 'salePrice', 'descripcion', 'brand', 'model'], neg = ['businessName', 'address', 'phone', 'whatsapp'];
+  let vistos = 0;
+  for (const vacio of ['null', 'undefined', "''", "'  '"]) for (let n = 0; n < 1 << 11; n++) {
+    const quitar = (xs, d) => xs.filter((_, i) => n & (1 << (i + d))).map(x => `${x}:${vacio}`).join();
+    const t = p.js(`{const v=coche('${V1}'),c={...CLIENT_CONFIG}; Object.assign(CLIENT_CONFIG,{${quitar(neg, 7)}}); const t=textoAnuncio({...v,${quitar(campos, 0)}}); Object.assign(CLIENT_CONFIG,c); t}`);
+    exigir(!/undefined|null|NaN|PRIV|4\.?321|1\.?357|\n{3}|^\s|\s$|, *[,.\n]|, *$|: *\n|: *$/.test(t), JSON.stringify(t)); vistos++;
+  }
+  exigir(vistos === 8192, 'no se han mirado todas');
+});
+await prueba('Anuncio: sin IVA, con céntimos y con teléfono y WhatsApp distintos', async () => {
+  const { texto } = await conAnuncio({ iva: false, precio_venta: 8999.5 }, { whatsapp: '611 11 11 11' });
+  exigir(texto().includes('Precio: 8.999,50 €.') && !texto().includes('IVA'), 'el precio');
+  exigir(texto().endsWith('Teléfono: 600 00 00 00\nWhatsApp: 611 11 11 11'), 'los teléfonos');
+});
+await prueba('Anuncio: lo retocado es de cada coche, se puede volver al original y avisa si cambia la ficha', async () => {
+  const { s, p, texto } = await conAnuncio(), hoja = () => p.js(`hojaAnuncio(coche('${V1}'))`), escribe = t => p.js(`escribirAnuncio({dataset:{id:'${V1}'},value:${JSON.stringify(t)}})`);
+  s.vigilar(null); exigir(!hoja().includes('Volver al texto original'), 'sale sin haber retocado');
+  escribe('Mi texto'); p.js(`showDetail('${V9}')`); await p.reposo();
+  exigir(!p.js(`anuncioDe(coche('${V9}'))`).includes('Mi texto') && p.js(`anuncioDe(coche('${V1}'))`) === 'Mi texto', 'se pierde o pasa a otro coche');
+  await p.volver(); exigir(p.js(`anuncioDe(coche('${V1}'))`) === 'Mi texto', 'se pierde al actualizar');
+  p.js(`Object.assign(coche('${V1}'),{ivaChecked:true})`);
+  exigir(hoja().includes('Volver al texto original'), 'no deja volver');
+  p.js(`coche('${V1}').salePrice=21000`); exigir(hoja().includes('han cambiado'), 'no avisa del cambio');
+  p.js(`volverAlAnuncio('${V1}')`); exigir(p.js(`anuncioDe(coche('${V1}'))`) === texto() && texto().includes('21.000'), 'no vuelve al original');
+  exigir(!s.pasos.some(x => /insert|upsert|update|delete/.test(x)), 'lo guarda en la base');
+});
+await prueba('Anuncio: copiar, y si el navegador no deja, selecciona el texto y lo dice', async () => {
+  const { p } = await conAnuncio(); let copiado = '';
+  p.ctx.navigator.clipboard = { writeText: async t => { copiado = t; } };
+  await p.js(`copiarAnuncio('${V1}')`); exigir(copiado === COMPLETO && p.avisos.includes('Texto copiado'), 'no copia');
+  let elegido = false; p.ctx.document.querySelector = q => (q.includes('fi-anuncio') ? { focus() {}, select() { elegido = true; } } : null);
+  p.ctx.navigator.clipboard = undefined; await p.js(`copiarAnuncio('${V1}')`);
+  exigir(elegido && p.avisos.some(a => a.includes('no deja copiar')), 'no lo selecciona o no lo dice');
+});
+await prueba('Anuncio: fotos en orden y con su nombre; si fallan dos, dice cuáles y sigue; doble clic no repite', async () => {
+  const { p } = await conAnuncio({ fotos: ['u1', 'u2', 'u3', 'u4'].map(x => URL_BASE + x) }), bajadas = [];
+  p.ctx.AbortController = AbortController; p.ctx.URL = { createObjectURL: () => 'blob:', revokeObjectURL() {} };
+  p.ctx.fetch = async u => { if (/u[24]$/.test(u)) throw new Error('sin red'); return { ok: true, blob: async () => ({ type: 'image/jpeg' }) }; };
+  p.ctx.document.createElement = () => Object.assign(new Elemento(), { click() { bajadas.push(this.download); } });
+  p.js("_seccion='anuncio'");
+  p.js(`descargarFotos('${V1}'); descargarFotos('${V1}')`); for (let i = 0; i < 5; i++) await p.reposo();
+  exigir(igual(bajadas, ['01-mercedes-benz-vito-119.jpg', '03-mercedes-benz-vito-119.jpg']), bajadas.join(', '));
+  exigir(p.js(`hojaAnuncio(coche('${V1}'))`).includes('No se han podido descargar las fotos 2 y 4. El resto sí.'), 'no dice cuáles');
+});
+const eventosDe = (id, xs) => xs.flatMap(([tipo, dias, n]) => Array.from({ length: n }, () => ({ tipo, vehiculo_id: id, timestamp: new Date(Date.now() - dias * DIA).toISOString() })));
+await prueba('En tu web: los mismos números que la ficha antigua', async () => {
+  for (const xs of [[['vista', 1, 9], ['clic_llamar', 2, 1], ['clic_whatsapp', 9, 1], ['vista', 100, 3]], [['clic_llamar', 1, 2]], [['vista', 1, 1234], ['clic_whatsapp', 1, 7]], []]) {
+    const s = conDosCoches(); s.t.eventos_catalogo.push(...eventosDe(V1, xs), ...eventosDe(V9, [['vista', 1, 77]]));
+    const { p } = await enFicha(s); abrirConVisitas(p, V1); await p.reposo();
+    const d = p.js(`_web['${V1}'].datos`), nueva = p.js(`hojaWeb(coche('${V1}'))`), b = await panelEn(q => q.js(`showDetail('${V1}')`), s, { ancho: 1000 });
+    b.p.js(`loadDetailWebStats('${V1}')`); await b.p.reposo();
+    const vieja = Object.values(b.p.els).map(e => e.innerHTML).find(h => typeof h === 'string' && h.includes('Rendimiento web') && !h.includes('id="app"')) || '';
+    const cifras = h => (h.replace(/<svg[\s\S]*?<\/svg>/g, '').match(/>\s*[\d.,]+\s*%?\s*</g) || []).map(x => x.replace(/[<>\s.]/g, ''));
+    if (!xs.length) { exigir(nueva.includes('Todavía no hay visitas'), 'sin datos no lo dice'); continue; }
+    exigir(vieja.includes(`${d.calls} llamadas · ${d.wa} WA`) && nueva.includes(`${d.calls} por llamada y ${d.wa} por WhatsApp`), 'llamadas y WhatsApp');
+    for (const n of [d.vistas, d.contactos]) exigir(cifras(vieja).includes(String(n)), `la ficha antigua no enseña ${n}: ${cifras(vieja)}`);
+    exigir(cifras(vieja).includes(d.tasa + '%') && nueva.includes(d.tasa + ' %'), `conversión ${d.tasa}`);
+    exigir(d.vistas === xs.filter(x => x[0] === 'vista').reduce((a, x) => a + x[2], 0) && d.weekData.length === 8, 'las cuentas');
+  }
+});
+await prueba('En tu web: respuesta que llega tarde tras cambiar de coche → cada uno enseña lo suyo', async () => {
+  const s = conDosCoches(); s.t.eventos_catalogo.push(...eventosDe(V1, [['vista', 1, 9]]), ...eventosDe(V9, [['vista', 1, 1]]));
+  const p = await Panel.abrir(s), soltar = s.retener('eventos_catalogo.select');
+  abrirConVisitas(p, V1); await p.reposo(); s.freno = null; abrirConVisitas(p, V9); await p.reposo();
+  const antes = p.js(`hojaPrincipal(coche('${V9}'))`); soltar(); await p.reposo();
+  exigir(antes.includes('1 vista<') && p.js(`hojaPrincipal(cocheAbierto())`) === antes, 'enseña visitas de otro coche');
+  exigir(p.js(`hojaPrincipal(coche('${V1}'))`).includes('9 vistas'), 'pierde las del primero');
+});
+await prueba('En tu web: cargando, error y reintentar', async () => {
+  const s = conDosCoches(); s.t.eventos_catalogo.push(...eventosDe(V1, [['vista', 1, 9]]));
+  const p = await Panel.abrir(s), hoja = () => p.js(`hojaWeb(coche('${V1}'))`);
+  s.vigilar({ nombres: ['eventos_catalogo.select'] }); abrirConVisitas(p, V1);
+  exigir(hoja().includes('Cargando visitas'), 'no dice que carga'); await p.reposo();
+  exigir(hoja().includes('Reintentar') && !p.js(`hojaPrincipal(coche('${V1}'))`).includes('0 vistas'), 'el error no se dice o parece un cero');
+  s.vigilar(null); p.js(`reintentarWeb('${V1}')`); await p.reposo(); exigir(hoja().includes('>9<'), 'no reintenta');
+});
+await prueba('En tu web: enlaces, y desactivados con su motivo', async () => {
+  const { p } = await conAnuncio(), hoja = c => p.js(`hojaWeb({...coche('${V1}'),${c}})`), h = hoja('');
+  exigir(h.includes('https://wa.me/?text=' + encodeURIComponent(`Mercedes-Benz Vito 119, 22.500 € + IVA\nhttps://web.test/?vehiculo=${V1}`)), 'el mensaje');
+  exigir(h.includes(`href="https://web.test/?vehiculo=${V1}"`) && !h.includes('disabled'), 'el enlace');
+  for (const [c, t] of [['publicado:false', 'No está publicado'], ['archivado:true', 'Está archivado'], ["status:'vendido'", 'Está vendido']]) exigir(hoja(c).split('disabled').length === 3 && !hoja(c).includes('wa.me') && hoja(c).includes(t), c);
 });
 
 const mal = resultados.filter(r => !r.ok).length;
