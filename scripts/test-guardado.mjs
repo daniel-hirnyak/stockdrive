@@ -235,6 +235,16 @@ const listaGastos = (s, vid) => s.t.gastos.filter(g => g.vehiculo_id === vid).ma
 const incluye = (lista, parte) => { const l = [...lista]; return parte.every(x => { const i = l.indexOf(x); if (i < 0) return false; l.splice(i, 1); return true; }); };
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ventanaDe = p => p.body.hijos.filter(h => h.id === 'delNueva').at(-1)?.querySelector('.dlg').innerHTML || '';
+const pulsarVentana = (p, boton) => p.body.hijos.filter(h => h.id === 'delNueva').at(-1).querySelector('.dlg').querySelector(boton).onclick();
+// Los campos del formulario tal y como salen dibujados, con lo que de verdad pone en cada uno.
+const sinEsc = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+function leerCampos(p) {
+  const h = p.els.app.innerHTML, c = {};
+  for (const [t] of h.matchAll(/<input [^>]*name="[^"]+"[^>]*>/g)) c[/name="([^"]+)"/.exec(t)[1]] = sinEsc(/ value="([^"]*)"/.exec(t)[1]);
+  for (const [, n, d] of h.matchAll(/<textarea [^>]*name="([^"]+)"[^>]*>\n?([\s\S]*?)<\/textarea>/g)) c[n] = sinEsc(d);
+  for (const [, n, d] of h.matchAll(/<select [^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) c[n] = sinEsc((/value="([^"]*)" selected/.exec(d) || /value="([^"]*)"/.exec(d))[1]);
+  return c;
+}
 const exigir = (cond, texto) => { if (!cond) throw new Error(texto); };
 const fotosEnteras = s => s.t.vehiculos.every(v => (v.fotos || []).every(f => typeof f === 'string' && s.archivos.has(f.replace(URL_BASE, ''))));
 
@@ -467,19 +477,12 @@ await prueba('Catálogo: no se puede publicar un vendido desde el detalle, pero 
 await prueba('Catálogo: no se puede publicar un vendido desde el formulario de edición', async () => {
   const { p } = await panelConVendido(true);
   p.js(`showEdit('${V1}')`); await p.reposo();
-  exigir(/id="pubHidden" value="false"/.test(p.els.app.innerHTML), 'el interruptor sale encendido');
-  let estado = 'vendido';
-  p.ctx.document.querySelector = q => (q === '[name="status"]' ? { value: estado } : null);
-  p.els.pubCheck = Object.assign(new Elemento(), { checked: true }); p.els.pubHidden = new Elemento();
-  p.js('refreshPubDisplay()');
-  exigir(p.els.pubCheck.checked === false && p.els.pubHidden.value === 'false', 'el interruptor no queda apagado');
-  exigir(p.avisa('está vendido'), 'no avisa');
-  estado = 'disponible'; p.els.pubCheck.checked = true;
-  p.js('refreshPubDisplay()');
-  exigir(p.els.pubHidden.value === 'true', 'no deja publicar uno que ya no está vendido');
-  estado = 'vendido';
-  p.js("updateSoldFields('vendido')");
-  exigir(p.els.pubCheck.checked === false && p.els.pubHidden.value === 'false', 'al volver a vendido sigue encendido');
+  const f = p.els.app.innerHTML;
+  exigir(leerCampos(p).publicado === 'false' && leerCampos(p).status === 'vendido', 'se abre como publicado o sin estar vendido');
+  exigir(f.includes('Vendido') && f.includes('Devolver al stock'), 'no se enseña como vendido');
+  exigir(!f.includes('Publicar en tu web') && !f.includes("ponerCampo('status'"), 'ofrece publicarlo o cambiar de estado');
+  p.js(`acabarFormulario(); coche('${V1}').status='disponible'; showEdit('${V1}')`); await p.reposo();
+  exigir(p.els.app.innerHTML.includes('Publicar en tu web') && p.els.app.innerHTML.includes("ponerCampo('status','reservado')"), 'no deja publicar uno que ya no está vendido');
 });
 await prueba('Catálogo: un vendido que vuelve a otro estado no se publica solo y avisa', async () => {
   for (const publicado of [false, true]) {
@@ -1338,12 +1341,15 @@ await prueba('Atrás: mientras se guarda no se cierra nada ni se pierde el paso'
   await q.atras(); cuadra(q, 'hoja>venta'); suelta(); await q.reposo(); cuadra(q, 'contrato');
 });
 await prueba('Atrás en el formulario: como Cancelar, y pregunta solo si hay algo escrito', async () => {
-  const { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), conDosCoches(), { ancho: 390 }); let preguntas = 0, dice = false;
-  p.ctx.confirm = () => { preguntas++; return dice; };
+  const { p } = await panelEn(q => q.js(`setHomeTab('stock'); showDetail('${V1}')`), conDosCoches(), { ancho: 390 });
+  const preguntas = () => p.body.hijos.filter(h => h.id === 'delNueva').length;
   p.campos = { brand: 'Seat' }; p.js(`showEdit('${V1}')`); await p.reposo(); cuadra(p, 'ficha>formulario');
-  p.campos = { brand: 'Seat León' }; await p.atras(); cuadra(p, 'ficha>formulario'); exigir(preguntas === 1 && p.js('S.view') === 'form', 'sale sin preguntar o sin permiso');
-  dice = true; await p.atras(); cuadra(p, 'ficha'); exigir(preguntas === 2 && p.js('S.detailId') === V1, 'no vuelve a su ficha');
-  p.js(`showEdit('${V1}')`); await p.reposo(); await p.atras(); cuadra(p, 'ficha'); exigir(preguntas === 2, 'pregunta sin haber escrito nada');
+  p.campos = { brand: 'Seat León' }; await p.atras(); conVentana(p); await p.reposo(); cuadra(p, 'ficha>formulario>ventana');
+  exigir(preguntas() === 1 && ventanaDe(p).includes('¿Salir sin guardar?') && p.js('S.view') === 'form', 'sale sin preguntar');
+  await p.atras(); p.presentes.delNueva = null; await p.reposo(); cuadra(p, 'ficha>formulario'); // Atrás en la pregunta es "Seguir aquí"
+  await p.atras(); conVentana(p); await p.reposo(); pulsarVentana(p, '.fi-si'); p.presentes.delNueva = null; await p.reposo();
+  cuadra(p, 'ficha'); exigir(preguntas() === 2 && p.js('S.detailId') === V1, 'no vuelve a su ficha');
+  p.js(`showEdit('${V1}')`); await p.reposo(); await p.atras(); cuadra(p, 'ficha'); exigir(preguntas() === 2, 'pregunta sin haber escrito nada');
   await p.atras(); cuadra(p, '');
 });
 await prueba('Atrás: al recargar se limpian los pasos viejos, y con Adelante no se abre nada', async () => {
@@ -1431,6 +1437,198 @@ await prueba('WhatsApp y Abrir en tu web: enlaces que se abren con el propio toq
 await prueba('Reloj del iPhone: letras oscuras sobre blanco hasta 1100 px, y el azul de siempre en ordenador', async () => {
   exigir(/apple-mobile-web-app-status-bar-style" content="default"/.test(html), 'el modo del reloj');
   const temas = html.match(/<meta name="theme-color"[^>]+>/g); exigir(temas.length === 2 && /#FFFFFF" media="\(max-width: 1100px\)"/.test(temas[0]) && /#1E3A8A">/.test(temas[1]), 'el color de la franja');
+});
+
+console.log('\n── Añadir y editar ──');
+const RELLENO = { id: V1, marca: 'Citroën', modelo: 'Berlingo "XL" <2>', matricula: '1234BCD', anio: 2020, kilometraje: 123456, color: 'Blanco', bastidor: 'VF7ABC', proveedor: "Talleres D'Or & Cía", origen: 'Importación',
+  fecha_entrada: '2026-01-10', precio_compra: 8500.35, precio_venta: 11499.99, precio_venta_final: null, fecha_venta: null, estado: 'reservado', publicado: true, notas: 'Una\r\n\r\ncon  espacios', combustible: 'Gasoil', cambio: 'Secuencial',
+  potencia_cv: 130, motor: '1.5 BlueHDi', puertas: 6, plazas: 7, descripcion: 'Línea 1\nLínea 2 <b>&amp;</b>', etiqueta_dgt: 'C', precio_mas_iva: true, forma_pago_compra: 'mixto', importe_transferencia_compra: 5000.105,
+  importe_efectivo_compra: 3500.25, compra_con_iva: true, destacado: true, archivado: false, created_at: '2026-01-10T10:00:00Z', updated_at: '2026-01-11T10:00:00Z' };
+const conCompleto = cambios => { const s = servidorConCoche(); s.t.vehiculos[0] = { ...clone(RELLENO), fotos: [URL_BASE + FOTO_A, URL_BASE + FOTO_B], ...cambios };
+  s.insertar('gastos', [{ vehiculo_id: V1, concepto: 'Ruedas "R16"', importe: 65.405, categoria: 'Otra cosa' }, { vehiculo_id: V1, concepto: 'Regalo', importe: 1200.5, categoria: 'Garantía' }]); return s; };
+const abrirForm = async (s, que = `showEdit('${V1}')`, op) => { const r = await panelEn(q => q.js("setHomeTab('stock')"), s, op); r.p.js(que); await r.p.reposo(); r.p.campos = leerCampos(r.p); r.p.js('_formulario=null; recordarFormulario()');
+  r.p.avisa = t => r.p.avisos.some(a => a.includes(t)); return r; };
+const guardarForm = async p => { await p.js('saveVehicle()'); await p.reposo(); };
+const NUEVO = { brand: 'Ford', model: 'Focus', year: '2021', purchasePrice: '9.000' };
+const fila = s => { const { updated_at, ...v } = s.t.vehiculos.find(v => v.id === V1); return v; };
+const losGastos = s => s.t.gastos.filter(g => g.vehiculo_id === V1).map(g => [g.concepto, g.importe, g.categoria]);
+
+await prueba('Coche con todo relleno: abrir y guardar sin tocar nada no cambia ni un dato', async () => {
+  for (const cambios of [{}, { estado: 'vendido', publicado: false, precio_venta_final: 11250.555, fecha_venta: '2026-03-15' }, { estado: 'en_preparacion', precio_compra: 0, precio_venta: 0, publicado: false, destacado: false }]) {
+    const s = conCompleto(cambios), antes = clone(fila(s)), gastos = losGastos(s), { p } = await abrirForm(s);
+    exigir(Object.keys(p.campos).length >= 27, `solo hay ${Object.keys(p.campos).length} campos`);
+    s.vigilar(null); await guardarForm(p); exigir(s.pasos.includes('vehiculos.update') && p.js('S.view') === 'home', 'no ha guardado: ' + p.js('_fError') + p.avisos);
+    const luego = fila(s); for (const k in antes) exigir(igual(antes[k], luego[k]), `${k}: ${JSON.stringify(antes[k])} → ${JSON.stringify(luego[k])}`);
+    exigir(igual(losGastos(s), gastos), `gastos: ${JSON.stringify(losGastos(s))}`);
+  }
+});
+await prueba('Cambiar un dato no toca los céntimos de los demás', async () => {
+  const s = conCompleto(), antes = clone(fila(s)), { p } = await abrirForm(s);
+  p.campos.color = 'Rojo'; p.campos.salePrice = '10.900,5'; await guardarForm(p);
+  exigir(igual(fila(s), { ...antes, color: 'Rojo', precio_venta: 10900.5 }), JSON.stringify(fila(s)));
+});
+await prueba('Importes: puntos mientras se escribe, sin que salte el cursor', async () => {
+  const { p } = await abrirForm(conDosCoches());
+  const pon = (t, c = t.length, o = {}) => { const r = p.js(`ponerPuntos(${JSON.stringify(t)},${c},${JSON.stringify(o)})`); return r.texto.slice(0, r.cursor) + '|' + r.texto.slice(r.cursor); };
+  const casos = [[['1250'], '1.250|'], [['1.2505'], '12.505|'], [['1.2950', 4], '12.9|50'], [['12.500,'], '12.500,|'], [['12.500,505'], '12.500,50|'], [['007'], '7|'], [[',5'], '0,5|'], [['12,3,4'], '12,34|'], [['abc'], '|'],
+    [['12.500.', 7, { tecla: '.' }], '12.500,|'], [['12500', 2, { antes: '12.500', accion: 'deleteContentBackward' }], '1|.500'], [['12500', 2, { antes: '12.500', accion: 'deleteContentForward' }], '1.2|00'],
+    [['12.500 €', 8, { accion: 'insertFromPaste' }], '12.500|'], [['12500.50', 8, { accion: 'insertFromPaste' }], '12.500,50|'], [['1,234.50', 8, { accion: 'insertFromPaste' }], '1.234,50|'],
+    [['98000', 5, { tipo: 'km' }], '98.000|'], [['98,5', 4, { tipo: 'km' }], '985|'], [['20219', 5, { tipo: 'cifras', caben: 4 }], '2021|']];
+  for (const [a, sale] of casos) exigir(pon(...a) === sale, `${JSON.stringify(a)} da ${pon(...a)} y debía dar ${sale}`);
+});
+await prueba('Importes: se leen puntos y céntimos, y un gasto que se deja igual conserva su importe', async () => {
+  const s = conCompleto(), { p } = await abrirForm(s), g = p.js('fExp.map(e=>e.id)');
+  const linea = (i, t) => p.js(`escribirLinea('${g[i]}','amount',${JSON.stringify(t)})`), i = p.js("fExp.findIndex(e=>e.concept.startsWith('Ruedas'))"), k = p.js("fExp.findIndex(e=>e.concept==='Regalo')");
+  const como = p.js(`textoGasto(fExp[${i}])`); linea(i, '9'); linea(i, como); linea(k, '1.250,75'); p.campos.purchasePrice = '9.100,50'; await guardarForm(p);
+  exigir(s.t.vehiculos[0].precio_compra === 9100.5, `compra ${s.t.vehiculos[0].precio_compra}`);
+  const de = n => s.t.gastos.find(x => x.concepto.startsWith(n)).importe; exigir(de('Ruedas') === 65.405 && de('Regalo') === 1250.75, `gastos ${de('Ruedas')} y ${de('Regalo')}`);
+});
+await prueba('Un importe que no se entiende no se guarda: se marca y se avisa', async () => {
+  const s = conCompleto(), { p } = await abrirForm(s); p.campos.salePrice = '12..5'; s.vigilar(null); await guardarForm(p);
+  exigir(!s.pasos.length && p.js('_fError').includes('precio de venta') && p.js("_fFalta.has('salePrice')"), 'lo guarda o no avisa');
+});
+await prueba('Falta de datos: dice cuáles, no guarda y en el móvil salta a su paso', async () => {
+  const casos = [[{ brand: '' }, 'Falta marca.', 1], [{ model: ' ' }, 'Falta modelo.', 1], [{ year: '' }, 'Falta año.', 1], [{ purchasePrice: '' }, 'Falta precio de compra.', 2], [{ purchasePrice: '0' }, 'Falta precio de compra.', 2],
+    [{ brand: '', model: '' }, 'Falta marca y modelo.', 1], [{ brand: '', model: '', year: '', purchasePrice: '' }, 'Falta marca, modelo, año y precio de compra.', 1]];
+  for (const [cambio, texto, paso] of casos) {
+    const s = conDosCoches(), { p } = await abrirForm(s, 'showAddForm()'); Object.assign(p.campos, NUEVO, cambio); p.js('_fPaso=3'); s.vigilar(null); await guardarForm(p);
+    exigir(p.js('_fError') === texto && !s.pasos.length && p.js('S.view') === 'form', `${texto} → ${p.js('_fError')}`);
+    if (ANCHO < 1101) exigir(p.js('_fPaso') === paso, `salta al paso ${p.js('_fPaso')}`);
+  }
+  const s = conDosCoches(), { p } = await abrirForm(s, 'showAddForm()'); Object.assign(p.campos, NUEVO); await guardarForm(p); exigir(s.t.vehiculos.length === 3, 'con todo puesto no guarda');
+});
+await prueba('Precio de compra: un coche antiguo sin él se deja guardar, pero no se puede borrar', async () => {
+  const s = conCompleto({ precio_compra: 0 }), { p } = await abrirForm(s); p.campos.color = 'Gris'; await guardarForm(p); exigir(s.t.vehiculos[0].color === 'Gris', 'no deja guardar');
+  const s2 = conCompleto(), { p: q } = await abrirForm(s2); q.campos.purchasePrice = ''; await guardarForm(q); exigir(s2.t.vehiculos[0].precio_compra === 8500.35 && q.js('_fError') === 'Falta precio de compra.', 'deja borrarlo');
+});
+await prueba('Editar un vendido: se cambian precio y fecha de venta, y sigue vendido y sin publicar', async () => {
+  const s = conCompleto({ estado: 'vendido', publicado: false, precio_venta_final: 11000, fecha_venta: '2026-03-15' }), { p } = await abrirForm(s);
+  exigir(p.campos.saleRealPrice === '11.000' && p.campos.saleDate === '2026-03-15', 'no enseña la venta'); p.campos.saleRealPrice = '10.750,5'; p.campos.saleDate = '2026-03-16'; await guardarForm(p);
+  const v = s.t.vehiculos[0]; exigir(v.precio_venta_final === 10750.5 && v.fecha_venta === '2026-03-16' && v.estado === 'vendido' && !v.publicado, JSON.stringify(v));
+  const sin = conCompleto({ estado: 'vendido', publicado: false, precio_venta_final: 11000, fecha_venta: null }), { p: q } = await abrirForm(sin); await guardarForm(q); exigir(sin.t.vehiculos[0].fecha_venta === null, 'se inventa la fecha de venta');
+  const { p: r } = await abrirForm(conDosCoches()); exigir(!('saleRealPrice' in r.campos), 'uno sin vender pide el precio real');
+});
+await prueba('Destacados: el sexto no entra, ni al encenderlo ni al guardar, y uno ya destacado se guarda', async () => {
+  const cinco = () => { const s = conCompleto({ destacado: false }); for (let i = 0; i < 5; i++) s.t.vehiculos.push({ ...clone(RELLENO), id: `33333333-3333-4333-8333-33333333333${i}`, fotos: [], destacado: true }); return s; };
+  const s = cinco(), { p } = await abrirForm(s); p.js("cambiarInter('destacado')"); exigir(p.js('_fv.destacado') === 'false' && p.avisa('Ya tienes 5'), 'deja encenderlo');
+  p.campos.destacado = 'true'; await guardarForm(p); exigir(!s.t.vehiculos[0].destacado && p.js('S.view') === 'form', 'guarda el sexto');
+  const s2 = cinco(); s2.t.vehiculos[0].destacado = true; s2.t.vehiculos.pop(); const { p: q } = await abrirForm(s2); q.campos.color = 'Gris'; await guardarForm(q); exigir(s2.t.vehiculos[0].destacado && s2.t.vehiculos[0].color === 'Gris', 'no guarda uno ya destacado');
+  const s3 = cinco(); s3.t.vehiculos.pop(); const { p: r } = await abrirForm(s3); r.js("cambiarInter('destacado')"); exigir(r.js('_fv.destacado') === 'true', 'no deja el quinto'); r.campos.destacado = 'true'; await guardarForm(r); exigir(s3.t.vehiculos[0].destacado === true, 'no guarda el quinto');
+});
+await prueba('Gasto con concepto y sin importe: pregunta, y solo guarda si se acepta', async () => {
+  const s = conCompleto(), { p } = await abrirForm(s); p.js("fExp=[{id:'x',concept:'ITV',amount:'',categoria:''}]"); s.vigilar(null); await guardarForm(p); conVentana(p);
+  exigir(ventanaDe(p).includes('sin importe') && !s.pasos.length, 'no pregunta'); pulsarVentana(p, '.fi-si'); p.presentes.delNueva = null; await p.reposo(); exigir(igual(losGastos(s), [['ITV', 0, null]]), JSON.stringify(losGastos(s)));
+});
+await prueba('Salir sin guardar: pregunta en todas las salidas si hay cambios, y si no sale sin más', async () => {
+  const salidas = { Cancelar: 'salirDelFormulario()', 'el menú': "alSalir(()=>setHomeTab('ventas'))", 'Añadir vehículo': 'alSalir(showAddForm)', 'Registrar venta': 'alSalir(()=>desdeLaLista(()=>openSoldModal(null)))', 'Cerrar sesión': 'alSalir(()=>desdeLaLista(handleLogout))' };
+  for (const [n, c] of Object.entries(salidas)) {
+    const s = conDosCoches(), { p } = await abrirForm(s), id = p.js('fNewId'), sigue = () => p.js('S.view') === 'form' && p.js('fNewId') === id;
+    p.campos.color = 'Verde'; p.js(c); await p.reposo(); conVentana(p); exigir(ventanaDe(p).includes('¿Salir sin guardar?') && sigue(), `${n}: sale sin preguntar`);
+    pulsarVentana(p, '.sd-btn-sua'); p.presentes.delNueva = null; await p.reposo(); exigir(sigue() && p.campos.color === 'Verde', `${n}: "Seguir aquí" no sigue`);
+    p.js(c); await p.reposo(); conVentana(p); pulsarVentana(p, '.fi-si'); p.presentes.delNueva = null; await p.reposo(); exigir(!sigue(), `${n}: no sale`);
+    const { p: q } = await abrirForm(conDosCoches()), id2 = q.js('fNewId'); q.js(c); await q.reposo(); exigir(!ventanaDe(q).includes('Salir sin guardar') && !(q.js('S.view') === 'form' && q.js('fNewId') === id2), `${n}: pregunta sin cambios`);
+    exigir(igual(s.t.vehiculos, conDosCoches().t.vehiculos), `${n}: cambia la base`);
+  }
+  const menu = html.slice(html.indexOf('id="appSidebar"'), html.indexOf('id="mobileHeader"')); for (const t of ["setHomeTab('metricas')", "setHomeTab('stock')", "setHomeTab('ventas')", "setHomeTab('web')", 'showAddForm', 'openSoldModal(null)', 'handleLogout']) exigir(new RegExp('onclick="alSalir\\([^"]*' + t.replace(/[()]/g, '\\$&')).test(menu), `el botón de ${t} no pregunta`);
+  const { p } = await abrirForm(conDosCoches()); let avisa = 0; const cerrar = () => p.deVentana.beforeunload.forEach(f => f({ preventDefault: () => avisa++ })); cerrar(); exigir(!avisa, 'cerrar la pestaña pregunta sin cambios'); p.campos.color = 'Verde'; cerrar(); exigir(avisa === 1, 'cerrar la pestaña no pregunta');
+});
+await prueba('Mientras se guarda no se puede salir del formulario', async () => {
+  const s = conDosCoches(), { p } = await abrirForm(s); p.campos.color = 'Verde'; const soltar = s.retener('vehiculos.update'), g = p.js('saveVehicle()'); await p.reposo(); p.js('salirDelFormulario()'); await p.reposo();
+  exigir(p.js('S.view') === 'form' && !ventanaDe(p).includes('Salir'), 'deja salir'); soltar(); await g; await p.reposo(); exigir(s.t.vehiculos[0].color === 'Verde', 'no guarda');
+});
+// Fotos: se suben al elegirlas.
+const conFotos = async (s, que) => { const r = await abrirForm(s, que); r.p.js(`compressImage = async a => { if (a.malo) throw new Error('no'); return '${PIXEL}'; }`); r.elegir = (...xs) => r.p.js(`elegirFotos({files:${JSON.stringify(xs.map(n => ({ name: n, malo: n.includes('mala') })))}})`); return r; };
+const sueltas = s => [...s.archivos].filter(a => a !== FOTO_A && a !== FOTO_B);
+await prueba('Fotos: se suben al elegirlas, en su orden, y al guardar no se suben otra vez', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s); s.vigilar(null); elegir('1.jpg', '2.jpg', '3.jpg'); await p.reposo();
+  exigir(p.js("fPhotos.every(f=>typeof f==='string')") && p.js('fPhotos.length') === 5, 'no se han subido'); exigir(igual(p.js('[..._sub.rutas.keys()].sort()'), [...p.js('fPhotos.slice(2)')].sort()), 'no son las suyas');
+  await guardarForm(p); exigir(s.pasos.filter(x => x === 'foto.subir').length === 3 && s.t.vehiculos[0].fotos.length === 5 && fotosEnteras(s), 'fotos mal guardadas'); exigir(sueltas(s).length === 3, 'borra las guardadas');
+});
+await prueba('Fotos: si una falla se reintenta al guardar, y si una no se lee se avisa y las demás siguen', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s); s.vigilar({ en: 0, modo: 'fallo suelto' }); elegir('1.jpg', 'IMG_mala.HEIC', '3.jpg'); await p.reposo();
+  exigir(p.avisa('No se puede leer IMG_mala.HEIC. Pásala a JPG'), 'no avisa de la HEIC'); exigir(p.js('fPhotos.length') === 4 && p.js("fPhotos.filter(f=>f.falla).length") === 1, 'no queda la que falló'); s.vigilar(null); await guardarForm(p);
+  exigir(s.t.vehiculos[0].fotos.length === 4 && fotosEnteras(s), 'no la ha reintentado');
+});
+await prueba('Fotos: guardar mientras suben espera a que lleguen', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s), soltar = s.retener('foto.subir'); s.vigilar(null); elegir('1.jpg', '2.jpg'); await p.reposo(); const g = p.js('saveVehicle()'); await p.reposo();
+  exigir(!s.pasos.includes('vehiculos.update'), 'guarda antes de tiempo'); soltar(); await g; await p.reposo(); exigir(s.t.vehiculos[0].fotos.length === 4 && fotosEnteras(s) && s.pasos.filter(x => x === 'foto.subir').length === 2, 'faltan o se repiten');
+});
+await prueba('Fotos: quitar una que está subiendo no deja archivo suelto al guardar', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s), soltar = s.retener('foto.subir'); elegir('1.jpg'); await p.reposo(); p.js('removePhoto(2)'); soltar(); await p.reposo(); await guardarForm(p);
+  exigir(s.t.vehiculos[0].fotos.length === 2 && !sueltas(s).length && fotosEnteras(s), `quedan ${sueltas(s).length}`);
+});
+await prueba('Fotos: al salir sin guardar se borran solo las subidas ahí; si se intentó guardar, ninguna', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s); elegir('1.jpg', '2.jpg'); await p.reposo(); p.js('removePhoto(0)'); exigir(sueltas(s).length === 2, 'no han subido'); p.js('acabarFormulario(); showDash()'); await p.reposo();
+  exigir(!sueltas(s).length && s.archivos.has(FOTO_A) && s.archivos.has(FOTO_B), 'borra de más o de menos');
+  const s2 = conDosCoches(), { p: q, elegir: e2 } = await conFotos(s2); e2('1.jpg'); await q.reposo(); s2.vigilar({ en: 0, modo: 'corte' }); await guardarForm(q); s2.vigilar(null); exigir(q.js('S.view') === 'form' && q.js('fPhotos.length') === 3, 'pierde lo escrito'); q.js('acabarFormulario(); showDash()'); await q.reposo();
+  exigir(sueltas(s2).length === 1, 'borra una foto que el coche puede estar usando');
+  const s3 = conDosCoches(), { p: r, elegir: e3 } = await conFotos(s3), soltar = s3.retener('foto.subir'); e3('1.jpg'); await r.reposo(); r.js('acabarFormulario(); showDash()'); soltar(); await r.reposo(); exigir(!sueltas(s3).length, 'la que estaba subiendo se queda suelta');
+});
+await prueba('Fotos: al ordenarlas, la primera es la principal y así se guardan', async () => {
+  const s = conDosCoches(), { p } = await conFotos(s); p.js('moverFoto(1,0)'); await guardarForm(p); exigir(igual(s.t.vehiculos[0].fotos, [URL_BASE + FOTO_B, URL_BASE + FOTO_A]), 'orden incorrecto');
+});
+await prueba('Al cruzar los 1100 px se redibuja con lo escrito', async () => {
+  const { p } = await abrirForm(conDosCoches()); p.campos.color = 'Verde'; p.ctx.innerWidth = ANCHO > 1100 ? 390 : 1200; p.js('render()'); await p.reposo();
+  exigir(leerCampos(p).color === 'Verde' && p.js('hayCambios()') === true, 'pierde lo escrito'); exigir(p.els.app.innerHTML.includes('fo-panel') === (ANCHO > 1100), 'no cambia de forma');
+});
+
+console.log('\n── Borrador si la página se recarga ──');
+const AVISO = 'Hemos recuperado lo que estabas escribiendo', CLAVE = 'sd_borrador';
+const teclear = (p, n, t) => { p.campos[n] = t; p.js(`escribirFormulario({target:{name:'${n}',value:${JSON.stringify(t)},dataset:{},closest:()=>null}})`); };
+// La página se carga de cero con la misma pestaña: lo único que queda es lo guardado en ella y la base.
+const recargar = async (s, p) => { const q = await Panel.abrir(s, p.sesion); await q.reposo(); q.avisa = t => q.avisos.some(a => a.includes(t)); if (q.js('S.view') === 'form') q.campos = leerCampos(q);
+  q.js(`compressImage = async () => '${PIXEL}'`); q.elegir = (...xs) => q.js(`elegirFotos({files:${JSON.stringify(xs.map(n => ({ name: n })))}})`); return q; };
+await prueba('Borrador: al recargar a mitad de un alta vuelve todo, y se guarda un solo coche', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s, 'showAddForm()'); for (const [k, v] of Object.entries({ ...NUEVO, notes: 'Dos\nlíneas' })) teclear(p, k, v);
+  p.js("fExp=[{id:'x',concept:'ITV',amount:65.4,texto:'65,4',categoria:'Mantenimiento'}]; _fPaso=2"); elegir('1.jpg', '2.jpg'); await p.reposo(); const id = p.js('fNewId');
+  const q = await recargar(s, p); exigir(q.js('S.view') === 'form' && q.avisa(AVISO) && !q.avisa('subir'), 'no lo recupera o avisa mal');
+  exigir(q.campos.brand === 'Ford' && q.campos.purchasePrice === '9.000' && q.campos.notes === 'Dos\nlíneas' && q.js('_fPaso') === 2 && q.js('fPhotos.length') === 2 && q.js('fNewId') === id, 'falta algo');
+  await guardarForm(q); const f = s.t.vehiculos.filter(v => v.marca === 'Ford' && v.modelo === 'Focus' && v.anio === 2021); exigir(f.length === 1 && f[0].id === id && f[0].fotos.length === 2 && fotosEnteras(s) && igual(listaGastos(s, id), ['ITV:65.4']), 'mal guardado');
+  exigir(p.sesion.getItem(CLAVE) === null, 'el borrador sigue tras guardar'); const r = await recargar(s, q); exigir(r.js('S.view') === 'home', 'se abre otra vez');
+});
+await prueba('Borrador: el de una edición vuelve a su coche, sin tocar céntimos ni otros coches', async () => {
+  const s = conCompleto(), antes = clone(fila(s)), { p } = await abrirForm(s); teclear(p, 'color', 'Verde'); const q = await recargar(s, p);
+  exigir(q.js('S.editId') === V1 && q.campos.color === 'Verde' && !ventanaDe(q), 'no vuelve a su coche'); await guardarForm(q); exigir(igual(fila(s), { ...antes, color: 'Verde' }), JSON.stringify(fila(s)));
+  const s2 = conDosCoches(), { p: a } = await abrirForm(s2); teclear(a, 'color', 'Verde'); s2.t.vehiculos = s2.t.vehiculos.filter(v => v.id !== V1); const b = await recargar(s2, a); exigir(b.js('S.view') === 'home' && b.avisa('ya no existe') && !b.js("vehiclesCache.some(v=>v.color==='Verde')"), 'se aplica a otro coche');
+});
+await prueba('Borrador: se borra al salir sin guardar, al cerrar sesión y si no hay cambios; y no lo abre otro usuario', async () => {
+  const s = conDosCoches(), { p } = await abrirForm(s); exigir(p.sesion.getItem(CLAVE) === null, 'hay borrador sin escribir'); teclear(p, 'color', 'Verde'); exigir(p.sesion.getItem(CLAVE), 'no se guarda');
+  teclear(p, 'color', ''); exigir(p.sesion.getItem(CLAVE) === null, 'queda al deshacer los cambios'); teclear(p, 'color', 'Verde'); p.js('salirDelFormulario()'); conVentana(p); pulsarVentana(p, '.fi-si'); await p.reposo(); exigir(p.sesion.getItem(CLAVE) === null, 'queda al salir');
+  const { p: q } = await abrirForm(conDosCoches()); teclear(q, 'color', 'Verde'); q.srv.avisarSesion('SIGNED_OUT', null); exigir(q.sesion.getItem(CLAVE) === null, 'queda al cerrar sesión');
+  const s3 = conDosCoches(), { p: r } = await abrirForm(s3); teclear(r, 'color', 'Verde'); s3.sesion = { user: { id: 'otro' } }; const t = await recargar(s3, r); exigir(t.js('S.view') === 'home' && t.sesion.getItem(CLAVE) === null, 'lo abre otro usuario');
+});
+await prueba('Borrador: si el coche ha cambiado en la base, avisa y deja elegir', async () => {
+  const prepara = async () => { const s = conCompleto(), { p } = await abrirForm(s); teclear(p, 'color', 'Verde'); Object.assign(s.t.vehiculos[0], { precio_venta: 9999, updated_at: '2026-02-02T10:00:00Z' }); return [s, await recargar(s, p)]; };
+  const [s, q] = await prepara(); exigir(ventanaDe(q).includes('Este vehículo ha cambiado') && ventanaDe(q).includes('Seguir con lo mío'), 'no avisa'); conVentana(q); pulsarVentana(q, '.sd-btn-sua'); q.presentes.delNueva = null; await guardarForm(q);
+  exigir(s.t.vehiculos[0].color === 'Verde' && s.t.vehiculos[0].precio_venta === 9999, 'pisa el cambio de la base');
+  const [s2, r] = await prepara(); conVentana(r); pulsarVentana(r, '.fi-si'); r.presentes.delNueva = null; await r.reposo(); exigir(leerCampos(r).color === 'Blanco' && leerCampos(r).salePrice === '9.999' && r.sesion.getItem(CLAVE) === null && s2.t.vehiculos[0].color === 'Blanco', 'no enseña lo guardado');
+  const [s3, t] = await prepara(), u = await recargar(s3, t); exigir(ventanaDe(u).includes('ha cambiado'), 'si se recarga sin contestar, ya no pregunta');
+});
+await prueba('Borrador: si entretanto se vendió, sigue vendido', async () => {
+  const s = conCompleto(), { p } = await abrirForm(s); teclear(p, 'color', 'Verde'); p.js("ponerCampo('status','disponible')"); Object.assign(s.t.vehiculos[0], { estado: 'vendido', publicado: false, precio_venta_final: 11000, fecha_venta: '2026-03-15', updated_at: '2026-03-15T10:00:00Z' });
+  const q = await recargar(s, p); conVentana(q); pulsarVentana(q, '.sd-btn-sua'); q.presentes.delNueva = null; await guardarForm(q); const v = s.t.vehiculos[0]; exigir(v.estado === 'vendido' && v.precio_venta_final === 11000 && v.fecha_venta === '2026-03-15' && !v.publicado && v.color === 'Verde', JSON.stringify(v));
+});
+for (const esc of ['alta', 'edición']) await prueba(`Borrador: ${esc} cortada en cualquier paso, recargar y guardar → ni duplicados ni pérdidas`, async () => {
+  let probados = 0;
+  for (const modo of ['corte', 'corte sin respuesta']) for (let en = 0; en < 9; en++) {
+    const s = conDosCoches(), { p, elegir } = await conFotos(s, esc === 'alta' ? 'showAddForm()' : undefined);
+    if (esc === 'alta') for (const [k, v] of Object.entries(NUEVO)) teclear(p, k, v); else { teclear(p, 'color', 'Verde'); p.js("ponerCampo('status','reservado')"); p.campos.status = 'reservado'; }
+    p.js("fExp=[{id:'x',concept:'Ruedas',amount:200,categoria:''},{id:'y',concept:'ITV',amount:60,categoria:''}]"); elegir('1.jpg'); await p.reposo(); const id = esc === 'alta' ? p.js('fNewId') : V1;
+    s.vigilar({ en, modo }); await guardarForm(p); const acabado = p.js('S.view') !== 'form'; s.vigilar(null); if (acabado) continue; probados++;
+    const q = await recargar(s, p), donde = `paso ${en}, ${modo}`; exigir(q.js('S.view') === 'form' && q.avisa(AVISO) && !ventanaDe(q), `${donde}: no lo recupera`); await guardarForm(q);
+    const v = s.t.vehiculos.find(x => x.id === id); exigir(s.t.vehiculos.length === (esc === 'alta' ? 3 : 2), `${donde}: ${s.t.vehiculos.length} coches`); exigir(igual(listaGastos(s, id), ['ITV:60', 'Ruedas:200']), `${donde}: gastos ${listaGastos(s, id)}`);
+    exigir(fotosEnteras(s) && v.fotos.length === (esc === 'alta' ? 1 : 3), `${donde}: fotos`); exigir(esc === 'alta' ? v.marca === 'Ford' : v.color === 'Verde' && v.estado === 'reservado', `${donde}: datos`);
+    const h = s.t.historial_estados.filter(x => x.vehiculo_id === id).length; exigir(h === 1, `${donde}: ${h} apuntes en el historial`); exigir(q.sesion.getItem(CLAVE) === null, `${donde}: queda el borrador`);
+  }
+  exigir(probados >= 6, `solo ha cortado ${probados} veces`);
+});
+await prueba('Borrador: las fotos que no llegaron a subir se dicen en el aviso, y las subidas no se pierden', async () => {
+  const s = conDosCoches(), { p, elegir } = await conFotos(s); elegir('1.jpg'); await p.reposo(); s.retener('foto.subir'); elegir('2.jpg', '3.jpg'); await p.reposo(); s.freno = null;
+  const q = await recargar(s, p); exigir(q.avisa(AVISO) && q.avisa('2 fotos no llegaron a subir'), q.avisos.join('|')); exigir(q.js('fPhotos.length') === 3, `hay ${q.js('fPhotos.length')} fotos`); q.js('acabarFormulario(); showDash()'); await q.reposo(); exigir(s.archivos.has(FOTO_A) && s.archivos.has(FOTO_B), 'borra las del coche');
+});
+await prueba('Borrador: si falla la primera carga no se pierde, y uno estropeado no impide entrar', async () => {
+  const s = conDosCoches(), { p } = await abrirForm(s); teclear(p, 'color', 'Verde'); s.vigilar({ en: 0, modo: 'corte' }); const q = await recargar(s, p); exigir(q.js('S.view') === 'home' && q.sesion.getItem(CLAVE), 'lo pierde'); s.vigilar(null); await q.js('loadData()'); await q.reposo(); exigir(q.js('S.view') === 'form' && leerCampos(q).color === 'Verde', 'no lo recupera al cargar bien');
+  const m = memoria(); m.setItem(CLAVE, '{roto'); const r = await Panel.abrir(conDosCoches(), m); exigir(r.js('S.view') === 'home' && r.js('vehiclesCache.length') === 2, 'no deja entrar');
 });
 
 const mal = resultados.filter(r => !r.ok).length;

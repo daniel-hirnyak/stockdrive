@@ -88,17 +88,9 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .btn-danger-soft{background:var(--danger-bg);color:var(--danger);border:1px solid #FECACA}
 .btn-danger-soft:hover:not(:disabled){background:#FEE2E2}
 .btn-sm{padding:5px 10px;font-size:12px}
-.btn-icon-del{background:var(--danger-bg);color:var(--danger);border:1px solid #FECACA;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s;width:28px;height:28px}
-.btn-icon-del:hover:not(:disabled){background:#FEE2E2}
-.btn-icon-del:disabled{opacity:.3;cursor:not-allowed}
-.btn-icon-add{background:var(--primary-light);color:var(--primary);border:none;padding:0 12px;height:30px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s;font-family:inherit}
-.btn-icon-add:hover{background:#DBEAFE}
 
 /* ── LAYOUT ────────────────────────────────────────────────── */
 .main{max-width:1280px;margin:0 auto;padding:28px 24px}
-.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px}
-.page-title{font-size:22px;font-weight:700}
-.page-sub{font-size:13px;color:var(--text-2);margin-top:3px}
 
 /* ── METRICS ───────────────────────────────────────────────── */
 .metrics-section-label{font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
@@ -131,29 +123,13 @@ tbody tr:hover td{background:#FAFBFF}
 .td-r{text-align:right}
 
 /* ── BADGES ────────────────────────────────────────────────── */
-.toggle-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
-.toggle-inp{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
-.toggle-track{display:inline-flex;width:36px;height:20px;border-radius:10px;background:#CBD5E1;transition:background .2s;flex-shrink:0;align-items:center;padding:2px;box-sizing:border-box}
-.toggle-inp:checked~.toggle-track{background:#059669}
-.toggle-thumb{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;pointer-events:none}
-.toggle-inp:checked~.toggle-track .toggle-thumb{transform:translateX(16px)}
 .pos{color:var(--success);font-weight:600}
 .neg{color:var(--danger);font-weight:600}
 
 /* ── FORM ──────────────────────────────────────────────────── */
-.form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
-.fsec{padding:22px 24px;border-bottom:1px solid var(--border)}
-.fsec:last-child{border-bottom:none}
-.fsec-title{font-size:13px;font-weight:600;color:var(--text)}
-.fsec-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:16px}
-.fsec-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;border-radius:20px;padding:2px 8px;white-space:nowrap;line-height:1.4;flex-shrink:0;border:0.5px solid transparent}
-.fsec-badge.pub{color:#16255C;background:rgba(22,37,92,.09);border-color:rgba(22,37,92,.22)}
-.fsec-badge.prv{color:#334155;background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.20)}
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .fgrid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .fg{display:flex;flex-direction:column;gap:5px}
 label{font-size:12px;font-weight:500;color:var(--text)}
-label .opt{color:var(--text-2);font-weight:400}
 input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select,textarea{padding:8px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--white);outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(22,37,92,.08)}
 textarea{resize:vertical;min-height:76px;line-height:1.5}
@@ -161,33 +137,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .iva-display{background:var(--primary-light);border-radius:var(--r);padding:10px 12px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
 .iva-label{color:var(--text-2)}
 .iva-amount{font-size:15px;font-weight:600;color:var(--primary)}
-
-/* ── PHOTOS ────────────────────────────────────────────────── */
-.photo-upload-area{display:block;border:2px dashed var(--border);border-radius:var(--r);padding:18px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;margin-top:10px}
-.photo-upload-area:hover{border-color:var(--primary);background:var(--primary-light)}
-.photo-upload-prompt{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
-.photo-upload-prompt .up-label{font-size:13px;font-weight:500;color:var(--text-2)}
-.photo-upload-prompt .up-hint{font-size:11px;color:var(--text-2)}
-.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:10px}
-.photo-item{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;border:2px solid transparent;background:var(--bg);cursor:grab;transition:border-color .15s,opacity .15s,transform .15s;user-select:none}
-.photo-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.photo-item.dragging{opacity:.35;border-color:var(--primary);border-style:dashed}
-.photo-item.drag-over{border-color:var(--primary);background:var(--primary-light);transform:scale(1.04)}
-.photo-item.touch-dragging{transition:none!important;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:.55;z-index:200}
-.photo-remove{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;line-height:1}
-.photo-item:hover .photo-remove{opacity:1}
-.photo-drag-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;pointer-events:none;background:rgba(0,0,0,.2);border-radius:4px}
-.photo-item:hover .photo-drag-hint{opacity:1}
-.photo-main-badge{position:absolute;bottom:4px;left:4px;background:rgba(22,37,92,.85);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase}
-
-/* ── EXPENSE LINES ─────────────────────────────────────────── */
-.exp-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
-.exp-line{display:grid;grid-template-columns:110px 1fr 148px 28px;gap:8px;align-items:center}
-.exp-header{display:grid;grid-template-columns:110px 1fr 148px 28px;gap:8px;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid var(--border)}
-.exp-header span{font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
-.exp-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border)}
-.exp-footer-label{font-size:13px;color:var(--text-2)}
-.exp-footer-val{font-size:16px;font-weight:700}
 
 /* ── PRICE BOX ─────────────────────────────────────────────── */
 .price-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
@@ -198,10 +147,6 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .prow .pval{font-weight:600}
 .prow.big .plabel{font-weight:700;color:var(--text);font-size:14px}
 .prow.big .pval{font-size:18px}
-
-/* ── FORM ACTIONS ──────────────────────────────────────────── */
-.form-actions{display:flex;justify-content:flex-end;gap:10px;padding:18px 24px;background:var(--bg);border-top:1px solid var(--border)}
-.form-subsection-title{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 
 /* ── MODAL ─────────────────────────────────────────────────── */
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -246,24 +191,15 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 }
 @media(max-width:768px){
   .main{padding:16px}
-  .fgrid{grid-template-columns:repeat(2,1fr)}
   #appBody > .nav{padding:0 16px}
-  .page-header{flex-direction:column}
   .nav-actions .btn-sm span{display:none}
   .metrics.four-col{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:640px){
-  .exp-header{display:none}
-  .exp-line{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r)}
-  .exp-line input[type=number]{order:1}
-  .exp-line input[type=text]{order:2}
-  .exp-line .exp-cat-sel{order:3}
-  .exp-line .exp-del-btn{order:4;align-self:stretch;width:100%;height:44px;border-radius:var(--r);background:#DC2626;color:#fff;border:none;justify-content:center;gap:6px}
-  .exp-line .exp-del-btn::after{content:'Eliminar gasto';font-size:13px;font-weight:600}
 }
 @media(max-width:500px){
   .metrics.four-col,.metrics.three-col,.metrics.two-col{grid-template-columns:1fr}
-  .fgrid,.fgrid-2{grid-template-columns:1fr}
+  .fgrid-2{grid-template-columns:1fr}
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -374,22 +310,9 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   textarea { font-size:16px; }
   .btn { min-height:44px; }
   .btn-sm { min-height:38px; }
-  .btn-icon-del { width:44px; height:44px; }
-  .btn-icon-add { height:44px; padding:0 16px; }
 
-  /* Botones del formulario: sticky al pie de la pantalla */
-  .form-actions {
-    position:sticky;
-    bottom:0;
-    z-index:10;
-    box-shadow:0 -2px 8px rgba(0,0,0,.07);
-  }
 
   /* ── FORMULARIO: reducir espaciado vertical en móvil ────── */
-  .page-header { margin-bottom:10px; }
-  .fsec { padding:14px 16px; border:1px solid var(--border); border-radius:var(--r) }
-  .fsec:last-child { border-bottom:1px solid var(--border) }
-  .form-card { background:transparent; border:none; box-shadow:none; overflow:visible; display:flex; flex-direction:column; gap:12px }
 }
 /* ── DASHBOARD TABS (Dealcar style) ──────────────────────────── */
 .home-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px}
@@ -1157,8 +1080,11 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   .toasts{bottom:calc(22px + var(--sa-abajo));right:calc(22px + var(--sa-der))}
   .overlay{padding-left:max(20px,var(--sa-izq));padding-right:max(20px,var(--sa-der))}
   .login-screen{padding:max(20px,var(--sa-arriba)) max(20px,var(--sa-der)) max(20px,var(--sa-abajo)) max(20px,var(--sa-izq))}
-  .form-actions{padding-bottom:max(18px,var(--sa-abajo))}
-  html.con-teclado .overlay{top:var(--arriba);bottom:auto;height:var(--alto)}
+  html.con-teclado .overlay{padding-top:var(--arriba);padding-bottom:var(--abajo)}
+  /* Velos y fondos oscuros: siguen por debajo del borde de la pantalla, como el blanco de la ficha. */
+  .overlay{box-shadow:0 50vh 0 rgba(15,23,42,.45)}
+  :is(.movil-hoja,.confirma) .velo{box-shadow:0 50vh 0 rgba(18,22,31,.45)}
+  .visor .vi-fondo{box-shadow:0 50vh 0 rgba(13,16,22,.97)}
   html.con-teclado .modal{max-height:100%}
 
   /* Lista (20) */
@@ -1184,13 +1110,16 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
 
   /* Ficha a pantalla completa (22) y sus secciones (23 y 24) */
   body:has(.ficha.abierta:not(.arrastra,.sube)) :is(#bottomNav,#bottomNavFondo){visibility:hidden}
-  .ficha{position:fixed;top:0;left:0;right:0;z-index:160;height:100vh;height:100dvh;overflow:hidden}
-  html.con-teclado .ficha{top:var(--arriba);height:var(--alto)}
+  /* El blanco sigue por debajo del borde: la barra de Safari y el teclado dejan ver lo que tienen detrás. Con el teclado
+     solo se encoge lo de dentro. Y con la ficha abierta del todo, la lista de detrás ni se dibuja. */
+  .ficha{position:fixed;top:0;left:0;right:0;z-index:160;height:150vh;overflow:hidden}
+  html.con-teclado .ficha .via{position:relative;top:var(--arriba);height:var(--alto)}
+  body:has(.ficha.abierta:not(.arrastra,.sube)) #homeContent{visibility:hidden;transition:visibility 0s .34s}
   .ficha:not(.abierta){pointer-events:none}
   .ficha .panel,.ficha.abierta .panel{width:100%;height:100%;margin:0;border-radius:0;opacity:1}
   .ficha .panel{transform:translateX(102%);transition:transform .34s var(--sd-curva),visibility .34s}
   .ficha.abierta .panel{transform:none;transition:transform .34s var(--sd-curva)}
-  .ficha .via{align-items:stretch;width:200%;height:100%;transition:transform .34s var(--sd-curva)} /* sin esperar para verse: el campo del precio recibe el foco en el mismo toque, y sale el teclado */
+  .ficha .via{align-items:stretch;width:200%;height:100vh;height:100dvh;transition:transform .34s var(--sd-curva)} /* sin esperar para verse: el campo del precio recibe el foco en el mismo toque, y sale el teclado */
   .ficha.dentro .via{transform:translateX(-50%)}
   .ficha .pane{width:50%;height:100%;max-height:none;overscroll-behavior:contain;scrollbar-width:none;padding:calc(16px + var(--sa-arriba)) calc(12px + var(--lado-der)) 0 calc(12px + var(--lado-izq))}
   .ficha .pane::-webkit-scrollbar{display:none}
@@ -1271,6 +1200,124 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   .modal{padding-bottom:var(--sa-abajo)}
 }
 @media(max-width:1100px) and (prefers-reduced-motion:reduce){body:has(.sd-veh) .toast{animation:none;transition:none!important}.movil-hoja{transition:none!important}}
+/* ── AÑADIR Y EDITAR VEHÍCULO ─────────────────────────────────
+   Valores exactos de las pantallas 14, 14b, 15 y 25 a 25d. Las reglas antiguas de label, input, select y textarea
+   se anulan solo aquí dentro. */
+.formulario [hidden]{display:none!important}
+.formulario :is(h1,h2,h3,p,dl,dd){margin:0}
+.formulario label{display:block;min-width:0;font-size:14px;font-weight:400;color:var(--sd-gris)}
+.formulario .sd-campo{display:block;padding:0 14px;border:0;border-radius:12px;background-color:var(--sd-fondo);box-shadow:none;color:var(--sd-tinta);font-size:inherit;text-align:left}
+.formulario .sd-campo:focus{box-shadow:none}
+.formulario .sd-campo::placeholder{color:#757575}
+.formulario .sd-campo::-webkit-date-and-time-value{text-align:left}
+.formulario textarea.sd-campo{height:auto;min-height:0;padding:12px 14px;line-height:1.4;resize:vertical}
+.formulario .sd-campo[aria-invalid=true],.formulario .sd-campo[aria-invalid=true]:focus{box-shadow:0 0 0 2px var(--sd-rojo)}
+.fo-rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.formulario .sd-grupo{margin:16px 0 6px}
+.formulario .sd-segmento{background:transparent;color:var(--sd-gris)}
+.formulario .sd-segmento[aria-pressed=true]{background:#FFFFFF;color:var(--sd-tinta);box-shadow:0 1px 3px rgba(18,22,31,.14)}
+.fo-nota{margin-top:8px!important;font-size:14px;color:var(--sd-gris)}
+.fo-nota.mal{color:var(--sd-rojo)}
+.fo-cuentas{margin-top:4px!important;font-size:14px}
+.formulario .fi-lista{margin-bottom:4px}
+.fo-gasto{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:4px}
+.formulario .fo-gasto .sd-campo{width:auto;flex:1 1 150px}
+.formulario .fo-gasto select.sd-campo{flex:0 1 160px}
+.formulario .fo-gasto .fo-importe{flex:0 0 auto;width:110px}
+.formulario .fo-quitar{flex:0 0 auto;width:44px;height:46px;margin-top:6px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--sd-gris-2);display:grid;place-items:center}
+.formulario .fo-enlace{display:flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:transparent;font-weight:600;color:var(--sd-azul)}
+/* Fotos */
+.fo-fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;-webkit-user-select:none;user-select:none}
+.fo-fotos > [data-zona]{display:contents}
+.fo-foto{position:relative;border-radius:12px;cursor:grab;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;transition:transform .2s var(--sd-curva)}
+.fo-foto img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--sd-menu);pointer-events:none;-webkit-user-drag:none}
+.fo-foto.cogida{z-index:5;cursor:grabbing;transition:none}
+.fo-foto.cogida img{box-shadow:0 12px 28px rgba(18,22,31,.28)}
+.fo-fotos.quietas .fo-foto{transition:none!important}
+.fo-marca{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:600;pointer-events:none}
+.fo-marca.sube{left:auto;right:8px;color:var(--sd-gris)}
+.formulario .fo-quitar-foto{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.fo-quitar-foto span{width:28px;height:28px;border-radius:50%;background:#FFFFFF;display:grid;place-items:center}
+.formulario label.fo-subir{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/2;min-height:92px;box-sizing:border-box;width:100%;border-radius:12px;background:var(--sd-fondo);color:var(--sd-azul);font-size:15px;font-weight:600;text-align:center;cursor:pointer}
+.fo-subir input{position:absolute;width:1px;height:1px;opacity:0}
+.fo-subir:focus-within{outline:2px solid var(--sd-azul);outline-offset:2px}
+/* Vista previa */
+.fo-grande{display:block;width:100%;height:214px;border-radius:14px;object-fit:cover;background:var(--sd-menu)}
+.fo-sinfoto{height:214px;border-radius:14px;background:var(--sd-fondo);color:var(--sd-gris-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.fo-previa{padding:14px 8px 0}
+.fo-precio{font-size:26px;line-height:32px;font-weight:500;letter-spacing:-0.02em}
+.fo-precio span{font-size:16px;color:var(--sd-gris-2)}
+.fo-nombre{margin-top:4px;font-weight:600;overflow-wrap:anywhere}
+.fo-datos{font-size:14px;color:var(--sd-gris-2);overflow-wrap:anywhere}
+.fo-margen{margin-top:14px!important;color:var(--sd-gris)}
+.formulario .fi-error{margin:0 0 12px;font-size:inherit;font-weight:600}
+.formulario button:disabled{opacity:.55;cursor:default}
+@media(min-width:1100.02px){
+  body:has(.formulario){background:var(--sd-fondo)}
+  #app:has(.formulario){flex:1 0 auto;display:flex;max-width:none;margin:0;padding:16px 16px 16px 0}
+  .formulario{flex:1 1 0%;min-width:0;display:flex;align-items:flex-start}
+  .fo-hoja{flex:1 1 0%;min-width:0;container:fo / inline-size;padding:24px 28px 36px;border-radius:22px;background:var(--sd-hoja)}
+  .fo-cabecera{display:flex;align-items:center;gap:12px;margin-left:-4px}
+  .formulario h2{margin-top:26px}
+  .formulario .fo-dentro{margin-top:44px;padding-top:32px;border-top:1px solid var(--sd-linea)}
+  .formulario h3{margin:30px 0 14px;font-size:16px;font-weight:600}
+  .formulario h2 + h3{margin-top:14px}
+  .formulario h3.fo-gastos{margin-top:20px}
+  .formulario h3 span{font-weight:400;color:var(--sd-gris-2)}
+  .fo-cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fo-tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fo-dos{gap:12px 24px;align-items:end}
+  .fo-dos .sd-fila{border-bottom:0}
+  .fo-medio{max-width:420px;margin-top:8px}
+  .fo-resumen{flex:0 0 auto;position:sticky;top:16px;width:380px;max-height:calc(100vh - 32px);box-sizing:border-box;margin-left:12px;padding:16px 16px 0;border-radius:22px;background:var(--sd-hoja);overflow:hidden auto;scrollbar-width:thin}
+  .fo-lados{padding:0 8px}
+  .fo-pie{position:sticky;bottom:0;margin:0 -8px;padding:20px 8px 24px;background:linear-gradient(to top,#FFFFFF 88%,rgba(255,255,255,0))}
+  .fo-pie button{width:100%}
+  .fo-pie .sd-btn-pri{height:50px}
+  .fo-pie .sd-btn-sua{margin-top:8px}
+  @container fo (max-width:539.9px){
+    .fo-cuatro,.fo-tres{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fo-dos{grid-template-columns:minmax(0,1fr)}
+    .fo-fotos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  body:has(.formulario) .toasts{left:50%;right:auto;bottom:28px;align-items:center;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%)}
+}
+body:has(.formulario) .toast{padding:13px 20px;border-left:0;border-radius:14px;background:var(--sd-tinta);font:600 15px/1.4 'Hanken Grotesk',system-ui,sans-serif;transform:none!important;animation:sd-aviso .4s var(--sd-curva)}
+body:has(.formulario) .toast.error{background:var(--sd-rojo)}
+@media(prefers-reduced-motion:reduce){body:has(.formulario) .toast{animation:none;transition:none!important}}
+@media(max-width:1100px){
+  body:has(.formulario){background:#FFFFFF}
+  body:has(.formulario) :is(#mobileHeader,#bottomNav,#bottomNavFondo){display:none}
+  #app:has(.formulario){transform:none!important;overflow:visible}
+  /* Como la ficha: el blanco sigue por debajo del borde y con el teclado solo se encoge lo de dentro. */
+  .fo-panel{position:fixed;top:0;left:0;right:0;z-index:160;height:150vh;overflow:hidden;background:#FFFFFF}
+  .fo-panel.entra{animation:fo-entra .34s var(--sd-curva)}
+  .fo-via{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  html.con-teclado .fo-via{position:relative;top:var(--arriba);height:var(--alto)}
+  .fo-arriba{flex:0 0 auto;padding:calc(20px + var(--sa-arriba)) max(calc(20px + var(--lado-der)),calc(50% - 360px)) 10px max(calc(20px + var(--lado-izq)),calc(50% - 360px))}
+  .fo-cabecera{display:flex;align-items:center;gap:12px;margin:0 0 14px -4px}
+  .fo-arriba .sd-grupo{margin:0}
+  .fo-cuerpo{flex:1 1 0%;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;padding:10px max(calc(20px + var(--lado-der)),calc(50% - 360px)) 24px max(calc(20px + var(--lado-izq)),calc(50% - 360px))}
+  .fo-abajo{flex:0 0 auto;padding:12px max(calc(20px + var(--lado-der)),calc(50% - 360px)) max(28px,calc(12px + var(--sa-abajo))) max(calc(20px + var(--lado-izq)),calc(50% - 360px))}
+  html.con-teclado .fo-abajo{padding-bottom:12px}
+  .fo-abajo .sd-btn-pri{width:100%;height:56px;border-radius:16px}
+  .fo-fotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .formulario label.fo-subir{font-size:16px}
+  .formulario .sd-segmento{position:relative}
+  .formulario .sd-segmento::after{content:'';position:absolute;inset:-4px 0}
+  .formulario h3{margin:24px 0 8px;font-size:16px;font-weight:600}
+  .fo-cuerpo [data-paso="1"] > .fo-enlace{margin-top:6px}
+  .fo-mas,.fo-aire{margin-top:16px}
+  .fo-previa-m{margin:0 -8px}
+  .fo-previa-m ~ [data-zona] > .sd-grupo{margin-top:18px}
+  .fo-texto{margin-top:18px}
+  .fo-inter{margin-top:10px}
+  body:has(.formulario) .toasts{left:50%;right:auto;bottom:calc(108px + var(--sa-abajo));align-items:center;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%)}
+  body:has(.formulario) .toast{font-size:16px;line-height:1.35}
+  @media(prefers-reduced-motion:reduce){.fo-panel.entra{animation:none}}
+}
+@keyframes fo-entra{from{transform:translateX(100%)}}
+@media(max-width:359.9px){.fo-fotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1329,21 +1376,21 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
         <span id="sidebarClientName"></span>
       </span>
     </div>
-    <button type="button" class="nav" data-tab="metricas" aria-current="page" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
+    <button type="button" class="nav" data-tab="metricas" aria-current="page" onclick="alSalir(()=>{setHomeTab('metricas');syncSidebarActive('metricas')})">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg>
       Inicio
     </button>
     <div class="sidebar-sep"></div>
-    <button type="button" class="nav" data-tab="stock" aria-current="false" onclick="setHomeTab('stock');syncSidebarActive('stock')">
+    <button type="button" class="nav" data-tab="stock" aria-current="false" onclick="alSalir(()=>{setHomeTab('stock');syncSidebarActive('stock')})">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5v-3l2-1 1.8-3.6A1.5 1.5 0 0 1 7.6 5h4.6a1.5 1.5 0 0 1 1.2.6L16 9.2l1.5.8v3.5h-2M8 13.5h4"/><circle cx="6" cy="13.8" r="1.7"/><circle cx="14" cy="13.8" r="1.7"/></svg>
       Vehículos
       <span id="sidebarStock"></span>
     </button>
-    <button type="button" class="nav" data-tab="ventas" aria-current="false" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
+    <button type="button" class="nav" data-tab="ventas" aria-current="false" onclick="alSalir(()=>{setHomeTab('ventas');syncSidebarActive('ventas')})">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h7l3.5 3.5V17H5zM8 9.5h4.5M8 13h4.5"/></svg>
       Ventas
     </button>
-    <button type="button" class="nav" data-tab="web" aria-current="false" onclick="setHomeTab('web');syncSidebarActive('web')">
+    <button type="button" class="nav" data-tab="web" aria-current="false" onclick="alSalir(()=>{setHomeTab('web');syncSidebarActive('web')})">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3 4.6 3 7.2s-.6 5-3 7.2c-2.4-2.2-3-4.6-3-7.2s.6-5 3-7.2z"/></svg>
       Mi web
     </button>
@@ -1352,11 +1399,11 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
       Catálogo online
     </button>
     <div class="sidebar-sep"></div>
-    <button type="button" class="nav" onclick="showAddForm()">
+    <button type="button" class="nav" onclick="alSalir(showAddForm)">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
       Añadir vehículo
     </button>
-    <button type="button" class="nav" onclick="openSoldModal(null)">
+    <button type="button" class="nav" onclick="alSalir(()=>desdeLaLista(()=>openSoldModal(null)))">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round" stroke-linejoin="round"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/></svg>
       Registrar venta
     </button>
@@ -1365,7 +1412,7 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
       Ajustes
     </button>
-    <button type="button" class="nav" data-action="logout" id="sidebarLogout" onclick="handleLogout()">
+    <button type="button" class="nav" data-action="logout" id="sidebarLogout" onclick="alSalir(()=>desdeLaLista(handleLogout))">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
       Cerrar sesión
     </button>
@@ -1721,7 +1768,6 @@ let _rapidos=0, _volviendo=0;     // guardados sin pantalla de espera y actualiz
 let _saleStep=1, _saleVehicleId=null, _saleData={};
 let _contrato=null;                // cierra la pregunta del contrato, si está abierta
 let _alturaLista=0;                // altura a la que estaba la lista al abrir un vehículo
-let dragSrcIdx = null;
 let _webEvCache = null;
 let _webRankedCache = null;
 const ICphone = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:1px"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>`;
@@ -1743,14 +1789,10 @@ const IC = {
   save:      `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>`,
   check:     `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
   arrowLeft: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
-  grip:      `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>`,
-  camera:    `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>`,
   eye:       `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`,
   starOn:    `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>`,
   starOff:   `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>`,
-  eye11:     `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`,
   eye16:     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`,
-  lock11:    `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
   car16:     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
   infoTip:   `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-2);flex-shrink:0;opacity:.6"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
   chart18:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></svg>`,
@@ -1814,15 +1856,16 @@ async function initApp() {
 
   // Listener para cambios de estado futuros (login manual, logout, refresh)
   sb.auth.onAuthStateChange((event, _s) => {
+    if (_s?.user) _usuario = _s.user.id;
     // Supabase repite SIGNED_IN cada vez que se vuelve a la pestaña: con el panel ya abierto no es una entrada nueva.
     if (event === 'SIGNED_IN' && !panelAbierto()) { showApp(); syncSidebarActive(S.homeTab); loadData(); }
-    if (event === 'SIGNED_OUT') { vehiclesCache=[]; for (const x of [_anuncios, _web]) for (const id in x) delete x[id]; document.getElementById('appContainer').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
+    if (event === 'SIGNED_OUT') { sessionStorage.removeItem(BORRADOR); vehiclesCache=[]; for (const x of [_anuncios, _web]) for (const id in x) delete x[id]; document.getElementById('appContainer').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
   });
 
   // 1. Sesión activa existente
   const { data: { session }, error: _se } = await sb.auth.getSession();
   if (_se && await handleAuthError(_se)) return;
-  if (session) { showApp(); syncSidebarActive(S.homeTab); await loadData(); return; }
+  if (session) { _usuario = session.user?.id||''; showApp(); syncSidebarActive(S.homeTab); await loadData(); return; }
 }
 
 const panelAbierto = () => !document.getElementById('appContainer').classList.contains('hidden');
@@ -2048,7 +2091,7 @@ async function loadData() {
   const n = ++_cargas;
   try {
     ponerDatos(await pedirDatos(), n);
-    render();
+    if (!recuperarBorrador()) render();
   } catch (err) {
     if (await handleAuthError(err)) return;
     toast('Error al cargar datos: '+(err.message||err), 4000, 'error');
@@ -2072,7 +2115,7 @@ async function actualizarAlVolver() {
     if (n < _aplicada || !panelAbierto()) return;
     if (hayAlgoAMedias()) { _pendiente = true; return; }
     ponerDatos(datos, n);
-    await redibujarSinMover();
+    if (!recuperarBorrador()) await redibujarSinMover();
   } catch (err) {
     if (await handleAuthError(err)) return;
     if (!panelAbierto()) return;
@@ -2169,7 +2212,6 @@ function summary() {
 const eur = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
 // Solo para el diseño nuevo: los miles siempre con punto (eur y num no lo ponen en 7000).
 const miles = n => { const e=Math.round(+n||0); return (e<0?'−':'')+String(Math.abs(e)).replace(/\B(?=(\d{3})+$)/g,'.'); };
-const pct = n => (n||0).toFixed(1)+'%';
 const num = n => new Intl.NumberFormat('es-ES').format(n||0);
 const dt  = d => d ? new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -2181,6 +2223,7 @@ function render() {
   if (_pase) { if (S.view==='home' && S.homeTab===_pase.vista) { _pase.repintar = true; return; } acabarPase(); }
   const app = document.getElementById('app'); if (!app) return;
   pintarStockMenu();
+  if (S.view!=='form') acabarFormulario();
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
   revisarPendiente();
   if (S.view==='home' || S.view==='stock' || S.view==='dash') {
@@ -2196,8 +2239,7 @@ function render() {
     requestAnimationFrame(() => { const a=document.querySelector('.dtab.active'); if(a) a.scrollIntoView({inline:'center',block:'nearest'}); });
     return cargarPestana();
   }
-  app.innerHTML = '';
-  if (S.view==='form')   { app.innerHTML = renderForm(); recordarFormulario(); pintarFicha(); return; }
+  if (S.view==='form')   { dibujarFormulario(app); pintarFicha(); return; }
 }
 
 
@@ -2940,7 +2982,7 @@ function capas() {
   return c;
 }
 const CERRAR = {
-  formulario:salirDelFormulario, ficha:() => cerrarFicha(), seccion:() => irSeccion(''), hoja:() => cerrarHoja(), visor:() => cerrarVisor(),
+  formulario:() => salirDelFormulario(), ficha:() => cerrarFicha(), seccion:() => irSeccion(''), hoja:() => cerrarHoja(), visor:() => cerrarVisor(),
   menu:() => { closeMobileHamburgerMenu(); closeMobileActionsMenu(); }, ajustes:() => closeSettingsModal(), importar:() => closeImportModal(),
   venta:() => closeSoldModal(), ventana:() => closeDelModal(), contrato:() => _contrato(),
 };
@@ -2964,7 +3006,7 @@ function ajustarPasos() {
 function alVolverAtras(e) {
   if (esIOS) return; // un paso que dejó una versión anterior: no cierra nada
   if (_moviendo) { _moviendo = 0; return ajustarPasos(); }
-  const hay = pasoActual();
+  const hay = pasoActual(), antes = capas().length;
   if (e?.hasUAVisualTransition) sinAnimar(); // Safari ya ha animado el gesto
   _cerrando = true;
   try {
@@ -2973,7 +3015,8 @@ function alVolverAtras(e) {
   } finally { _cerrando = false; }
   // Lo que no se ha podido cerrar recupera su paso. Y con Adelante no se abre nada: se vuelve a donde se estaba.
   const quedan = capas().length;
-  if (quedan!==hay) saltar(quedan-hay);
+  // Si al cerrar se ha abierto una pregunta, su paso aún no existe: se vuelve hasta el último y allí se crea.
+  if (quedan!==hay) saltar(Math.min(quedan, Math.max(antes, hay))-hay);
   fijarFondo();
 }
 function sinAnimar() {
@@ -2981,16 +3024,6 @@ function sinAnimar() {
   c.add('sin-animar'); setTimeout(() => c.remove('sin-animar'), 60);
 }
 function revisarCapas() { fijarFondo(); ajustarPasos(); }
-
-// Salir de añadir o editar con Atrás es como Cancelar, pero antes pregunta si hay algo escrito.
-let _formulario = null;            // cómo estaba el formulario al abrirlo
-const huellaFormulario = () => JSON.stringify([[...(document.getElementById('vForm')?.querySelectorAll('[name]')||[])].map(c => [c.name,c.value]), fExp, fPhotos.map(p => typeof p==='string' ? p : 'nueva')]);
-function recordarFormulario() { if (_formulario?.de!==fNewId) _formulario = { de:fNewId, texto:huellaFormulario() }; }
-function salirDelFormulario() {
-  if (_guardandoVehiculo) return;
-  if (_formulario?.de===fNewId && _formulario.texto!==huellaFormulario() && !confirm('¿Salir sin guardar? Se pierde lo que has escrito.')) return;
-  showDash();
-}
 
 // ── La lista de detrás no se mueve ──
 // En el iPhone no basta con overflow:hidden: la página se fija a la altura a la que está y al cerrar vuelve a ella.
@@ -3000,7 +3033,7 @@ function irAltura(y) {
   if (_fijada!==null) { _fijada = y; document.body.style.top = -y+'px'; } else scrollTo(0, y);
 }
 function fijarFondo() {
-  const si = !esOrdenador() && panelAbierto() && !!(cocheAbierto() || cocheHoja() || _visor);
+  const si = !esOrdenador() && panelAbierto() && !!(S.view==='form' || cocheAbierto() || cocheHoja() || _visor);
   if (si===(_fijada!==null)) return;
   const raiz = document.documentElement.classList;
   if (si) { _fijada = window.scrollY; document.body.style.top = -_fijada+'px'; raiz.add('fondo-fijo'); return; }
@@ -3193,15 +3226,15 @@ function reservarOrillas() {
 
 // ── Teclado del móvil ──
 // iPhone y Android dicen qué parte de la pantalla queda libre: la ficha se ajusta a ella y el campo se sube con su botón.
-const CON_BOTON = '.fi-editar,.fi-gasto';
+const CON_BOTON = '.fi-editar,.fi-gasto,.fo-cuerpo label';
 function medirTeclado() {
   const vv = window.visualViewport, raiz = document.documentElement, a = document.activeElement; if (!vv) return;
   raiz.classList.toggle('ampliada', vv.scale>1.05);
   const escribe = !esOrdenador() && vv.scale<1.05 && a?.matches?.('input:not([type=checkbox]),textarea') && raiz.clientHeight-vv.height>120;
   raiz.classList.toggle('con-teclado', !!escribe);
-  if (!escribe) { raiz.style.removeProperty('--alto'); raiz.style.removeProperty('--arriba'); return; }
-  raiz.style.setProperty('--alto', vv.height+'px'); raiz.style.setProperty('--arriba', vv.offsetTop+'px');
-  const hoja = a.closest('#ficha .pane'); if (!hoja) return;
+  if (!escribe) { for (const x of ['--alto','--arriba','--abajo']) raiz.style.removeProperty(x); return; }
+  raiz.style.setProperty('--alto', vv.height+'px'); raiz.style.setProperty('--arriba', vv.offsetTop+'px'); raiz.style.setProperty('--abajo', Math.max(0, raiz.clientHeight-vv.offsetTop-vv.height)+'px');
+  const hoja = a.closest('#ficha .pane,.fo-cuerpo'); if (!hoja) return;
   const c = (a.closest(CON_BOTON)||a).getBoundingClientRect(), h = hoja.getBoundingClientRect(), margen = 16;
   if (c.top<h.top+margen || c.height>h.height-2*margen) hoja.scrollTop += c.top-h.top-margen;
   else if (c.bottom>h.bottom-margen) hoja.scrollTop += c.bottom-h.bottom+margen;
@@ -3492,7 +3525,7 @@ function pintarDevolucion() {
 // Ventana de confirmar en ordenador (pantalla 12): eliminar y devolver al stock. Si ya está abierta, cambia lo de dentro.
 // espera: el botón no responde todavía. ocupada: además, no se puede cerrar.
 function ventanaEliminar({titulo, texto, boton, borra, alConfirmar}) { ventana({ titulo, html:`<p>${esc(texto)}</p>`, boton, borra, alConfirmar }); }
-function ventana({titulo, html, boton, borra, espera, ocupada, alConfirmar}) {
+function ventana({titulo, html, boton, borra, espera, ocupada, cancelar='Cancelar', alConfirmar}) {
   let w = document.getElementById('delNueva');
   if (!w?.classList.contains('abierta')) {
     w?.remove();
@@ -3506,7 +3539,7 @@ function ventana({titulo, html, boton, borra, espera, ocupada, alConfirmar}) {
   }
   w.dataset.ocupada = ocupada ? '1' : '';
   const dlg = w.querySelector('.dlg');
-  dlg.innerHTML = `<h2 class="sd-titulo-2" id="delNuevaT">${esc(titulo)}</h2><div id="delNuevaP">${html}</div><button type="button" class="fi-si${borra?' borra':''}"${ocupado(espera)}>${boton}</button><button type="button" class="sd-btn-sua soft"${ocupado(ocupada)}>Cancelar</button>`;
+  dlg.innerHTML = `<h2 class="sd-titulo-2" id="delNuevaT">${esc(titulo)}</h2><div id="delNuevaP">${html}</div><button type="button" class="fi-si${borra?' borra':''}"${ocupado(espera)}>${boton}</button><button type="button" class="sd-btn-sua soft"${ocupado(ocupada)}>${cancelar}</button>`;
   const si = dlg.querySelector('.fi-si'), no = dlg.querySelector('.sd-btn-sua');
   si.onclick = () => { if (w.classList.contains('abierta') && !espera) alConfirmar(); }; // mientras se cierra ya no cuenta
   no.onclick = closeDelModal;
@@ -3537,392 +3570,14 @@ function initForm(v) {
     : [{id:uid(),concept:'',amount:'',categoria:''}];
   fPhotos          = v && v.photos ? [...v.photos] : [];
   fStorageToDelete = [];
+  acabarFormulario();
   fNewId           = newUuid();
-}
-
-function renderForm() {
-  const isEdit = !!S.editId;
-  const today  = new Date().toISOString().split('T')[0];
-  const isSold = (fData.status||'disponible')==='vendido';
-  const soloVendido = isEdit && isSold; // el estado se cambia con "Devolver al stock"
-  const origenOpts = ['Particular','Profesional','Subasta','Otro'];
-  return `
-<div class="page-header">
-  <div>
-    <div class="page-title">${isEdit?'Editar vehículo':'Añadir vehículo'}</div>
-    <div class="page-sub">${isEdit?`Editando: ${esc(fData.brand)||''} ${esc(fData.model)||''}`:'Introduce los datos del nuevo vehículo'}</div>
-  </div>
-</div>
-<form id="vForm" onsubmit="return false">
-<div class="form-card">
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Información básica</div>
-      <span class="fsec-badge pub">${IC.eye11} Visible en la web</span>
-    </div>
-    <div class="fgrid">
-      <div class="fg"><label>Marca *</label>
-        <input type="text" name="brand" value="${esc(fData.brand||'')}" placeholder="Volkswagen" required autocomplete="off"></div>
-      <div class="fg"><label>Modelo *</label>
-        <input type="text" name="model" value="${esc(fData.model||'')}" placeholder="Golf 1.6 TDI" required autocomplete="off"></div>
-      <div class="fg"><label>Año *</label>
-        <input type="number" name="year" value="${fData.year||''}" placeholder="2020" min="1980" max="2030" required></div>
-      <div class="fg"><label>Kilometraje</label>
-        <input type="number" name="km" value="${fData.km||''}" placeholder="85000" min="0"></div>
-      <div class="fg"><label>Color</label>
-        <input type="text" name="color" value="${esc(fData.color||'')}" placeholder="Blanco" autocomplete="off"></div>
-      <div class="fg"><label>Estado</label>
-        <select name="status" onchange="updateSoldFields(this.value)">
-${soloVendido?'':`          <option value="en_preparacion"${(fData.status||'en_preparacion')==='en_preparacion'?' selected':''}>En preparación</option>
-          <option value="disponible"${fData.status==='disponible'?' selected':''}>Disponible</option>
-          <option value="reservado"${fData.status==='reservado'?' selected':''}>Reservado</option>
-`}          <option value="vendido"${fData.status==='vendido'?' selected':''}>Vendido</option>
-        </select>${soloVendido?'<div class="input-hint">Para que vuelva al stock, usa "Devolver al stock" en su ficha.</div>':''}</div>
-    </div>
-    <div class="fg" style="margin-top:10px">
-      <label class="toggle-wrap">
-        <input type="checkbox" class="toggle-inp" id="pubCheck" ${fData.publicado&&!isSold?'checked':''}
-               onchange="refreshPubDisplay()">
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-        <span style="font-weight:500;font-size:12px;color:var(--text)">Publicar en la web</span>
-      </label>
-      <input type="hidden" name="publicado" id="pubHidden" value="${fData.publicado&&!isSold?'true':'false'}">
-      <div class="input-hint" style="margin-top:4px">Cuando está activado, este vehículo aparece en tu catálogo público.</div>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Características técnicas</div>
-      <span class="fsec-badge pub">${IC.eye11} Visible en la web</span>
-    </div>
-    <div class="fgrid">
-      <div class="fg"><label>Combustible</label>
-        <select name="combustible">
-          <option value="" ${!fData.combustible?'selected':''}>Sin especificar</option>
-          <option value="Diésel" ${fData.combustible==='Diésel'?'selected':''}>Diésel</option>
-          <option value="Gasolina" ${fData.combustible==='Gasolina'?'selected':''}>Gasolina</option>
-          <option value="Eléctrico" ${fData.combustible==='Eléctrico'?'selected':''}>Eléctrico</option>
-          <option value="Híbrido" ${fData.combustible==='Híbrido'?'selected':''}>Híbrido</option>
-          <option value="Híbrido enchufable" ${fData.combustible==='Híbrido enchufable'?'selected':''}>Híbrido enchufable</option>
-          <option value="GLP" ${fData.combustible==='GLP'?'selected':''}>GLP</option>
-        </select></div>
-      <div class="fg"><label>Cambio</label>
-        <select name="cambio">
-          <option value="" ${!fData.cambio?'selected':''}>Sin especificar</option>
-          <option value="Manual" ${fData.cambio==='Manual'?'selected':''}>Manual</option>
-          <option value="Automático" ${fData.cambio==='Automático'?'selected':''}>Automático</option>
-        </select></div>
-      <div class="fg"><label>Potencia (CV) <span class="opt">(opcional)</span></label>
-        <input type="number" name="potencia_cv" value="${fData.potencia_cv??''}" placeholder="120" min="0" max="2000"></div>
-      <div class="fg"><label>Motor <span class="opt">(opcional)</span></label>
-        <input type="text" name="motor" value="${esc(fData.motor||'')}" placeholder="ej: 2.3 dCi 145, OM651…"></div>
-      <div class="fg"><label>Puertas <span class="opt">(opcional)</span></label>
-        <select name="puertas">
-          <option value="" ${!fData.puertas?'selected':''}>Sin especificar</option>
-          <option value="2" ${fData.puertas==2?'selected':''}>2</option>
-          <option value="3" ${fData.puertas==3?'selected':''}>3</option>
-          <option value="4" ${fData.puertas==4?'selected':''}>4</option>
-          <option value="5" ${fData.puertas==5?'selected':''}>5</option>
-        </select></div>
-      <div class="fg"><label>Plazas <span class="opt">(opcional)</span></label>
-        <input type="number" name="plazas" value="${fData.plazas??''}" placeholder="5" min="1" max="20"></div>
-      <div class="fg"><label>Etiqueta DGT</label>
-        <select name="etiqueta_dgt">
-          <option value="" ${!fData.etiqueta_dgt?'selected':''}>Sin especificar</option>
-          <option value="0" ${fData.etiqueta_dgt==='0'?'selected':''}>0 (Cero emisiones)</option>
-          <option value="ECO" ${fData.etiqueta_dgt==='ECO'?'selected':''}>ECO</option>
-          <option value="C" ${fData.etiqueta_dgt==='C'?'selected':''}>C</option>
-          <option value="B" ${fData.etiqueta_dgt==='B'?'selected':''}>B</option>
-          <option value="Sin etiqueta" ${fData.etiqueta_dgt==='Sin etiqueta'?'selected':''}>Sin etiqueta</option>
-        </select></div>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Fotos <span class="opt" style="font-weight:400;font-size:12px">· arrastra para reordenar</span></div>
-      <span class="fsec-badge pub">${IC.eye11} Visible en la web</span>
-    </div>
-    <div id="photoGrid">${renderPhotoGrid()}</div>
-    <label class="photo-upload-area" for="photoInput">
-      <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(this)">
-      <div class="photo-upload-prompt">
-        <span style="color:var(--text-2)">${IC.camera}</span>
-        <span class="up-label">Haz clic para subir fotos</span>
-        <span class="up-hint">JPG, PNG · puedes seleccionar varias</span>
-      </div>
-    </label>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Precio de venta</div>
-      <span class="fsec-badge pub">${IC.eye11} Visible en la web</span>
-    </div>
-    <div class="fg">
-      <label>PVP objetivo (€)</label>
-      <input type="number" name="salePrice" id="sp" value="${fData.salePrice||''}" placeholder="11500" min="0" step="1" oninput="refreshPricing();refreshIvaDisplay()">
-      <div class="input-hint">Precio al que planeas vender</div>
-    </div>
-    <div class="fg" style="margin-top:10px">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;font-size:12px;color:var(--text)">
-        <input type="checkbox" id="ivaCheck" ${fData.ivaChecked?'checked':''}
-               onchange="refreshIvaDisplay()"
-               style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;margin:0">
-        Precio + IVA (21%)
-      </label>
-      <input type="hidden" name="ivaChecked" id="ivaHidden" value="${fData.ivaChecked?'true':'false'}">
-    </div>
-    <div id="ivaDisplay" class="${fData.ivaChecked?'':'hidden'}">
-      ${fData.ivaChecked&&fData.salePrice?renderVentaIvaBox(+fData.salePrice):''}
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Descripción pública</div>
-      <span class="fsec-badge pub">${IC.eye11} Visible en la web</span>
-    </div>
-    <div class="fg">
-      <textarea name="descripcion" rows="4" placeholder="Estado general, equipamiento destacado, extras, historial de revisiones… (visible para los clientes en el catálogo)">${esc(fData.descripcion||'')}</textarea>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Datos internos</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="fgrid">
-      <div class="fg"><label>Matrícula</label>
-        <input type="text" name="matricula" value="${esc(fData.matricula||'')}" placeholder="1234 ABC" autocomplete="off" style="font-family:monospace;letter-spacing:.06em;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
-      <div class="fg"><label>Nº Bastidor <span class="opt">(opcional)</span></label>
-        <input type="text" name="vin" value="${esc(fData.vin||'')}" placeholder="WVWZZZ1KZ…" autocomplete="off" style="font-family:monospace;font-size:12px"></div>
-      <div class="fg"><label>Fecha de entrada *</label>
-        <input type="date" name="entryDate" value="${fData.entryDate||today}" required></div>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Origen del vehículo</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="fgrid-2">
-      <div class="fg"><label>Proveedor <span class="opt">(opcional)</span></label>
-        <input type="text" name="proveedor" value="${esc(fData.proveedor||'')}" placeholder="Nombre del vendedor o empresa" autocomplete="off"></div>
-      <div class="fg"><label>Tipo de origen</label>
-        <select name="origen">
-          <option value="" ${!fData.origen?'selected':''}>Seleccionar...</option>
-          ${origenOpts.map(o=>`<option value="${o}" ${fData.origen===o?'selected':''}>${o}</option>`).join('')}
-        </select></div>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Compra y venta</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="fg">
-      <label>Precio de compra (€) *</label>
-      <input type="number" name="purchasePrice" id="pp" value="${fData.purchasePrice||''}" placeholder="8500" min="0" step="1" required oninput="refreshPricing()">
-      <div class="input-hint">Precio de adquisición</div>
-    </div>
-    <div class="fg" style="margin-top:12px">
-      <label>Forma de pago de la compra</label>
-      <select name="formaPagoCompra" id="formaPagoCompra" onchange="toggleMixtoFields()">
-        <option value="transferencia" ${(fData.forma_pago_compra||'transferencia')==='transferencia'?'selected':''}>Transferencia bancaria</option>
-        <option value="efectivo" ${(fData.forma_pago_compra||'')==='efectivo'?'selected':''}>Efectivo</option>
-        <option value="mixto" ${(fData.forma_pago_compra||'')==='mixto'?'selected':''}>Mixto</option>
-      </select>
-    </div>
-    <div id="mixtoFields" style="margin-top:12px;display:${(fData.forma_pago_compra||'')==='mixto'?'block':'none'};overflow:hidden;transition:all .2s ease">
-      <div class="fgrid-2">
-        <div class="fg">
-          <label>Importe transferencia (€)</label>
-          <input type="number" name="importeTransferenciaCompra" id="importeTransferenciaCompra" value="${fData.importe_transferencia_compra||''}" placeholder="0" min="0" step="1" oninput="checkMixtoSum()">
-        </div>
-        <div class="fg">
-          <label>Importe efectivo (€)</label>
-          <input type="number" name="importeEfectivoCompra" id="importeEfectivoCompra" value="${fData.importe_efectivo_compra||''}" placeholder="0" min="0" step="1" oninput="checkMixtoSum()">
-        </div>
-      </div>
-      <div id="mixtoHint" class="input-hint" style="margin-top:4px"></div>
-    </div>
-    <div class="fg" style="margin-top:12px">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;font-size:12px;color:var(--text)">
-        <input type="checkbox" id="compraConIvaCheck" ${fData.compra_con_iva?'checked':''}
-               onchange="refreshCompraIva()"
-               style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;margin:0">
-        Compra con IVA (factura de empresa o autónomo)
-      </label>
-      <input type="hidden" name="compraConIva" id="compraConIvaHidden" value="${fData.compra_con_iva?'true':'false'}">
-    </div>
-    <div id="compraIvaDisplay" class="${fData.compra_con_iva?'':'hidden'}" style="margin-top:12px">
-      ${fData.compra_con_iva?renderCompraIvaBox(fData.purchasePrice||0,fData.forma_pago_compra||'transferencia',fData.importe_transferencia_compra||0,fData.importe_efectivo_compra||0):''}
-    </div>
-    <div id="soldPriceFields" class="${isSold?'':'hidden'}">
-      <div class="form-subsection-title">Datos de la venta</div>
-      <div class="fgrid-2">
-        <div class="fg"><label>Precio de venta real (€)</label>
-          <input type="number" name="saleRealPrice" id="realsp" value="${fData.saleRealPrice||''}" placeholder="11200" min="0" step="1" oninput="refreshPricing()">
-          <div class="input-hint">Precio al que se cerró la operación</div></div>
-        <div class="fg"><label>Fecha de venta</label>
-          <input type="date" name="saleDate" id="soldDateForm" value="${fData.saleDate||today}"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Gastos asociados</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="exp-header">
-      <span>Importe €</span><span>Concepto</span><span>Categoría</span><span></span>
-    </div>
-    <div class="exp-list" id="expList">${renderExpLines()}</div>
-    <button type="button" class="btn-icon-add" onclick="addExp()" style="margin-bottom:14px">${IC.plus} Añadir gasto</button>
-    <div class="exp-footer">
-      <span class="exp-footer-label">Total gastos</span>
-      <span class="exp-footer-val num" id="expTotal">${eur(sumExp())}</span>
-    </div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Resumen económico</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="price-box" id="priceBox">${renderPriceBox()}</div>
-  </div>
-
-  <div class="fsec">
-    <div class="fsec-title-row">
-      <div class="fsec-title">Notas internas</div>
-      <span class="fsec-badge prv">${IC.lock11} Solo tú</span>
-    </div>
-    <div class="fg">
-      <textarea name="notes" placeholder="Historial de revisiones, detalles del comprador, pendientes…">${esc(fData.notes||'')}</textarea>
-    </div>
-  </div>
-
-</div>
-<div class="form-actions">
-  <button type="button" class="btn btn-secondary" onclick="showDash()">Cancelar</button>
-  <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveVehicle()">
-    ${isEdit?IC.save+' Guardar cambios':IC.check+' Añadir al stock'}
-  </button>
-</div>
-</form>`;
-}
-
-function updateSoldFields(status) {
-  if (status==='vendido' && fData.status!=='vendido') {
-    const sel=document.querySelector('[name="status"]');
-    if (sel) sel.value = fData.status||'en_preparacion';
-    openSoldModal(S.editId);
-    return;
-  }
-  const el=document.getElementById('soldPriceFields');
-  if (el) { if(status==='vendido') el.classList.remove('hidden'); else el.classList.add('hidden'); }
-  refreshPubDisplay();
-  refreshPricing();
-}
-
-function renderExpLines() {
-  return fExp.map(e => `
-    <div class="exp-line" data-id="${e.id}">
-      <input type="number" placeholder="0 €" min="0" step="1" value="${e.amount||''}" oninput="updExp('${e.id}','amount',this.value)">
-      <input type="text" list="dconcepts" placeholder="Concepto (ej: Pintura, ITV…)" value="${esc(e.concept||'')}" oninput="updExp('${e.id}','concept',this.value)">
-      <select class="exp-cat-sel" onchange="updExp('${e.id}','categoria',this.value)">
-        <option value="" ${!e.categoria?'selected':''}>Categoría…</option>
-        ${EXP_CATS.map(c=>`<option value="${c}" ${e.categoria===c?'selected':''}>${c}</option>`).join('')}
-      </select>
-      <button type="button" class="btn-icon-del exp-del-btn" onclick="delExp('${e.id}')" ${fExp.length===1?'disabled':''} title="Eliminar gasto">
-        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-    </div>`).join('');
-}
-
-function renderPriceBox() {
-  const pp     = +document.getElementById('pp')?.value    || +fData.purchasePrice  || 0;
-  const sp     = +document.getElementById('sp')?.value    || +fData.salePrice      || 0;
-  const realSp = +document.getElementById('realsp')?.value || +fData.saleRealPrice || 0;
-  const statusEl = document.querySelector('[name="status"]');
-  const isSold   = statusEl ? statusEl.value==='vendido' : fData.status==='vendido';
-  const effectiveSp = isSold && realSp ? realSp : sp;
-  const te = sumExp(), tc = pp+te, mg = effectiveSp-tc, mp = tc>0?(mg/tc)*100:0;
-  const pvpRow = (isSold && realSp)
-    ? `<div class="prow" style="margin-top:8px"><span class="plabel">PVP objetivo</span><span class="pval num" style="color:var(--text-2)">${eur(sp)}</span></div>
-       <div class="prow"><span class="plabel" style="font-weight:600;color:var(--text)">Precio venta real</span><span class="pval num">${eur(realSp)}</span></div>`
-    : `<div class="prow" style="margin-top:8px"><span class="plabel">Precio de venta</span><span class="pval num">${eur(sp)}</span></div>`;
-  return `
-    <div class="prow"><span class="plabel">Precio de compra</span><span class="pval num">${eur(pp)}</span></div>
-    <div class="prow"><span class="plabel">Total gastos</span><span class="pval num">${eur(te)}</span></div>
-    <div class="prow sep"><span class="plabel" style="font-weight:700;color:var(--text)">Coste total</span><span class="pval num" style="font-size:15px">${eur(tc)}</span></div>
-    ${pvpRow}
-    <div class="prow big">
-      <span class="plabel">Margen bruto</span>
-      <span class="pval num" style="color:${mg>=0?'var(--success)':'var(--danger)'}">${eur(mg)} · ${pct(mp)}</span>
-    </div>`;
+  _fIni = textosDe(fData); _fv = {..._fIni};
+  _fPaso = 0; _fMas = EXTRA.some(k => _fIni[k]); _fFalta = new Map(); _fError = '';
+  _sub = nuevasSubidas(S.editId||fNewId);
 }
 
 const sumExp = () => fExp.reduce((s,e)=>s+(+e.amount||0),0);
-function addExp()  { fExp.push({id:uid(),concept:'',amount:'',categoria:''}); document.getElementById('expList').innerHTML=renderExpLines(); refreshPricing(); }
-function delExp(id) {
-  if (fExp.length<=1) return;
-  if (S.editId && !confirm('¿Eliminar esta línea de gasto?')) return;
-  fExp=fExp.filter(e=>e.id!==id);
-  document.getElementById('expList').innerHTML=renderExpLines();
-  refreshPricing();
-}
-function updExp(id,field,val) {
-  const e=fExp.find(x=>x.id===id); if(e) e[field]=val;
-  document.getElementById('expTotal').textContent=eur(sumExp());
-  document.getElementById('priceBox').innerHTML=renderPriceBox();
-}
-function refreshPricing() {
-  document.getElementById('expTotal').textContent=eur(sumExp());
-  document.getElementById('priceBox').innerHTML=renderPriceBox();
-  refreshCompraIva();
-}
-function toggleMixtoFields() {
-  const sel = document.getElementById('formaPagoCompra');
-  const box = document.getElementById('mixtoFields');
-  if (!sel || !box) return;
-  box.style.display = sel.value === 'mixto' ? 'block' : 'none';
-  if (sel.value !== 'mixto') { const h = document.getElementById('mixtoHint'); if (h) h.textContent = ''; }
-  refreshCompraIva();
-}
-function checkMixtoSum() {
-  const pp  = +document.getElementById('pp')?.value || 0;
-  const tr  = +document.getElementById('importeTransferenciaCompra')?.value || 0;
-  const ef  = +document.getElementById('importeEfectivoCompra')?.value || 0;
-  const hint = document.getElementById('mixtoHint');
-  if (!hint) return;
-  const sum = tr + ef;
-  if (pp && sum !== pp) {
-    hint.textContent = `Suma: ${eur(sum)} — diferencia de ${eur(Math.abs(pp - sum))} con el precio de compra`;
-    hint.style.color = 'var(--warning)';
-  } else if (pp && sum === pp) {
-    hint.textContent = `Suma correcta: ${eur(sum)}`;
-    hint.style.color = 'var(--success)';
-  } else {
-    hint.textContent = '';
-  }
-  refreshCompraIva();
-}
-function refreshPubDisplay() {
-  const cb=document.getElementById('pubCheck');
-  const hidden=document.getElementById('pubHidden');
-  // Un vehículo vendido no puede estar en el catálogo.
-  if(cb?.checked&&document.querySelector('[name="status"]')?.value==='vendido'){ cb.checked=false; toast(AVISO_VENDIDO,4500,'error'); }
-  if(cb&&hidden) hidden.value=cb.checked?'true':'false';
-}
 const AVISO_VENDIDO='Este vehículo está vendido: no se puede publicar en el catálogo.';
 const AVISO_REPUBLICAR='El vehículo ya no está vendido, pero no está publicado. Publícalo otra vez si quieres que salga en el catálogo.';
 
@@ -3940,202 +3595,517 @@ async function updatePublicado(id, val) {
   finally { finGuardadoRapido(); }
 }
 
-function refreshIvaDisplay() {
-  const cb=document.getElementById('ivaCheck');
-  const hidden=document.getElementById('ivaHidden');
-  const disp=document.getElementById('ivaDisplay');
-  if(!cb||!disp) return;
-  if(hidden) hidden.value=cb.checked?'true':'false';
-  if(cb.checked){
-    const sp=+document.getElementById('sp')?.value||0;
-    disp.classList.remove('hidden');
-    disp.innerHTML=renderVentaIvaBox(sp);
-  } else {
-    disp.classList.add('hidden');
-  }
-}
-function renderCompraIvaBox(pp, fp, tr, ef) {
-  const base = fp === 'mixto' ? tr : pp;
-  const iva  = base / 1.21 * 0.21;
-  const dr = (l, v, bold) =>
-    `<div style="display:flex;justify-content:space-between;align-items:center${bold?';margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)':''}">
-      <span>${l}</span><span style="font-weight:${bold?700:500};color:${bold?'var(--primary)':'var(--text)'}">${v}</span>
-    </div>`;
-  const rows = fp === 'mixto'
-    ? dr('Base imponible (con factura)', eur(base/1.21))
-      + dr('IVA soportado (21%)', eur(iva))
-      + dr('Sin factura (efectivo)', eur(ef))
-      + dr('Total pagado', eur(pp), true)
-    : dr('Base imponible', eur(base/1.21))
-      + dr('IVA soportado (21%)', eur(iva))
-      + dr('Total pagado', eur(pp), true);
-  return `<div style="background:var(--primary-light);border-radius:var(--r);padding:10px 12px;margin-top:8px;font-size:12px;display:flex;flex-direction:column;gap:4px;color:var(--text-2)">${rows}</div>`;
-}
-function renderVentaIvaBox(sp) {
-  const dr = (l, v, bold) =>
-    `<div style="display:flex;justify-content:space-between;align-items:center${bold?';margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)':''}">
-      <span>${l}</span><span style="font-weight:${bold?700:500};color:${bold?'var(--primary)':'var(--text)'}">${v}</span>
-    </div>`;
-  return `<div style="background:var(--primary-light);border-radius:var(--r);padding:10px 12px;margin-top:8px;font-size:12px;display:flex;flex-direction:column;gap:4px;color:var(--text-2)">
-    ${dr('Base imponible', eur(sp))}
-    ${dr('IVA repercutido (21%)', eur(sp*0.21))}
-    ${dr('Precio final para el cliente', eur(sp*1.21), true)}
-  </div>`;
-}
-function refreshCompraIva() {
-  const cb     = document.getElementById('compraConIvaCheck');
-  const hidden = document.getElementById('compraConIvaHidden');
-  const disp   = document.getElementById('compraIvaDisplay');
-  if (!cb || !disp) return;
-  if (hidden) hidden.value = cb.checked ? 'true' : 'false';
-  if (cb.checked) {
-    const pp  = +document.getElementById('pp')?.value || 0;
-    const sel = document.getElementById('formaPagoCompra');
-    const fp  = sel?.value || 'transferencia';
-    const tr  = +document.getElementById('importeTransferenciaCompra')?.value || 0;
-    const ef  = +document.getElementById('importeEfectivoCompra')?.value || 0;
-    disp.classList.remove('hidden');
-    disp.innerHTML = renderCompraIvaBox(pp, fp, tr, ef);
-  } else {
-    disp.classList.add('hidden');
-  }
-}
-
-// ─── PHOTOS + DRAG & DROP ────────────────────────────────────
-function renderPhotoGrid() {
-  if (!fPhotos.length) return '';
-  return `<div class="photo-grid">${fPhotos.map((p,i) => {
-    const src = (typeof p === 'object' && p !== null) ? p.preview : p;
-    return `
-    <div class="photo-item" draggable="true"
-         ondragstart="photoDragStart(event,${i})"
-         ondragover="photoDragOver(event)"
-         ondragenter="photoDragEnter(event)"
-         ondragleave="photoDragLeave(event)"
-         ondrop="photoDrop(event,${i})"
-         ondragend="photoDragEnd(event)"
-         ontouchstart="photoTouchStart(event,${i})"
-         ontouchmove="photoTouchMove(event)"
-         ontouchend="photoTouchEnd(event)"
-         ontouchcancel="photoTouchEnd(event)">
-      <img src="${src}" alt="Foto ${i+1}">
-      <button type="button" class="photo-remove" onclick="removePhoto(${i})" title="Eliminar">
-        <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-      <div class="photo-drag-hint">${IC.grip}</div>
-      ${i===0?'<span class="photo-main-badge">Principal</span>':''}
-    </div>`; }).join('')}</div>`;
-}
-
-function photoDragStart(e, idx) {
-  dragSrcIdx = idx;
-  e.dataTransfer.effectAllowed = 'move';
-  setTimeout(() => e.target.closest('.photo-item').classList.add('dragging'), 0);
-}
-function photoDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect='move'; }
-function photoDragEnter(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
-function photoDragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drag-over'); }
-function photoDrop(e, targetIdx) {
-  e.preventDefault();
-  e.currentTarget.classList.remove('drag-over');
-  if (dragSrcIdx===null || dragSrcIdx===targetIdx) { dragSrcIdx=null; return; }
-  const ph=[...fPhotos];
-  const [moved]=ph.splice(dragSrcIdx,1);
-  ph.splice(targetIdx,0,moved);
-  fPhotos=ph; dragSrcIdx=null;
-  refreshPhotos();
-}
-function photoDragEnd() {
-  dragSrcIdx=null;
-  document.querySelectorAll('.photo-item').forEach(el=>el.classList.remove('dragging','drag-over'));
-}
-
-// ── TOUCH DRAG & DROP ──────────────────────────────────────────
-let _tdActive=false, _tdSrcIdx=null, _tdEl=null;
-let _tdStartX=0, _tdStartY=0, _tdTimer=null, _tdTargetIdx=null;
-
-function photoTouchStart(e, idx) {
-  if (e.touches.length > 1) return;
-  const t = e.touches[0];
-  _tdSrcIdx = idx; _tdEl = e.currentTarget;
-  _tdStartX = t.clientX; _tdStartY = t.clientY;
-  _tdActive = false; _tdTargetIdx = null;
-  _tdTimer = setTimeout(() => {
-    _tdActive = true;
-    _tdEl.classList.add('dragging', 'touch-dragging');
-    if (navigator.vibrate) navigator.vibrate(50);
-  }, 300);
-}
-
-function photoTouchMove(e) {
-  const t = e.touches[0];
-  if (!_tdActive) {
-    if (Math.abs(t.clientX - _tdStartX) > 8 || Math.abs(t.clientY - _tdStartY) > 8) {
-      clearTimeout(_tdTimer); _tdTimer = null;
-    }
-    return;
-  }
-  e.preventDefault();
-  const dx = t.clientX - _tdStartX, dy = t.clientY - _tdStartY;
-  _tdEl.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
-  _tdEl.style.zIndex = '200';
-  _tdEl.style.pointerEvents = 'none';
-  const over = document.elementFromPoint(t.clientX, t.clientY)?.closest('.photo-item');
-  _tdEl.style.pointerEvents = '';
-  document.querySelectorAll('#photoGrid .photo-item').forEach(el =>
-    el.classList.toggle('drag-over', el === over && el !== _tdEl)
-  );
-  _tdTargetIdx = (over && over !== _tdEl)
-    ? [...document.querySelectorAll('#photoGrid .photo-item')].indexOf(over)
-    : null;
-}
-
-function photoTouchEnd(e) {
-  clearTimeout(_tdTimer); _tdTimer = null;
-  if (_tdActive && _tdSrcIdx !== null && _tdTargetIdx !== null && _tdSrcIdx !== _tdTargetIdx) {
-    const ph = [...fPhotos];
-    const [moved] = ph.splice(_tdSrcIdx, 1);
-    ph.splice(_tdTargetIdx, 0, moved);
-    fPhotos = ph;
-    refreshPhotos();
-  } else if (_tdEl) {
-    _tdEl.style.transform = '';
-    _tdEl.style.zIndex = '';
-    _tdEl.classList.remove('dragging', 'touch-dragging');
-    document.querySelectorAll('#photoGrid .photo-item').forEach(el => el.classList.remove('drag-over'));
-  }
-  _tdActive = false; _tdSrcIdx = null; _tdEl = null; _tdTargetIdx = null;
-}
-
-function handlePhotoUpload(input) {
-  Array.from(input.files).forEach(async file => {
-    const preview = await compressImage(file);
-    fPhotos.push({ preview });
-    refreshPhotos();
-  });
-  input.value='';
-}
+// ─── FOTOS ───────────────────────────────────────────────────
 async function compressImage(file) {
   const MAX=1600;
-  const bitmap=await createImageBitmap(file,{imageOrientation:'from-image',resizeQuality:'high'});
-  let w=bitmap.width, h=bitmap.height;
+  let bitmap;
+  try { bitmap=await createImageBitmap(file,{imageOrientation:'from-image',resizeQuality:'high'}); }
+  catch(_) { // algunas HEIC solo se dejan leer como imagen de la página
+    const url=URL.createObjectURL(file), img=new Image();
+    try { img.src=url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+    bitmap=img;
+  }
+  let w=bitmap.naturalWidth||bitmap.width, h=bitmap.naturalHeight||bitmap.height;
   if(w>MAX||h>MAX){ if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   c.getContext('2d').drawImage(bitmap,0,0,w,h);
-  bitmap.close();
+  bitmap.close?.();
   return c.toDataURL('image/jpeg',.80);
 }
-function removePhoto(idx) {
-  const item = fPhotos[idx];
-  if (typeof item === 'string' && item.includes('supabase.co/storage')) {
-    const m = item.match(new RegExp('/'+CLIENT_CONFIG.bucket+'/(.+)$'));
-    if (m) fStorageToDelete.push(m[1]);
-  }
-  fPhotos.splice(idx, 1);
-  refreshPhotos();
-}
-function refreshPhotos()  { const el=document.getElementById('photoGrid'); if(el) el.innerHTML=renderPhotoGrid(); }
+// ─── AÑADIR Y EDITAR (pantallas 14, 14b, 15 y 25 a 25d) ──────
+// Un formulario con dos colocaciones. En ordenador va todo seguido, con el resumen al lado. Hasta 1100 px son cuatro
+// pasos que existen a la vez y de los que se ve uno: cambiar de paso no borra nada.
+// Lo escrito vive en _fv (texto de cada campo, por su nombre), fExp y fPhotos. Lo que se calcula con ello son zonas.
+const PASOS = ['Fotos','Datos','Precio','Publicar'];
+const PASO_DE = { brand:1, model:1, year:1, km:1, potencia_cv:1, plazas:1 }; // los demás que pueden fallar están en Precio
+const OBLIGATORIOS = { brand:'marca', model:'modelo', year:'año', purchasePrice:'precio de compra' };
+// Cómo se llama en los datos del coche lo que en el formulario tiene otro nombre.
+const CLAVES = { formaPagoCompra:'forma_pago_compra', importeTransferenciaCompra:'importe_transferencia_compra', importeEfectivoCompra:'importe_efectivo_compra', compraConIva:'compra_con_iva' };
+// Euros con céntimos, y enteros con o sin puntos. El número es cuántas cifras caben como mucho.
+const EUROS = { salePrice:'precio de venta', purchasePrice:'precio de compra', saleRealPrice:'precio real de venta', importeTransferenciaCompra:'importe por transferencia', importeEfectivoCompra:'importe en efectivo' };
+const ENTEROS = { km:7, year:4, potencia_cv:4, plazas:2 };
+const EXTRA = ['color','etiqueta_dgt','motor','potencia_cv','puertas','plazas','matricula','vin','proveedor','origen','notes'];
+let _fv = {}, _fIni = {};          // lo escrito y lo que había al abrir
+let _fPaso = 0, _fMas = false;     // paso del móvil y si se han abierto "más datos"
+let _fFalta = new Map(), _fError = ''; // campos en rojo: 'falta' o 'mal'
+let _fDibujado = null;             // formulario que ya está en pantalla
+let _sub = null;                   // las fotos subidas desde este formulario
+let _fVer = {};                    // foto recién subida → su copia en memoria, para no descargarla
 
+const saltos = t => String(t??'').replace(/\r\n?/g,'\n');
+// El texto que enseña cada campo para un coche.
+function textosDe(v) {
+  const t = {};
+  for (const k of ['brand','model','color','combustible','cambio','etiqueta_dgt','motor','matricula','vin','proveedor','origen','descripcion','notes','year','potencia_cv','puertas','plazas']) t[k] = saltos(v[k]);
+  for (const k in EUROS) t[k] = textoImporte(v[CLAVES[k]||k]);
+  t.km = +v.km>0 ? miles(v.km) : '';
+  t.entryDate = saltos(v.entryDate).slice(0,10) || new Date().toISOString().split('T')[0];
+  t.saleDate = saltos(v.saleDate).slice(0,10);
+  t.status = v.status||'en_preparacion'; t.formaPagoCompra = v.forma_pago_compra||'transferencia';
+  t.publicado = String(!!v.publicado && v.status!=='vendido');
+  t.destacado = String(!!v.destacado); t.ivaChecked = String(!!v.ivaChecked); t.compraConIva = String(!!v.compra_con_iva);
+  return t;
+}
+
+// ── Importes ──
+// Lee lo escrito en un campo de euros. Vacío es '' y cero es 0. null si no se entiende.
+function leerEuros(texto) {
+  const t = String(texto??'').trim().replace(/,$/,'');
+  return t==='' ? '' : /^0+(,0{1,2})?$/.test(t) ? 0 : leerImporte(t);
+}
+// El valor de un campo para guardarlo. Si el texto es el mismo que al abrir se devuelve el dato original, no lo que se
+// lee en pantalla: abrir y guardar no cambia ni un céntimo. null si no se entiende.
+function valorCampo(n, texto) {
+  const t = saltos(texto);
+  if (t===_fIni[n] && !['true','false'].includes(t)) { const o = fData[CLAVES[n]||n]; return o===undefined || o===null ? t : String(o); }
+  if (n in EUROS) { const x = leerEuros(t); return x===null ? null : String(x); }
+  return n in ENTEROS ? t.replace(/\D/g,'') : t;
+}
+// Pone los puntos de miles mientras se escribe. El cursor se cuenta en cifras y no en posiciones, para que no salte.
+// tipo: 'euros' (dos decimales), 'km' (con puntos y sin decimales) o 'cifras' (ni una cosa ni la otra).
+function ponerPuntos(texto, cursor, { tipo='euros', antes='', accion='', tecla='', caben=9 } = {}) {
+  let t = String(texto), c = cursor;
+  if (accion==='insertFromPaste' || accion==='insertReplacementText') {
+    // Lo pegado puede venir como 12.500 €, 12500.50 o 12,500.50.
+    const x = t.replace(/[^\d.,]/g,'');
+    t = /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(x) ? x.replace(/,/g,'').replace('.',',') : /^\d+\.\d{1,2}$/.test(x) ? x.replace('.',',') : x;
+    if (tipo!=='euros') t = t.replace(/,.*$/,'');
+    c = t.length;
+  } else if (tipo==='euros' && (tecla==='.' || tecla===',') && c===t.length && t.indexOf(',')<0) t = t.slice(0,-1)+','; // el teclado puede dar punto en vez de coma
+  const util = tipo==='euros' ? /[\d,]/ : /\d/, limpio = x => [...x].filter(k => util.test(k)).join('');
+  let n = limpio(t.slice(0,c)).length, s = limpio(t);
+  // Se ha borrado solo un punto: lo que se quería borrar es la cifra de al lado.
+  if (/^delete/.test(accion) && antes!==t && s===limpio(antes)) {
+    const i = accion==='deleteContentForward' ? n : n-1;
+    if (i>=0) { s = s.slice(0,i)+s.slice(i+1); n = i; }
+  }
+  let coma = s.indexOf(',');
+  if (coma>=0) { const resto = s.slice(coma+1), quito = [...s.slice(coma+1,n)].filter(k => k===',').length; s = s.slice(0,coma+1)+resto.replace(/,/g,'').slice(0,2); n = Math.min(s.length, n-quito); }
+  if (coma===0) { s = '0'+s; n++; coma = 1; }
+  let e = coma<0 ? s : s.slice(0,coma); const d = coma<0 ? '' : s.slice(coma);
+  if (tipo!=='cifras') { const ceros = /^0+(?=\d)/.exec(e)?.[0].length||0; e = e.slice(ceros); n = Math.max(0, n-ceros); }
+  if (e.length>caben) { const sobra = e.length-caben; if (n>caben) n = Math.max(caben, n-sobra); e = e.slice(0,caben); }
+  const final = (tipo==='cifras' ? e : e.replace(/\B(?=(\d{3})+$)/g,'.'))+d;
+  let p = 0; for (let k = 0; k<n && p<final.length; p++) if (final[p]!=='.') k++;
+  return { texto:final, cursor:p };
+}
+function escribirCifra(el, e) {
+  const n = el.name, r = ponerPuntos(el.value, el.selectionStart??el.value.length, { tipo:el.dataset.cifra, antes:el.dataset.antes??el.defaultValue, accion:e?.inputType||'', tecla:e?.data||'', caben:ENTEROS[n]||9 });
+  if (el.value!==r.texto) { el.value = r.texto; if (document.activeElement===el) el.setSelectionRange(r.cursor, r.cursor); }
+  el.dataset.antes = r.texto;
+}
+
+// ── Leer lo escrito ──
+// Lo mismo que recibía antes el guardado: cada campo por su nombre, con los números sin puntos.
+function leerFormulario() {
+  const d = {}, mal = [];
+  document.getElementById('vForm').querySelectorAll('[name]').forEach(el => { const x = valorCampo(el.name, el.value); if (x===null) mal.push(el.name); d[el.name] = x??''; });
+  return { d, mal };
+}
+function recogerEscrito() {
+  if (_fDibujado!==fNewId) return;
+  document.getElementById('vForm')?.querySelectorAll('[name]').forEach(el => { _fv[el.name] = saltos(el.value); });
+}
+// Un coche que ya venía sin precio de compra se deja guardar; a los demás no se les puede quitar.
+function faltaEnFormulario(d) {
+  return Object.keys(OBLIGATORIOS).filter(k => k==='purchasePrice' ? !(+d[k]>0) && (!S.editId || +fData.purchasePrice>0) : k==='year' ? !+d[k] : !d[k]?.trim());
+}
+function ponerError() {
+  const de = x => [..._fFalta.keys()].filter(k => _fFalta.get(k)===x), falta = de('falta'), mal = de('mal');
+  _fError = falta.length ? `Falta ${enLista(falta.map(k => OBLIGATORIOS[k]))}.` : mal.length ? `Revisa ${enLista(mal.map(k => EUROS[k]))}: no se entiende.` : '';
+}
+function marcarFalta(campos, como='falta') {
+  _fFalta = new Map(campos.map(k => [k,como])); ponerError(); ponerRojos();
+  const n = campos[0];
+  if (!esOrdenador()) irPaso(PASO_DE[n]??2); else pintarFormulario();
+  const el = document.querySelector(`#vForm [name="${n}"]`);
+  el?.scrollIntoView({block:'center'}); if (esOrdenador()) el?.focus({preventScroll:true});
+}
+function ponerRojos() { document.querySelectorAll('#vForm .sd-campo[name]').forEach(el => { if (_fFalta.has(el.name)) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid'); }); }
+// El coche tal y como está escrito ahora mismo, para calcular con las mismas funciones que la ficha.
+function cocheEscrito() {
+  const n = k => +valorCampo(k,_fv[k])||0;
+  return { ...fData, id:S.editId||fNewId, brand:_fv.brand.trim(), model:_fv.model.trim(), year:_fv.year, km:n('km'), combustible:_fv.combustible, status:_fv.status,
+    salePrice:n('salePrice'), purchasePrice:n('purchasePrice'), saleRealPrice:n('saleRealPrice')||null, saleDate:_fv.saleDate, ivaChecked:_fv.ivaChecked==='true',
+    forma_pago_compra:_fv.formaPagoCompra, importe_transferencia_compra:n('importeTransferenciaCompra'), importe_efectivo_compra:n('importeEfectivoCompra'), compra_con_iva:_fv.compraConIva==='true', expenses:fExp };
+}
+
+// ── Zonas: lo que cambia mientras se escribe ──
+const euros = n => conCentimos(n)+' €', centimos = n => Math.round(+(n*100).toFixed(4))/100;
+const CAMARA = n => `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h3l1.3-2h5.4l1.3 2h3v10H3z"/><circle cx="10" cy="11" r="3"/></svg>`;
+const fotoVista = p => !p ? '' : typeof p==='string' ? _fVer[p]||p : p.ver||p.preview;
+const textoGasto = e => e.texto ?? (+e.amount ? conCentimos(e.amount) : '');
+const cuantosDestacados = () => vehiclesCache.filter(x => x.destacado && x.id!==(S.editId||fNewId)).length;
+const interruptor = (n, texto) => `<button type="button" class="sd-fila" role="switch" aria-checked="${_fv[n]==='true'}" onclick="cambiarInter('${n}')"><span>${texto}</span><span class="fi-inter"><span class="knob"></span></span></button>`;
+const ZONAS = {
+  previa(v) {
+    const d = datosVehiculo(v), f = fotoVista(fPhotos[0]), nombre = `${v.brand} ${v.model}`.trim();
+    return `${f?`<img class="fo-grande" src="${esc(f)}" alt="Foto principal">`:`<div class="fo-sinfoto">${CAMARA(26)}Tu foto principal</div>`}
+    <div class="fo-previa"><div class="fo-precio">${d.precio===null?'Precio':euros(d.precio)} <span>${v.ivaChecked&&d.precio!==null?'+ IVA':''}</span></div><div class="fo-nombre">${esc(nombre)||'Marca y modelo'}</div><div class="fo-datos">${esc(d.datos)||'Año, kilómetros y combustible'}</div></div>`;
+  },
+  margen(v) {
+    const c = calc(v), d = datosVehiculo(v), compra = +v.purchasePrice>0, vendido = v.status==='vendido', gana = d.margen>0;
+    return `<p class="fo-margen">${d.margen===null ? `Pon el precio de ${compra?'venta':d.precio===null?'compra y el de venta':'compra'} para ver tu margen.`
+      : !d.margen ? `Ni ganas ni pierdes: cuesta ${miles(c.totalCost)} €.`
+      : `${vendido?(gana?'Ganaste':'Perdiste'):gana?'Ganarás':'Perderás'} <span class="${gana?'fi-gana':'fi-pierde'}">${miles(Math.abs(d.margen))} €</span>, un ${Math.abs(c.marginPct).toLocaleString('es-ES',{maximumFractionDigits:1})} % sobre los ${miles(c.totalCost)} € que ${vendido?'costó':'cuesta'}.`}</p>`;
+  },
+  estado(v) {
+    const vendido = v.status==='vendido', si = _fv.destacado==='true', fecha = fechaCorta(v.saleDate);
+    return (vendido ? `<div class="fi-vendido"><p>Vendido${fecha?` el ${esc(fecha)}`:''}.</p><p class="fi-mas">Para que vuelva al stock, usa «Devolver al stock» en su ficha.</p></div>`
+      : `<div class="sd-grupo" role="group" aria-label="Estado">${['en_preparacion','disponible','reservado'].map(st => `<button type="button" class="sd-segmento seg" aria-pressed="${v.status===st}" onclick="ponerCampo('status','${st}')">${STATUS_LABEL[st]}</button>`).join('')}</div>${interruptor('publicado','Publicar en tu web')}`)
+      + (!vendido || fData.destacado ? interruptor('destacado', `Destacado en la portada <span class="fi-menor">(${cuantosDestacados()+(si?1:0)} de 5)</span>`) : '');
+  },
+  ivaVentaInter:() => interruptor('ivaChecked', esOrdenador() ? 'Se vende con IVA aparte (21 %)' : 'Se vende con IVA aparte'),
+  ivaCompraInter:() => interruptor('compraConIva', 'Comprado con factura e IVA'),
+  ivaVenta(v) {
+    if (!v.ivaChecked || !(+v.salePrice>0)) return '';
+    const iva = centimos(v.salePrice*.21);
+    return `<p class="fo-nota">El cliente pagará <strong>${euros(+v.salePrice+iva)}</strong> con IVA.</p><dl class="fi-lista fo-cuentas">${filaFicha('Base imponible', euros(v.salePrice))}${filaFicha('IVA 21 %', euros(iva))}</dl>`;
+  },
+  mixto(v) {
+    const compra = +v.purchasePrice, suma = centimos(v.importe_transferencia_compra+v.importe_efectivo_compra), dif = centimos(suma-compra);
+    if (v.forma_pago_compra!=='mixto' || !compra || !suma) return '';
+    return dif ? `<p class="fo-nota mal">Suman ${euros(suma)}: ${dif<0?'faltan':'sobran'} ${euros(Math.abs(dif))} para el precio de compra.</p>` : `<p class="fo-nota">Suman ${euros(suma)}, lo mismo que el precio de compra.</p>`;
+  },
+  ivaCompra(v) {
+    const mixto = v.forma_pago_compra==='mixto', base = mixto ? v.importe_transferencia_compra : v.purchasePrice, sinIva = centimos(base/1.21);
+    if (!v.compra_con_iva || !(base>0 || mixto && v.purchasePrice>0)) return '';
+    return `<dl class="fi-lista fo-cuentas">${filaFicha(mixto?'Base imponible (con factura)':'Base imponible', euros(sinIva))}${filaFicha('IVA 21 %', euros(base-sinIva))}${mixto?filaFicha('Sin factura (efectivo)', euros(v.importe_efectivo_compra)):''}${filaFicha('Total pagado', euros(v.purchasePrice), {fuerte:true})}</dl>`;
+  },
+  total() { const t = sumExp(); return t ? `<dl class="fi-lista">${filaFicha('Total de gastos', euros(t), {fuerte:true})}</dl>` : ''; },
+  pasos:() => PASOS.map((p,i) => `<button type="button" class="sd-segmento seg" aria-pressed="${i===_fPaso}" onclick="irPaso(${i})">${p}</button>`).join(''),
+  pie() {
+    const movil = !esOrdenador(), sigue = movil && !S.editId && _fPaso<3;
+    return `<p class="fi-error" role="alert"${_fError?'':' hidden'}>${esc(_fError)}</p><button type="button" class="sd-btn-pri ${movil?'toca':'pri'}" id="saveBtn"${_guardandoVehiculo?' disabled':''} onclick="${sigue?`irPaso(${_fPaso+1})`:'saveVehicle()'}">${sigue?'Siguiente':S.editId?'Guardar cambios':'Añadir al stock'}</button>${movil?'':'<button type="button" class="sd-btn-sua soft" onclick="salirDelFormulario()">Cancelar</button>'}`;
+  },
+  subiendo:() => _sub?.total ? `<p class="fo-nota" role="status">Subiendo ${Math.min(_sub.hechas+1,_sub.total)} de ${_sub.total}. Puedes seguir rellenando.</p>` : '',
+  fotos:() => fPhotos.map((p,i) => `<div class="fo-foto" data-foto="${i}" role="group" tabindex="0" aria-label="Foto ${i+1} de ${fPhotos.length}${i?'':', principal'}. Con las flechas la cambias de sitio" onpointerdown="cogerFoto(event,this)" ontouchmove="if(_arrastre&&_arrastre.vivo)event.preventDefault()" oncontextmenu="return false" onkeydown="moverConTeclas(event,this)"><img src="${esc(fotoVista(p))}" alt="" draggable="false">${i?'':'<span class="fo-marca">Principal</span>'}${typeof p==='object'&&(p.subiendo||p.falla)?`<span class="fo-marca sube">${p.falla?'Sin subir':'Subiendo'}</span>`:''}<button type="button" class="fo-quitar-foto" aria-label="Quitar foto ${i+1}" onclick="removePhoto(${i})"><span>${icono('M5 5l10 10M15 5L5 15',14)}</span></button></div>`).join(''),
+};
+const zona = n => `<div data-zona="${n}" data-clave="${n}">${ZONAS[n](cocheEscrito())}</div>`;
+// Sin decir cuáles, todas menos las fotos, que no cambian al escribir.
+function pintarFormulario(...cuales) {
+  if (S.view!=='form' || !_sub) return;
+  const v = cocheEscrito();
+  document.querySelectorAll('#vForm [data-zona]').forEach(z => {
+    const n = z.dataset.zona;
+    if (cuales.length ? cuales.includes(n) : n!=='fotos') if (n!=='fotos' || !_arrastre) pintarHoja(z, n, ZONAS[n](v));
+  });
+  const m = document.querySelector('#vForm [data-mixto]'); if (m) m.hidden = _fv.formaPagoCompra!=='mixto';
+  guardarBorrador();
+}
+
+// ── Lo que se hace con el formulario ──
+function escribirFormulario(e) {
+  const el = e.target, n = el.name, g = el.closest('[data-gasto]');
+  if (el.type==='file') return;
+  if (el.dataset.cifra) escribirCifra(el, e);
+  if (n==='matricula' && el.value!==el.value.toUpperCase()) { const c = el.selectionStart; el.value = el.value.toUpperCase(); el.setSelectionRange(c, c); }
+  if (g) escribirLinea(g.dataset.gasto, el.dataset.de, el.value);
+  else if (n) { _fv[n] = saltos(el.value); if (_fFalta.delete(n)) { ponerError(); ponerRojos(); } }
+  pintarFormulario();
+}
+function ponerCampo(n, valor) {
+  _fv[n] = valor;
+  const el = document.getElementById('vForm').querySelector(`[name="${n}"]`); if (el) el.value = valor;
+  pintarFormulario();
+}
+const AVISO_DESTACADOS = 'Ya tienes 5 vehículos destacados. Quita uno antes de destacar otro.';
+function cambiarInter(n) {
+  const si = _fv[n]!=='true';
+  if (n==='destacado' && si && cuantosDestacados()>=5) return toast(AVISO_DESTACADOS, 4500, 'error');
+  ponerCampo(n, String(si));
+}
+function irPaso(n) {
+  _fPaso = n;
+  document.querySelectorAll('#vForm [data-paso]').forEach(x => { x.hidden = +x.dataset.paso!==n; });
+  const c = document.querySelector('#vForm .fo-cuerpo'); if (c) c.scrollTop = 0;
+  pintarFormulario();
+}
+function abrirMasDatos(b) { _fMas = true; b.hidden = true; const m = document.querySelector('#vForm .fo-mas'); if (m) m.hidden = false; guardarBorrador(); }
+// Gastos
+function escribirLinea(id, campo, valor) {
+  const e = fExp.find(x => x.id===id); if (!e) return;
+  if (campo!=='amount') { e[campo] = valor; return; }
+  if (!('antes' in e)) e.antes = { importe:e.amount, texto:textoGasto(e) }; // si se deja como estaba, vuelve el importe original
+  e.texto = valor; e.amount = valor===e.antes.texto ? e.antes.importe : leerEuros(valor)||'';
+}
+const lineasGasto = () => fExp.map(e => { const cats = [...EXP_CATS, ...(e.categoria && !EXP_CATS.includes(e.categoria) ? [e.categoria] : [])];
+  return `<div class="fo-gasto" data-gasto="${esc(String(e.id))}"><input type="text" class="sd-campo" data-de="concept" list="dconcepts" aria-label="Concepto del gasto" placeholder="ITV, pintura, ruedas" autocomplete="off" value="${esc(e.concept)}"><select class="sd-campo" data-de="categoria" aria-label="Categoría del gasto"><option value="">Categoría</option>${cats.map(c => `<option value="${esc(c)}"${e.categoria===c?' selected':''}>${esc(c)}</option>`).join('')}</select><input type="text" class="sd-campo fo-importe" data-de="amount" data-cifra="euros" inputmode="decimal" aria-label="Importe del gasto" placeholder="0 €" autocomplete="off" value="${esc(textoGasto(e))}"><button type="button" class="fo-quitar" aria-label="Quitar gasto" onclick="quitarLinea(this.closest('[data-gasto]').dataset.gasto)">${icono('M5 5l10 10M15 5L5 15',16)}</button></div>`; }).join('');
+function pintarGastos() { const g = document.getElementById('foGastos'); if (g) g.innerHTML = lineasGasto(); pintarFormulario(); }
+function anadirLinea() {
+  fExp.push({ id:uid(), concept:'', amount:'', categoria:'' }); pintarGastos();
+  [...document.querySelectorAll('#foGastos [data-de=concept]')].at(-1)?.focus();
+}
+function quitarLinea(id, seguro) {
+  const e = fExp.find(x => x.id===id); if (!e) return;
+  const importe = textoGasto(e), nombre = (e.concept||'').trim();
+  if (S.editId && !seguro && (nombre || importe)) return ventana({ titulo:'¿Eliminar este gasto?', html:`<p>${esc([nombre, importe&&importe+' €'].filter(Boolean).join(', '))}. Se quita al guardar los cambios.</p>`, boton:'Eliminar', borra:true, alConfirmar:() => { closeDelModal(); quitarLinea(id, true); } });
+  fExp = fExp.filter(x => x.id!==id);
+  if (!fExp.length) fExp.push({ id:uid(), concept:'', amount:'', categoria:'' });
+  pintarGastos();
+}
+
+// ── Dibujar ──
+function campo(n, etiqueta, ph='', tipo='') {
+  const cifra = n in EUROS ? 'euros' : n==='km' ? 'km' : n in ENTEROS ? 'cifras' : '';
+  return `<label>${etiqueta}<input class="sd-campo" type="${tipo||'text'}" name="${n}" value="${esc(_fv[n])}"${ph?` placeholder="${ph}"`:''} autocomplete="off"${cifra?` data-cifra="${cifra}" inputmode="${cifra==='euros'?'decimal':'numeric'}"`:''}${_fFalta.has(n)?' aria-invalid="true"':''}></label>`;
+}
+// Un valor antiguo que no está en la lista sale como una opción más: si no, se borraría al guardar.
+function lista(n, etiqueta, opciones, vacio='Sin especificar') {
+  const xs = opciones.map(o => Array.isArray(o) ? o : [o,o]), v = _fv[n];
+  if (vacio) xs.unshift(['',vacio]);
+  if (!xs.some(([x]) => x===v)) xs.push([v,v]);
+  return `<label>${etiqueta}<select class="sd-campo" name="${n}">${xs.map(([x,t]) => `<option value="${esc(x)}"${x===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
+const texto = (n, etiqueta, filas, ph) => `<label>${etiqueta}<textarea class="sd-campo" name="${n}" rows="${filas}" placeholder="${ph}">\n${esc(_fv[n])}</textarea></label>`;
+function renderForm() {
+  const ancho = esOrdenador(), vendido = _fv.status==='vendido', titulo = S.editId ? 'Editar vehículo' : 'Añadir vehículo';
+  const volver = `<button type="button" class="sd-btn-redondo soft" aria-label="Volver a vehículos" onclick="salirDelFormulario()">${icono('M12.5 5l-5 5 5 5')}</button>`;
+  const ocultos = `<div hidden>${['status','publicado','destacado','ivaChecked','compraConIva'].map(n => `<input type="hidden" name="${n}" value="${esc(_fv[n])}">`).join('')}</div>`;
+  const fotos = `<div class="fo-fotos" id="foFotos">${zona('fotos')}<label class="fo-subir">${CAMARA(26)}${ancho?'Subir fotos':'Hacer o elegir'}<input type="file" accept="image/*" multiple onchange="elegirFotos(this)"></label></div>${zona('subiendo')}`;
+  const basicos = campo('brand','Marca','Volkswagen')+campo('model','Modelo','Golf 1.6 TDI')+campo('year','Año','2020')+campo('km','Kilómetros','85.000')
+    + lista('combustible','Combustible',['Diésel','Gasolina','Eléctrico','Híbrido','Híbrido enchufable','GLP'])+lista('cambio','Cambio',['Manual','Automático']);
+  const tecnicos = campo('color','Color','Blanco')+lista('etiqueta_dgt','Etiqueta DGT',[['0','0 (cero emisiones)'],'ECO','C','B','Sin etiqueta'])+campo('motor','Motor','2.3 dCi')+campo('potencia_cv','Potencia (CV)','120')
+    + lista('puertas','Puertas',['2','3','4','5'])+campo('plazas','Plazas','5');
+  const papeles = campo('matricula','Matrícula','1234 ABC')+campo('vin','Bastidor','WVWZZZ1KZ')+campo('proveedor','Proveedor','Nombre o empresa')+lista('origen','Origen',['Particular','Profesional','Subasta','Otro']);
+  const pago = lista('formaPagoCompra','Cómo lo pagaste',[['transferencia','Transferencia'],['efectivo','Efectivo'],['mixto','Mixto']],'');
+  const mixto = `<div data-mixto${_fv.formaPagoCompra==='mixto'?'':' hidden'}><div class="fo-rejilla fo-aire">${campo('importeTransferenciaCompra','Por transferencia (€)','0')}${campo('importeEfectivoCompra','En efectivo (€)','0')}</div>${zona('mixto')}</div>`;
+  const venta = vendido ? campo('saleRealPrice','Precio real de venta (€)','11.200')+campo('saleDate','Fecha de venta','','date') : '';
+  const gastos = `<div id="foGastos">${lineasGasto()}</div><button type="button" class="fo-enlace" onclick="anadirLinea()">${icono('M10 4v12M4 10h12',18)}Añadir gasto</button>${zona('total')}`;
+  const notas = texto('notes', ancho?'Solo las ves tú':'Notas, solo las ves tú', 3, 'Pendientes, revisiones, detalles');
+  const abre = `<form id="vForm" class="sd formulario" novalidate autocomplete="off" onsubmit="return false" oninput="escribirFormulario(event)">${ocultos}`;
+  if (ancho) return `${abre}
+<section class="fo-hoja aparece">
+  <header class="fo-cabecera">${volver}<h1 class="sd-titulo-1">${titulo}</h1></header>
+  <h2 class="sd-titulo-2">Lo que ven tus clientes</h2>
+  <h3>Fotos <span>(arrástralas para ordenarlas)</span></h3>${fotos}
+  <h3>El coche</h3><div class="fo-rejilla fo-cuatro">${basicos}${tecnicos}</div>
+  <h3>Precio</h3><div class="fo-rejilla fo-dos">${campo('salePrice','Precio de venta (€)','11.500')}${zona('ivaVentaInter')}</div>${zona('ivaVenta')}
+  <h3>Descripción</h3>${texto('descripcion','Lo que quieras destacar',4,'Estado, extras, revisiones')}
+  <h2 class="sd-titulo-2 fo-dentro">Solo para ti</h2>
+  ${vendido?`<h3>Venta</h3><div class="fo-rejilla fo-tres">${venta}</div>`:''}
+  <h3>Compra</h3><div class="fo-rejilla fo-tres">${campo('purchasePrice','Precio de compra (€)','8.500')}${pago}${campo('entryDate','Fecha de entrada','','date')}</div>${mixto}
+  <div class="fo-medio">${zona('ivaCompraInter')}${zona('ivaCompra')}</div>
+  <h3 class="fo-gastos">Gastos</h3>${gastos}
+  <h3>Papeles y origen</h3><div class="fo-rejilla fo-cuatro">${papeles}</div>
+  <h3>Notas</h3>${notas}
+</section>
+<aside class="fo-resumen" aria-label="Resumen">${zona('previa')}<div class="fo-lados">${zona('margen')}${zona('estado')}<div class="fo-pie">${zona('pie')}</div></div></aside>
+</form>`;
+  const paso = (i, dentro) => `<div class="aparece" data-paso="${i}"${i===_fPaso?'':' hidden'}>${dentro}</div>`;
+  return `${abre}
+<div class="fo-panel${_fDibujado===fNewId?'':' entra'}"><div class="fo-via">
+  <header class="fo-arriba"><div class="fo-cabecera">${volver}<h2 class="sd-titulo-2">${titulo}</h2></div><div class="sd-grupo" role="group" aria-label="Pasos" data-zona="pasos" data-clave="pasos">${ZONAS.pasos()}</div></header>
+  <div class="fo-cuerpo sb">
+    ${paso(0, `${fotos}<p class="fo-margen">La primera es la que sale en tu web. Mantén pulsada una para cambiarla de sitio.${S.editId?'':' Puedes añadirlas más tarde.'}</p>`)}
+    ${paso(1, `<div class="fo-rejilla">${basicos}</div><button type="button" class="fo-enlace" onclick="abrirMasDatos(this)"${_fMas?' hidden':''}>Añadir más datos</button><div class="fo-mas aparece"${_fMas?'':' hidden'}><div class="fo-rejilla">${tecnicos}${papeles}</div><div class="fo-aire">${notas}</div></div>`)}
+    ${paso(2, `<div class="fo-rejilla">${campo('salePrice','Venta (€)','11.500')}${campo('purchasePrice','Compra (€)','8.500')}${venta}</div>${zona('margen')}<div class="fo-inter">${zona('ivaVentaInter')}${zona('ivaVenta')}${zona('ivaCompraInter')}${zona('ivaCompra')}</div><div class="fo-rejilla fo-aire">${pago}${campo('entryDate','Entrada','','date')}</div>${mixto}<h3>Gastos</h3>${gastos}`)}
+    ${paso(3, `<div class="fo-previa-m">${zona('previa')}</div>${zona('estado')}<div class="fo-texto">${texto('descripcion','Descripción para tus clientes',4,'Estado, extras, revisiones')}</div>`)}
+  </div>
+  <div class="fo-abajo">${zona('pie')}</div>
+</div></div>
+</form>`;
+}
+// Al cruzar los 1100 px, o al volver a entrar con la sesión caducada, se dibuja otra vez con lo que se estaba escribiendo.
+function dibujarFormulario(app) {
+  recogerEscrito();
+  const a = document.activeElement, n = _fDibujado===fNewId && a?.closest?.('#vForm') && a.name, ini = n && a.selectionStart, fin = n && a.selectionEnd;
+  app.innerHTML = renderForm(); _fDibujado = fNewId;
+  recordarFormulario();
+  if (n) { const el = document.querySelector(`#vForm [name="${n}"]`); el?.focus({preventScroll:true}); try { if (ini!=null) el?.setSelectionRange(ini, fin); } catch(_) {} }
+}
+
+// ── Salir ──
+let _formulario = null;            // cómo estaba el formulario al abrirlo
+const gastosEscritos = () => fExp.map(e => [(e.concept||'').trim(), textoGasto(e), e.categoria||'']).filter(x => x.some(Boolean));
+const huellaFormulario = () => JSON.stringify([[...(document.getElementById('vForm')?.querySelectorAll('[name]')||[])].map(c => [c.name,saltos(c.value)]).sort((a,b) => a[0]<b[0] ? -1 : 1), gastosEscritos(), fPhotos.map(p => typeof p==='string' ? p : 'nueva')]);
+function recordarFormulario() { if (_formulario?.de!==fNewId) _formulario = { de:fNewId, texto:huellaFormulario() }; }
+const hayCambios = () => _formulario?.de===fNewId && (_formulario.texto!==huellaFormulario() || !!_sub?.quedan.size);
+// luego: a dónde se va. Sin nada escrito se sale directamente.
+function salirDelFormulario(luego=showDash) {
+  if (_guardandoVehiculo) return;
+  if (!hayCambios()) { acabarFormulario(); return luego(); }
+  ventana({ titulo:'¿Salir sin guardar?', html:'<p>Se pierde lo que has escrito.</p>', boton:'Salir sin guardar', borra:true, cancelar:'Seguir aquí', alConfirmar:() => { closeDelModal(); acabarFormulario(); luego(); } });
+}
+// Desde el menú lateral: si hay un formulario abierto, antes se sale de él.
+function alSalir(fn) { if (S.view==='form') salirDelFormulario(fn); else fn(); }
+function desdeLaLista(fn) { if (S.view==='form') showDash(); fn(); }
+// Al dejar el formulario, sea como sea. Las fotos subidas desde él se borran solo si nunca se intentó guardar: después
+// de un intento puede que el coche ya las esté usando.
+function acabarFormulario() {
+  const f = _sub; if (!f) return;
+  _sub = null; f.cerrado = true;
+  if (!f.intento) borrarFotosSueltas([...f.rutas.values()]);
+  for (const k in _fVer) URL.revokeObjectURL(_fVer[k]);
+  _fVer = {}; borrarBorrador();
+}
+
+// ── Fotos ──
+const nuevasSubidas = vid => ({ vid, rutas:new Map(), quedan:new Set(), cola:Promise.resolve(), carriles:[Promise.resolve(),Promise.resolve()], turno:0, total:0, hechas:0, gastos:JSON.stringify(gastosEscritos()), intento:false, cerrado:false });
+function borrarFotosSueltas(rutas) {
+  if (rutas.length) Promise.resolve(sb.storage.from(CLIENT_CONFIG.bucket).remove(rutas)).then(r => { if (r?.error) throw r.error; }).catch(e => console.warn('No se han podido borrar fotos sin usar:', e.message||e));
+}
+// Se suben al elegirlas. Se preparan de una en una, para no llenar la memoria del móvil y para que queden en su orden.
+function elegirFotos(input) {
+  const f = _sub, archivos = [...input.files]; input.value = '';
+  if (!f || !archivos.length) return;
+  f.total += archivos.length;
+  for (const a of archivos) {
+    const lista = f.cola.then(() => prepararFoto(a, f)); f.cola = lista;
+    const todo = lista.then(foto => { if (!foto) return; const c = f.turno++%2; return f.carriles[c] = f.carriles[c].then(() => subirPorDetras(foto, f)); })
+      .finally(() => { f.quedan.delete(todo); f.hechas++; if (!f.quedan.size) f.total = f.hechas = 0; if (_sub===f) pintarFormulario('fotos','subiendo','previa'); });
+    f.quedan.add(todo);
+  }
+  pintarFormulario('subiendo');
+}
+async function prepararFoto(archivo, f) {
+  if (f.cerrado) return null;
+  let foto = null;
+  try { foto = { preview:await compressImage(archivo), subiendo:true }; }
+  catch(_) {
+    const heic = /\.hei[cf]$/i.test(archivo.name||'') || /hei[cf]/.test(archivo.type||'');
+    if (!f.cerrado) toast(`No se puede leer ${archivo.name||'esa foto'}. ${heic ? 'Pásala a JPG y vuelve a subirla.' : 'Puede que esté dañada o que no sea una foto.'}`, 7000, 'error');
+    return null;
+  }
+  if (f.cerrado) return null;
+  try { foto.ver = URL.createObjectURL(dataURLtoBlob(foto.preview)); } catch(_) {}
+  fPhotos.push(foto); pintarFormulario('fotos','subiendo','previa');
+  return foto;
+}
+async function subirPorDetras(foto, f) {
+  if (f.cerrado || !fPhotos.includes(foto)) return; // se ha salido o se ha quitado antes de empezar
+  try {
+    const { url, ruta } = await subirFoto(f.vid, foto.preview);
+    f.rutas.set(url, ruta);
+    if (f.cerrado) { if (!f.intento) borrarFotosSueltas([ruta]); return; }
+    const i = fPhotos.indexOf(foto);
+    if (i<0) { fStorageToDelete.push(ruta); return; } // quitada mientras subía
+    if (foto.ver) _fVer[url] = foto.ver;
+    fPhotos[i] = url;
+  } catch(e) { console.warn('Foto sin subir, se reintenta al guardar:', e.message||e); foto.falla = true; }
+  finally { foto.subiendo = false; }
+}
+function removePhoto(idx) {
+  const item = fPhotos[idx]; if (!item || _arrastre) return;
+  const ruta = typeof item==='string' && (_sub?.rutas.get(item) || (item.includes('supabase.co/storage') && item.match(new RegExp('/'+CLIENT_CONFIG.bucket+'/(.+)$'))?.[1]));
+  if (ruta) fStorageToDelete.push(ruta);
+  fPhotos.splice(idx, 1);
+  pintarFormulario('fotos','previa');
+}
+function moverFoto(de, a) {
+  if (a<0 || a>=fPhotos.length || de===a) return;
+  fPhotos.splice(a, 0, ...fPhotos.splice(de, 1));
+}
+function moverConTeclas(e, caja) {
+  const paso = { ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1 }[e.key], i = +caja.dataset.foto;
+  if (!paso || e.target!==caja || _arrastre) return;
+  e.preventDefault(); moverFoto(i, i+paso); pintarFormulario('fotos','previa');
+  document.querySelector(`#foFotos [data-foto="${Math.max(0, Math.min(fPhotos.length-1, i+paso))}"]`)?.focus();
+}
+// Arrastrar: con el ratón, moviendo; con el dedo, dejándolo pulsado. Las demás se apartan. El scroll sigue funcionando.
+let _arrastre = null;
+function cogerFoto(e, caja) {
+  if (_arrastre || e.button || !e.isPrimary || e.target.closest('button') || fPhotos.length<2) return;
+  const d = _arrastre = { caja, id:e.pointerId, i:+caja.dataset.foto, x:e.clientX, y:e.clientY, px:e.clientX, py:e.clientY, dedo:e.pointerType!=='mouse', vivo:false };
+  if (d.dedo) d.reloj = setTimeout(() => { if (_arrastre===d) levantarFoto(d); }, 300);
+  document.addEventListener('pointermove', arrastrarFoto); document.addEventListener('pointerup', soltarFoto); document.addEventListener('pointercancel', soltarFoto);
+}
+const cajaScroll = () => document.querySelector('#vForm .fo-cuerpo') || document.scrollingElement;
+function levantarFoto(d) {
+  d.vivo = true; d.cajas = [...document.querySelectorAll('#foFotos .fo-foto')]; d.sitios = d.cajas.map(c => c.getBoundingClientRect());
+  d.scroll = cajaScroll(); d.desde = d.scroll.scrollTop; d.a = d.i;
+  d.caja.classList.add('cogida'); if (d.dedo) navigator.vibrate?.(10);
+  const vigila = () => { // cerca del borde, la pantalla avanza sola
+    if (_arrastre!==d || d.cae) return;
+    const r = d.scroll===document.scrollingElement ? { top:0, bottom:window.innerHeight } : d.scroll.getBoundingClientRect(), n = d.py<r.top+60 ? -8 : d.py>r.bottom-60 ? 8 : 0;
+    if (n) { d.scroll.scrollTop += n; colocarFoto(d); }
+    requestAnimationFrame(vigila);
+  };
+  colocarFoto(d); requestAnimationFrame(vigila);
+}
+function colocarFoto(d) {
+  const s = d.sitios[d.i], dx = d.px-d.x, dy = d.py-d.y+d.scroll.scrollTop-d.desde, cx = s.left+s.width/2+dx, cy = s.top+s.height/2+dy;
+  d.caja.style.transform = `translate(${dx}px,${dy}px) scale(1.04)`;
+  let cerca = Infinity; d.sitios.forEach((r,k) => { const x = Math.hypot(r.left+r.width/2-cx, r.top+r.height/2-cy); if (x<cerca) { cerca = x; d.a = k; } });
+  d.cajas.forEach((c,k) => { if (k===d.i) return; const v = k>d.i && k<=d.a ? k-1 : k<d.i && k>=d.a ? k+1 : k; c.style.transform = v===k ? '' : `translate(${d.sitios[v].left-d.sitios[k].left}px,${d.sitios[v].top-d.sitios[k].top}px)`; });
+}
+function arrastrarFoto(e) {
+  const d = _arrastre; if (!d || e.pointerId!==d.id || d.cae) return;
+  d.px = e.clientX; d.py = e.clientY;
+  if (d.vivo) return colocarFoto(d);
+  if (Math.hypot(d.px-d.x, d.py-d.y)<(d.dedo ? 8 : 5)) return;
+  if (d.dedo) soltarFoto(e); else levantarFoto(d); // con el dedo, moverse antes de tiempo es subir y bajar la página
+}
+function soltarFoto(e) {
+  const d = _arrastre; if (!d || e.pointerId!==d.id || d.cae) return;
+  clearTimeout(d.reloj);
+  document.removeEventListener('pointermove', arrastrarFoto); document.removeEventListener('pointerup', soltarFoto); document.removeEventListener('pointercancel', soltarFoto);
+  if (!d.vivo) { _arrastre = null; return; }
+  if (e.type==='pointercancel') { d.a = d.i; d.cajas.forEach(c => { if (c!==d.caja) c.style.transform = ''; }); }
+  d.cae = true; d.caja.classList.remove('cogida');
+  const s = d.sitios[d.i], f = d.sitios[d.a]; d.caja.style.transform = `translate(${f.left-s.left}px,${f.top-s.top}px)`;
+  setTimeout(() => {
+    _arrastre = null;
+    const g = document.getElementById('foFotos'); if (!g || !d.caja.isConnected) return;
+    g.classList.add('quietas'); d.cajas.forEach(c => { c.style.transform = ''; });
+    moverFoto(d.i, d.a); pintarFormulario('fotos','previa');
+    g.offsetWidth; g.classList.remove('quietas');
+  }, SDMov.quieto() ? 0 : 200);
+}
+
+// ── Borrador ──
+// El iPhone recarga la página al volver de la cámara o de una llamada. Lo escrito se copia en la pestaña y, al volver a
+// cargar, se abre el formulario como estaba. Hay uno solo, y lleva de qué coche y de qué usuario es.
+const BORRADOR = 'sd_borrador';
+let _usuario = '', _borradorVisto = false; // hasta que no se ha mirado si había uno, no se escribe ni se borra
+function guardarBorrador() {
+  const f = _sub;
+  if (!_borradorVisto || !f || f.hecho || S.view!=='form' || !panelAbierto()) return;
+  try {
+    if (!hayCambios() && !f.intento) return sessionStorage.removeItem(BORRADOR);
+    sessionStorage.setItem(BORRADOR, JSON.stringify({ usuario:_usuario, editId:S.editId, id:fNewId, paso:_fPaso, mas:_fMas, intento:f.intento, vuelve:_fichaAlVolver, estado:fData.status, entonces:fData.updatedAt,
+      campos:_fv, cambiados:Object.keys(_fv).filter(k => _fv[k]!==_fIni[k]), gastos:fExp, gastosTocados:f.gastos!==JSON.stringify(gastosEscritos()),
+      fotos:fPhotos.filter(p => typeof p==='string'), fotosTocadas:JSON.stringify(fPhotos)!==JSON.stringify(fData.photos||[]), sinSubir:f.quedan.size+fPhotos.filter(p => typeof p==='object' && !p.subiendo).length,
+      borrar:fStorageToDelete, subidas:[...f.rutas] }));
+  } catch(e) { console.warn('No se ha podido guardar el borrador:', e.message||e); }
+}
+function borrarBorrador() { if (_sub) _sub.hecho = true; if (_borradorVisto) sessionStorage.removeItem(BORRADOR); }
+// Se mira una sola vez, con los datos ya cargados. Devuelve si ha abierto el formulario.
+function recuperarBorrador() {
+  if (_borradorVisto || S.view==='form') return false;
+  _borradorVisto = true;
+  let b = null; try { b = JSON.parse(sessionStorage.getItem(BORRADOR)||'null'); } catch(_) {}
+  if (!b?.campos || b.usuario!==_usuario) { sessionStorage.removeItem(BORRADOR); return false; }
+  const v = coche(b.editId||b.id);
+  if (b.editId && !v) {
+    sessionStorage.removeItem(BORRADOR); if (!b.intento) borrarFotosSueltas(b.subidas.map(x => x[1]));
+    toast('El vehículo que estabas editando ya no existe.', 5000, 'error'); return false;
+  }
+  // Un alta que se intentó guardar conserva su número: guardarla otra vez completa ese coche, no crea otro. Si ya quedó
+  // entera (el historial es lo último que se escribe), se abre como edición.
+  const alta = !b.editId && !v?.statusHistory.length, todo = alta || !!b.intento;
+  S.view = 'form'; S.homeTab = 'stock'; S.editId = alta ? null : v.id; _fichaAlVolver = v && b.vuelve===v.id ? v.id : null; _alturaLista = 0;
+  initForm(alta ? null : v);
+  if (alta) { fNewId = b.id; _sub.vid = b.id; }
+  // Si no se llegó a intentar guardar, solo se repone lo que se había tocado: lo demás es lo que hay ahora en la base.
+  const vendido = _fv.status==='vendido', distinto = !alta && vendido!==(b.campos.status==='vendido');
+  for (const k in b.campos) if (k in _fv && (todo || b.cambiados.includes(k)) && !(distinto && ['status','publicado','saleRealPrice','saleDate'].includes(k))) _fv[k] = b.campos[k];
+  if (todo || b.gastosTocados) fExp = b.gastos;
+  if (todo || b.fotosTocadas) fPhotos = b.fotos;
+  fStorageToDelete = b.borrar;
+  // El cambio de estado de un guardado a medias que no llegó al historial se apunta al reintentar.
+  if (!alta && b.intento && !distinto && b.estado && v.statusHistory.at(-1)?.to!==v.status) fData.status = _fIni.status = b.estado;
+  Object.assign(_sub, { rutas:new Map(b.subidas), intento:b.intento });
+  _fPaso = b.paso; _fMas = _fMas||b.mas;
+  render(); syncSidebarActive('stock');
+  _formulario = { de:fNewId, texto:'' }; // recuperado: cuenta como cambiado hasta que se guarde
+  const n = b.sinSubir;
+  toast('Hemos recuperado lo que estabas escribiendo.'+(n ? ` ${n===1 ? 'Una foto no llegó a subir: vuelve a elegirla' : n+' fotos no llegaron a subir: vuelve a elegirlas'}.` : ''), n ? 8000 : 4500);
+  if (alta || b.intento || v.updatedAt===b.entonces) guardarBorrador();
+  else ventana({ titulo:'Este vehículo ha cambiado', html:'<p>Se ha modificado desde que lo abriste. Puedes seguir con lo que estabas escribiendo o descartarlo y ver lo que hay guardado.</p>', boton:'Ver lo guardado', cancelar:'Seguir con lo mío',
+    alConfirmar:() => { closeDelModal(); acabarFormulario(); S.editId = v.id; initForm(coche(v.id)); render(); } });
+  return true;
+}
 
 // Visor de fotos (pantalla 10), en todos los tamaños.
 let _visor = null;                 // { w, tira, n, meta, aMano, reloj, antes }
@@ -5912,6 +5882,18 @@ function dataURLtoBlob(dataURL) {
   return new Blob([arr],{type:mime});
 }
 
+async function subirFoto(vehiculoId, preview) {
+  const ts   = Date.now();
+  const rand = Math.random().toString(36).slice(2, 8);
+  const ruta = `vehiculos/${vehiculoId}/${ts}_${rand}.jpg`;
+  const { error } = await sb.storage.from(CLIENT_CONFIG.bucket).upload(ruta, dataURLtoBlob(preview), {
+    contentType: 'image/jpeg',
+    cacheControl: '3600',
+  });
+  if (error) throw error;
+  const { data: urlData } = sb.storage.from(CLIENT_CONFIG.bucket).getPublicUrl(ruta);
+  return { url: urlData.publicUrl, ruta };
+}
 async function uploadPendingPhotos(vehiculoId, fotos) {
   const pending = fotos
     .map((p, idx) => ({ p, idx }))
@@ -5919,17 +5901,9 @@ async function uploadPendingPhotos(vehiculoId, fotos) {
   if (!pending.length) return;
   // Se espera a que terminen todas: si falla alguna, al reintentar solo se suben las que faltan.
   const res = await Promise.allSettled(pending.map(async ({ p, idx }) => {
-    const ts   = Date.now();
-    const rand = Math.random().toString(36).slice(2, 8);
-    const path = `vehiculos/${vehiculoId}/${ts}_${rand}.jpg`;
-    const blob = dataURLtoBlob(p.preview);
-    const { error } = await sb.storage.from(CLIENT_CONFIG.bucket).upload(path, blob, {
-      contentType: 'image/jpeg',
-      cacheControl: '3600',
-    });
-    if (error) throw error;
-    const { data: urlData } = sb.storage.from(CLIENT_CONFIG.bucket).getPublicUrl(path);
-    fotos[idx] = urlData.publicUrl;
+    const { url, ruta } = await subirFoto(vehiculoId, p.preview);
+    _sub?.rutas.set(url, ruta); if (p.ver) _fVer[url] = p.ver;
+    fotos[idx] = url;
   }));
   const fallo = res.find(r => r.status === 'rejected');
   if (fallo) throw fallo.reason;
@@ -5964,6 +5938,7 @@ function buildVehicleRow(d, isSold, fotos) {
     importe_transferencia_compra: d.formaPagoCompra === 'mixto' ? (+d.importeTransferenciaCompra || null) : null,
     importe_efectivo_compra:      d.formaPagoCompra === 'mixto' ? (+d.importeEfectivoCompra || null) : null,
     compra_con_iva:               d.compraConIva === 'true',
+    ...(d.destacado===undefined ? {} : { destacado: d.destacado==='true' }),
     updated_at:                   new Date().toISOString(),
   };
 }
@@ -5984,32 +5959,39 @@ async function guardarGastos(vid, expenses) {
 // Error cuyo texto ya está listo para mostrarse tal cual.
 function errorConAviso(texto) { return Object.assign(new Error(texto),{aviso:true}); }
 
-async function saveVehicle() {
+// aceptado: ya se ha dicho que sí a guardar gastos con importe 0 €.
+async function saveVehicle(aceptado) {
   if (_guardandoVehiculo) return;
   const form=document.getElementById('vForm'); if(!form) return;
-  const d={}; form.querySelectorAll('[name]').forEach(el=>d[el.name]=el.value);
-  if (!d.brand?.trim()||!d.model?.trim()||!d.year) { toast('Completa: marca, modelo y año',3500,'error'); return; }
+  const {d,mal}=leerFormulario(), falta=faltaEnFormulario(d);
+  if (falta.length||mal.length) { marcarFalta(falta.length?falta:mal,falta.length?'falta':'mal'); return; }
 
   const isSold     = d.status==='vendido';
   if (S.editId && fData.status==='vendido' && !isSold) { toast('Para que vuelva al stock, usa "Devolver al stock" en su ficha.',5000,'error'); return; }
-  const expWithConceptNoAmount = fExp.filter(e => (e.concept||'').trim() && !+e.amount);
-  if (expWithConceptNoAmount.length) {
-    const names = expWithConceptNoAmount.map(e => `"${e.concept}"`).join(', ');
-    if (!confirm(`Hay ${expWithConceptNoAmount.length === 1 ? 'un gasto' : expWithConceptNoAmount.length + ' gastos'} con concepto pero sin importe: ${names}.\n\n¿Guardar con importe 0 €?`)) return;
+  if (d.destacado==='true' && !fData.destacado && cuantosDestacados()>=5) { toast(AVISO_DESTACADOS,4500,'error'); return; }
+  const sinImporte = fExp.filter(e => (e.concept||'').trim() && !+e.amount);
+  if (sinImporte.length && aceptado!==true) {
+    const uno=sinImporte.length===1, nombres=enLista(sinImporte.map(e => `«${e.concept.trim()}»`));
+    ventana({ titulo:uno?'Hay un gasto sin importe':`Hay ${sinImporte.length} gastos sin importe`, html:`<p>${esc(nombres)}. ${uno?'Se guardará':'Se guardarán'} con 0 €.</p>`, boton:'Guardar con 0 €', alConfirmar:() => { closeDelModal(); saveVehicle(true); } });
+    return;
   }
   const expenses   = fExp.filter(e=>e.concept||e.amount).map(e=>({concept:(e.concept||'').trim(),amount:+e.amount||0,categoria:e.categoria||null}));
   // Se fijan aquí para que cambiar de pantalla durante el guardado no los altere.
   const isNew=!S.editId, vid=S.editId||fNewId, prevStatus=fData.status;
   const fotos=fPhotos, fotosABorrar=fStorageToDelete;
-  const hasPending = fotos.some(p => typeof p === 'object' && p !== null);
-  let creado=false;
+  const quedan = () => fotos.some(p => typeof p === 'object' && p !== null), subidas=_sub;
+  let hasPending = quedan(), creado=false;
 
   _guardandoVehiculo=true;
   const saveBtn=document.getElementById('saveBtn'); if(saveBtn) saveBtn.disabled=true;
   setLoading(true, hasPending ? 'Subiendo fotos...' : (isNew?'Añadiendo vehículo...':'Guardando cambios...'));
 
   try {
+    // Las que se están subiendo desde que se eligieron: se espera. Las que hayan fallado se suben luego, como siempre.
+    if (subidas) subidas.intento=true;
+    if (subidas?.quedan.size) { while (subidas.quedan.size) await Promise.all([...subidas.quedan]); hasPending=quedan(); }
     fRecargar=fNewId;
+    guardarBorrador();
     if (isNew) {
       // Siempre con el mismo id: un reintento actualiza este vehículo en vez de crear otro.
       // Las fotos pendientes van después, cuando el vehículo ya existe.
@@ -6038,7 +6020,7 @@ async function saveVehicle() {
       const {error:se}=await sb.storage.from(CLIENT_CONFIG.bucket).remove(fotosABorrar);
       if(se) console.warn('No se pudieron borrar del Storage las fotos quitadas:', se.message||se);
     }
-    fRecargar=null;
+    fRecargar=null; borrarBorrador();
     await loadData();
     toast(isNew?'Vehículo añadido al stock':'Vehículo actualizado',3500,'success');
     if(prevStatus==='vendido'&&!isSold&&d.publicado!=='true') toast(AVISO_REPUBLICAR,7000);
@@ -6059,7 +6041,7 @@ async function toggleDestacado(id, event) {
   if (newVal) {
     const count = vehiclesCache.filter(x => x.destacado).length;
     if (count >= 5) {
-      toast('Ya tienes 5 vehículos destacados. Quita uno antes de destacar otro.', 4500, 'error');
+      toast(AVISO_DESTACADOS, 4500, 'error');
       return;
     }
   }
@@ -6696,16 +6678,20 @@ document.addEventListener('keydown', e => {
     if (document.getElementById('delNueva')?.classList.contains('abierta')) closeDelModal();
     else if (_visor) cerrarVisor();
     else if (cocheHoja() && !['settingsModal','soldModal','loadingOverlay'].some(abierto)) cerrarHoja();
-    else if (!['settingsModal','soldModal','importModal','loadingOverlay'].some(abierto)) escapeFicha(e);
+    else if (!['settingsModal','soldModal','importModal','loadingOverlay'].some(abierto)) { if (S.view==='form') { if (!e.isComposing) salirDelFormulario(); } else escapeFicha(e); }
     closeSettingsModal();
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault();
-    if (S.view !== 'home' || S.homeTab !== 'stock') { S.view='home'; S.homeTab='stock'; render(); scrollTo(0,0); }
-    setTimeout(() => { const inp=document.getElementById('searchInp'); if(inp){inp.focus();inp.select();} }, 50);
+    alSalir(() => {
+      if (S.view !== 'home' || S.homeTab !== 'stock') { S.view='home'; S.homeTab='stock'; render(); scrollTo(0,0); }
+      setTimeout(() => { const inp=document.getElementById('searchInp'); if(inp){inp.focus();inp.select();} }, 50);
+    });
   }
 });
 window.addEventListener('popstate', alVolverAtras);
+// Al cerrar o recargar la pestaña pregunta el navegador. El del iPhone no lo hace.
+window.addEventListener('beforeunload', e => { if (S.view==='form' && panelAbierto() && hayCambios()) e.preventDefault(); });
 for (const t of ['resize','scroll']) window.visualViewport?.addEventListener(t, medirTeclado);
 for (const t of ['focusin','focusout']) document.addEventListener(t, () => setTimeout(medirTeclado, 0));
 SDMov.deLado(document, elegirGesto);
@@ -6730,6 +6716,7 @@ let _eraOrdenador = esOrdenador();
 window.addEventListener('resize', () => {
   if (esOrdenador() === _eraOrdenador) return;
   _eraOrdenador = !_eraOrdenador;
+  if (S.view === 'form') { if (_arrastre) soltarFoto({ pointerId:_arrastre.id, type:'pointercancel' }); return render(); }
   if (!panelAbierto()) return;
   if (S.view !== 'home' || S.homeTab !== 'stock') return revisarCapas();
   if (cocheHoja() || _hoja) cerrarHoja();
