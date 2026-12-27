@@ -115,7 +115,7 @@ class Servidor {
 // ─── Pantalla mínima ──────────────────────────────────────────
 class Elemento {
   constructor() {
-    this.style = {}; this.dataset = {}; this.innerHTML = ''; this.textContent = ''; this.value = ''; this.hijos = []; this.sub = {};
+    this.style = { setProperty() {}, removeProperty() {} }; this.dataset = {}; this.innerHTML = ''; this.textContent = ''; this.value = ''; this.hijos = []; this.sub = {};
     const c = new Set(['hidden']);
     this.classList = { add: (...x) => x.forEach(y => c.add(y)), remove: (...x) => x.forEach(y => c.delete(y)), contains: x => c.has(x),
       toggle: (x, si = !c.has(x)) => (si ? c.add(x) : c.delete(x)) };
@@ -124,6 +124,7 @@ class Elemento {
   querySelector(s) { return (this.sub[s] ??= new Elemento()); }
   querySelectorAll() { return []; }
   addEventListener() {} removeEventListener() {} remove() {} focus() {} scrollIntoView() {}
+  after() {} removeAttribute() {} cloneNode() { return new Elemento(); }
   closest() { return (this.padre ??= new Elemento()); }
   setSelectionRange(...x) { this.cursor = x; }
   getContext() { return new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true }); }
@@ -138,8 +139,14 @@ class Historial {
 }
 const memoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 
+// Qué dice ser el navegador. El iPad se presenta como un Mac, pero con pantalla táctil.
+const ANDROID = { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/130.0 Mobile Safari/537.36', platform: 'Linux armv8l', maxTouchPoints: 5 };
+const IPHONE = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1', platform: 'iPhone', maxTouchPoints: 5 };
+const MAC = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 0 };
+const IPAD = { ...MAC, maxTouchPoints: 5 };
+
 class Panel {
-  static async abrir(srv, sesion = memoria(), { ancho = ANCHO, recuerdo = memoria(), config = {}, pasos } = {}) {
+  static async abrir(srv, sesion = memoria(), { ancho = ANCHO, recuerdo = memoria(), config = {}, pasos, aparato = ANDROID } = {}) {
     const p = new Panel();
     p.srv = srv; p.sesion = sesion; p.recuerdo = recuerdo; p.campos = {}; p.pdfs = []; p.errores = [];
     const els = p.els = {};
@@ -181,7 +188,9 @@ class Panel {
       document, CLIENT_CONFIG: { businessName: 'Prueba', bucket: BUCKET, address: '', city: '', ...config },
       supabase: { createClient: () => srv.cliente() }, jspdf: { jsPDF },
       Chart: class { static getChart() {} destroy() {} update() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
-      localStorage: recuerdo, sessionStorage: sesion, navigator: {}, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: ancho,
+      localStorage: recuerdo, sessionStorage: sesion, navigator: { ...aparato }, confirm: () => true, scrollY: 0, scrollTo: (x, y) => { ctx.scrollY = y; }, innerWidth: ancho,
+      performance: { now: () => Date.now() },
+      matchMedia: () => ({ matches: true }), // con "reducir movimiento": lo que se mueve llega al momento
       history: p.historial, addEventListener: (tipo, f) => (p.deVentana[tipo] ??= []).push(f), removeEventListener() {}, requestAnimationFrame: f => setImmediate(f), clearTimeout() {},
       setTimeout: (f, ms = 0) => { if (ms <= 100) setImmediate(f); }, // los avisos y esperas largas no hacen falta
       // Como en el móvil por la red local: sin crypto.randomUUID.
@@ -1362,6 +1371,66 @@ await prueba('La lista de detrás queda fija y al cerrar vuelve a la misma altur
   p.js('fichaDesdeHoja()'); await p.reposo(); exigir(p.js('_fijada') === 640, 'la ficha suelta la lista'); p.ctx.scrollY = 0; // al fijarla, el navegador se queda arriba
   await p.atras(); await p.reposo();
   exigir(p.js('_fijada') === null && p.ctx.scrollY === 640, `vuelve a ${p.ctx.scrollY}`);
+});
+
+console.log('\n── iPhone y Android ──');
+// Todo lo que en Android deja un paso, abierto y cerrado de varias maneras.
+const recorrido = async p => {
+  p.js(`abrirHoja('${V1}')`); await p.reposo(); p.js(`openSoldModal('${V1}')`); await p.reposo(); p.js('closeSoldModal()'); await p.reposo();
+  p.js('fichaDesdeHoja()'); await p.reposo(); for (const sec of ['gastos', 'datos', 'web']) { p.js(`irSeccion('${sec}')`); await p.reposo(); p.js("irSeccion('')"); await p.reposo(); }
+  p.js(`abrirVisor('${V1}',0)`); await p.reposo(); p.js('cerrarVisor()'); await p.reposo();
+  p.js(`openDel('${V1}')`); conVentana(p); await p.reposo(); p.js('closeDelModal()'); p.presentes.delNueva = null; await p.reposo();
+  p.js(`showEdit('${V1}')`); await p.reposo(); p.js('showDash()'); await p.reposo();
+  p.js("document.getElementById('settingsModal').classList.remove('hidden'); revisarCapas()"); await p.reposo(); p.js('closeSettingsModal()'); await p.reposo();
+  p.js('cerrarFicha()'); await p.reposo(); for (const t of ['ventas', 'web', 'metricas', 'stock']) { p.js(`irPestana('${t}')`); await p.reposo(); }
+};
+const contado = async aparato => {
+  const s = conDosCoches(); s.t.vehiculos[0].fotos = [URL_BASE + 'a.jpg', URL_BASE + 'b.jpg'];
+  const p = await Panel.abrir(s, undefined, { ancho: 390, aparato }); p.pasos = 0; p.saltos = 0;
+  const { pushState, go } = p.historial; p.historial.pushState = function (...x) { p.pasos++; pushState.apply(this, x); }; p.historial.go = function (...x) { p.saltos++; go.apply(this, x); };
+  await recorrido(p); return p;
+};
+for (const [nombre, aparato] of [['iPhone', IPHONE], ['iPad', IPAD]]) await prueba(`${nombre}: abrir y cerrar todo no crea ni un paso en el historial, ni retrocede`, async () => {
+  const p = await contado(aparato);
+  exigir(p.js('esIOS') === true, 'no lo reconoce'); exigir(!p.pasos && !p.saltos && p.historial.pila.length === 1, `${p.pasos} pasos y ${p.saltos} saltos`); exigir(!abiertas(p) && p.js("S.homeTab==='stock' && !_pase"), 'queda abierto ' + abiertas(p));
+});
+for (const [nombre, aparato] of [['Android', ANDROID], ['Un Mac con la ventana estrecha', MAC]]) await prueba(`${nombre}: el mismo recorrido sí crea pasos, y al acabar no sobra ninguno`, async () => {
+  const p = await contado(aparato); exigir(p.js('esIOS') === false, 'lo toma por un iPhone'); exigir(p.pasos >= 9, `solo ${p.pasos} pasos`); cuadra(p, '');
+});
+await prueba('iPhone: un paso que dejó una versión anterior no cierra nada ni saca del panel', async () => {
+  const p = await Panel.abrir(conDosCoches(), undefined, { ancho: 390, aparato: IPHONE, pasos: [null, { sd: 1 }, { sd: 2 }] });
+  p.js(`setHomeTab('stock'); showDetail('${V1}')`); await p.reposo(); exigir(p.historial.i === 2, 'se ha movido solo');
+  await p.atras(); exigir(abiertas(p) === 'ficha' && p.historial.i === 1 && !p.historial.fuera, 'cierra la ficha o vuelve a saltar');
+});
+await prueba('Volver con el dedo: solo en iPhone, desde el borde izquierdo y con la ficha o su sección encima', async () => {
+  const gesto = (p, x) => p.js(`(g => g===VOLVER ? 'volver' : g===PASAR ? 'pasar' : '')(elegirGesto({clientX:${x},target:{closest:q=>q==='[data-quieto],input,select,textarea'?null:{},id:'app'}}))`);
+  const abre = async aparato => { const p = await Panel.abrir(conDosCoches(), undefined, { ancho: 390, aparato }); p.js("setHomeTab('stock')"); await p.reposo(); return p; };
+  const p = await abre(IPHONE), a = await abre(ANDROID);
+  exigir(gesto(p, 200) === 'pasar' && gesto(a, 200) === 'pasar', 'sin nada abierto no pasa de sección');
+  for (const q of [p, a]) { q.js(`showDetail('${V1}')`); await q.reposo(); }
+  exigir(gesto(p, 10) === 'volver' && gesto(p, 60) === '' && gesto(a, 10) === '' && gesto(a, 200) === '', 'con la ficha');
+  p.js("irSeccion('datos')"); await p.reposo(); exigir(gesto(p, 10) === 'volver', 'con la sección'); p.js(`abrirVisor('${V1}',0); openSoldModal('${V1}')`); await p.reposo(); exigir(gesto(p, 10) === '', 'con una ventana encima');
+});
+await prueba('Cambio de sección: lo que llega a mitad del gesto espera a que termine', async () => {
+  const { p } = await panelEn(q => q.js("setHomeTab('metricas')"), conDosCoches(), { ancho: 390 }); await p.reposo();
+  const antes = p.dibujos.homeContent; p.js("_pase={vista:'metricas'}"); await p.js('actualizarAlVolver()'); p.js('render()'); await p.reposo();
+  exigir(p.dibujos.homeContent === antes && p.js('_pendiente') === true && p.js('_pase.repintar') === true, 'repinta a mitad del gesto');
+  p.js('_pase=null; revisarPendiente()'); await p.reposo(); exigir(p.dibujos.homeContent > antes && !p.js('_pendiente'), 'no lo recoge al terminar');
+});
+await prueba('Dos cambios seguidos: vale tocar sobre la pantalla que se está yendo, y con el dedo recién puesto no se repinta', async () => {
+  exigir(/:is\(#appBody,#app,[^)]*\)\{touch-action:pan-y pinch-zoom\}/.test(html), 'el fondo no reserva el gesto de lado');
+  const { p } = await panelEn(q => q.js("setHomeTab('stock')"), conDosCoches(), { ancho: 390 }); await p.reposo();
+  exigir(p.js("elegirGesto({clientX:200,target:{closest:q=>q.includes('#appBody')?{}:null,id:'appBody'}})===PASAR"), 'desde el fondo no se puede deslizar');
+  p.js('_dedo=performance.now()'); exigir(p.js('!!dedoPuesto()'), 'no espera'); p.js('_dedo=performance.now()-800'); exigir(!p.js('dedoPuesto()'), 'espera para siempre'); p.js('_dedo=0'); exigir(!p.js('dedoPuesto()'), 'espera sin dedo');
+});
+await prueba('WhatsApp y Abrir en tu web: enlaces que se abren con el propio toque, sin código por medio', async () => {
+  const { p } = await conAnuncio(), enlaces = p.js(`hojaWeb(coche('${V1}'))`).match(/<a [^>]+>/g);
+  exigir(enlaces?.length === 2 && enlaces[0].includes('href="https://wa.me/') && enlaces[1].includes('?vehiculo='), 'no son dos enlaces');
+  for (const e of enlaces) exigir(e.includes('target="_blank"') && !/\son\w+=/.test(e), 'espera a algo: ' + e.slice(0, 60));
+});
+await prueba('Reloj del iPhone: letras oscuras sobre blanco hasta 1100 px, y el azul de siempre en ordenador', async () => {
+  exigir(/apple-mobile-web-app-status-bar-style" content="default"/.test(html), 'el modo del reloj');
+  const temas = html.match(/<meta name="theme-color"[^>]+>/g); exigir(temas.length === 2 && /#FFFFFF" media="\(max-width: 1100px\)"/.test(temas[0]) && /#1E3A8A">/.test(temas[1]), 'el color de la franja');
 });
 
 const mal = resultados.filter(r => !r.ok).length;

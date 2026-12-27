@@ -6,9 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>StockDrive | Panel de gestión</title>
 <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#FFFFFF" media="(max-width: 1100px)">
 <meta name="theme-color" content="#1E3A8A">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="StockDrive">
 <link rel="apple-touch-icon" href="../assets/logo.png">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -773,7 +774,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 #settingsModal .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);max-height:90vh;overflow-y:auto;border-radius:16px;max-width:520px;width:calc(100% - 32px)}
 
 /* ── MOBILE HEADER ─────────────────────────────────────────── */
-#mobileHeader{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:#FFFFFF;border-bottom:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(0,0,0,.06);z-index:200;align-items:center;justify-content:space-between;padding:0 8px}
+:is(#mobileHeader,.mhdr-copia){display:none;position:fixed;top:0;left:0;right:0;height:56px;background:#FFFFFF;border-bottom:1px solid #E2E8F0;box-shadow:0 1px 4px rgba(0,0,0,.06);z-index:200;align-items:center;justify-content:space-between;padding:0 8px}
 .mhdr-btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;background:none;cursor:pointer;border-radius:8px;color:#16255C;transition:background .15s;flex-shrink:0}
 .mhdr-btn:hover{background:rgba(15,23,42,.06)}
 .mhdr-title{font-size:20px;font-weight:700;color:#16255C;letter-spacing:-.02em;pointer-events:none}
@@ -816,7 +817,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
   #appSidebar{display:none!important}
   #appBody{margin-left:0!important}
   #bottomNav,#bottomNavFondo{display:block}
-  #mobileHeader{display:flex}
+  :is(#mobileHeader,.mhdr-copia){display:flex}
   .main{padding:72px 16px 112px}
 }
 /* ── RESPONSIVE SIDEBAR ─────────────────────────────────────── */
@@ -1130,11 +1131,23 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
   .ficha .fi-editar input{font-size:26px!important}
   .sd button,.sd a,.sd select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  /* Deslizar de lado es del panel: el navegador ni pasa de página ni se queda con el gesto. Con la pantalla ampliada, sí se mueve. */
+  html,body{overscroll-behavior-x:none}
+  :is(#appBody,#app,.aparte,#mobileHeader,#bottomNav,.ficha .pane){touch-action:pan-y pinch-zoom} /* #appBody: lo que se toca si la pantalla que hay debajo del dedo se está yendo */
+  html.ampliada :is(#appBody,#app,.aparte,#mobileHeader,#bottomNav,.ficha .pane){touch-action:auto}
+  /* Cambio de sección: las dos pantallas van pegadas, cada una con su fondo y su franja de arriba. */
+  html.pasando #appBody{overflow-x:clip}
+  html.pasando .main{--suelo:var(--bg);min-height:100vh;min-height:100dvh;background:var(--suelo);border-image:linear-gradient(var(--suelo),var(--suelo)) fill 0/0/0 var(--hueco,0px)} /* también a los lados, si es más estrecha que la pantalla */
+  html.pasando .main:has(.sd-veh){--suelo:#FFFFFF}
+  html.pasando .main.entra{position:fixed;top:0;left:0;right:0;width:fit-content;height:100vh;height:100dvh;overflow:hidden}
+  html.pasando .main.entra:has(.sd-veh){width:100%;margin:0}
+  html.pasando body #mobileHeader{display:flex}
+  html.pasando :is(#mobileHeader,.mhdr-copia){clip-path:inset(0 0 -6px)}
   html.fondo-fijo body{position:fixed;left:0;right:0;width:100%}
   html.sin-animar .sd,html.sin-animar .sd *{transition:none!important;animation:none!important}
 
   /* Pantallas de siempre: solo se apartan de las zonas seguras. */
-  #mobileHeader{box-sizing:border-box;height:calc(56px + var(--sa-arriba));padding:var(--sa-arriba) calc(8px + var(--sa-der)) 0 calc(8px + var(--sa-izq))}
+  :is(#mobileHeader,.mhdr-copia){box-sizing:border-box;height:calc(56px + var(--sa-arriba));padding:var(--sa-arriba) calc(8px + var(--sa-der)) 0 calc(8px + var(--sa-izq))}
   .mhdr-btn{width:44px;height:44px}
   #mobileHamburgerMenu{top:calc(64px + var(--sa-arriba));left:calc(16px + var(--sa-izq))}
   #mobileActionsMenu{top:calc(64px + var(--sa-arriba))!important;right:calc(16px + var(--sa-der))!important}
@@ -1152,7 +1165,7 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   body:has(.sd-veh){background:#FFFFFF}
   body:has(.sd-veh) #mobileHeader{display:none}
   body:has(.sd-veh)::before{content:'';position:fixed;top:0;left:0;right:0;z-index:140;height:var(--sa-arriba);background:#FFFFFF}
-  #app:has(.sd-veh){display:block;max-width:none;overflow:visible;padding:calc(24px + var(--sa-arriba)) calc(20px + var(--lado-der)) calc(120px + var(--sa-abajo)) calc(20px + var(--lado-izq))}
+  :is(#app,.aparte):has(.sd-veh){display:block;max-width:none;overflow:visible;padding:calc(24px + var(--sa-arriba)) calc(20px + var(--lado-der)) calc(120px + var(--sa-abajo)) calc(20px + var(--lado-izq))}
   #app:has(.sd-veh) #homeShell,#app:has(.sd-veh) #homeContent{display:block}
   #app:has(.ficha.abierta){transform:none!important}
   .sd-veh{padding:0;border-radius:0;container-type:normal}
@@ -1170,17 +1183,25 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   .veh-movil .veh-estado{display:block;margin-top:2px;font-size:15px;color:var(--sd-gris)}
 
   /* Ficha a pantalla completa (22) y sus secciones (23 y 24) */
-  body:has(.ficha.abierta) :is(#bottomNav,#bottomNavFondo){visibility:hidden}
+  body:has(.ficha.abierta:not(.arrastra,.sube)) :is(#bottomNav,#bottomNavFondo){visibility:hidden}
   .ficha{position:fixed;top:0;left:0;right:0;z-index:160;height:100vh;height:100dvh;overflow:hidden}
   html.con-teclado .ficha{top:var(--arriba);height:var(--alto)}
   .ficha:not(.abierta){pointer-events:none}
   .ficha .panel,.ficha.abierta .panel{width:100%;height:100%;margin:0;border-radius:0;opacity:1}
   .ficha .panel{transform:translateX(102%);transition:transform .34s var(--sd-curva),visibility .34s}
   .ficha.abierta .panel{transform:none;transition:transform .34s var(--sd-curva)}
-  .ficha .via{align-items:stretch;width:200%;height:100%}
+  .ficha .via{align-items:stretch;width:200%;height:100%;transition:transform .34s var(--sd-curva)} /* sin esperar para verse: el campo del precio recibe el foco en el mismo toque, y sale el teclado */
   .ficha.dentro .via{transform:translateX(-50%)}
   .ficha .pane{width:50%;height:100%;max-height:none;overscroll-behavior:contain;scrollbar-width:none;padding:calc(16px + var(--sa-arriba)) calc(12px + var(--lado-der)) 0 calc(12px + var(--lado-izq))}
   .ficha .pane::-webkit-scrollbar{display:none}
+  .ficha.arrastra .pane{visibility:visible!important}
+  /* La hoja de precio se convierte en la ficha: la ficha aparece encima, sin fondo, y la foto viaja entre las dos. */
+  .ficha.sube{z-index:172;pointer-events:none}
+  .ficha.sube .panel{background:transparent;transition:none}
+  .ficha.sube :is(.fi-cerrar,.fi-fotos){opacity:var(--final,0)}
+  .ficha.sube .fi-foto,.movil-hoja.sube .ho-foto{visibility:hidden}
+  .vuela{position:fixed;top:0;left:0;z-index:171;overflow:hidden;transform-origin:0 0;pointer-events:none}
+  .vuela img{display:block;width:100%;height:100%;object-fit:cover}
   .ficha .pane:last-child{padding-top:calc(20px + var(--sa-arriba));padding-bottom:calc(36px + var(--sa-abajo))}
   .fi-foto{height:240px}
   .ficha .fi-cerrar{left:10px;right:auto}
@@ -1193,14 +1214,17 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
 
   /* Hoja de precio (21) */
   .movil-hoja{display:block;position:fixed;inset:0;z-index:170;visibility:hidden;transition:visibility .34s}
-  .movil-hoja.abierta{visibility:visible;transition:none}
+  .movil-hoja.abierta,.movil-hoja.sube{visibility:visible;transition:none}
   .movil-hoja .velo{position:absolute;inset:0;width:100%;padding:0;border:0;background:rgba(18,22,31,.45);opacity:0;touch-action:none}
-  .movil-hoja.abierta .velo{opacity:1}
+  .movil-hoja.abierta .velo,.movil-hoja.sube .velo{opacity:1}
   .movil-hoja .hoja{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-width:480px;max-height:calc(100dvh - var(--sa-arriba) - 12px);margin:0 auto;padding:0 20px;border-radius:26px 26px 0 0;background:#FFFFFF;transform:translateY(105%);outline:none}
   .movil-hoja.abierta .hoja{transform:translateY(0)}
+  .movil-hoja.sube .hoja{transition:none}
+  /* Fondo de la hoja: sigue por debajo, para que al subirla no quede hueco, y se ensancha hasta llenar la pantalla. */
+  .movil-hoja .hoja::before{content:'';position:absolute;z-index:-1;top:0;bottom:-100vh;left:calc(var(--abre,0px)*-1);right:calc(var(--abre,0px)*-1);border-radius:var(--radio,26px) var(--radio,26px) 0 0;background:#FFFFFF}
   .ho-asa{flex:none;height:28px;margin:0 -20px;display:grid;place-items:center;touch-action:none;cursor:grab}
   .ho-asa span{width:40px;height:5px;border-radius:3px;background:#C9D0DA}
-  .ho-cuerpo{min-height:0;margin:0 -20px;padding:0 20px calc(28px + var(--sa-abajo));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+  .ho-cuerpo{min-height:0;margin:0 -20px;padding:0 20px max(10px,var(--sa-abajo));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
   .ho-coche{display:flex;align-items:center;gap:14px;touch-action:none}
   .ho-foto{flex:0 0 auto;width:92px;height:66px;border-radius:12px;overflow:hidden}
   .ho-foto img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
@@ -1212,7 +1236,8 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   .movil-hoja .hoja .ho-paso{flex:0 0 auto;width:56px;height:56px;padding:0;border-radius:50%;background:var(--sd-fondo);display:grid;place-items:center}
   .movil-hoja .hoja button:disabled{opacity:.4;cursor:default}
   .movil-hoja [aria-busy=true]{opacity:.6}
-  .ho-centro{min-width:0;text-align:center}
+  .ho-centro{min-width:0;text-align:center;touch-action:none}
+  .ho-coche,.ho-centro{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .ho-cifra{font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-0.015em;white-space:nowrap}
   .ho-cifra.sin{font-size:32px;line-height:48px}
   .ho-gana{margin-top:2px;font-size:15px;font-weight:600;color:var(--sd-azul)}
@@ -1225,7 +1250,7 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   .movil-hoja .hoja .ho-tres button[aria-pressed=true]{background:var(--sd-azul-2);color:var(--sd-azul)}
   .movil-hoja .hoja .ho-copiar{font-size:14px}
   .movil-hoja .hoja .ho-listo{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:10px;padding:0 18px;border-radius:16px;background:var(--sd-azul);color:#FFFFFF}
-  .movil-hoja .hoja .ho-ver{width:100%;height:48px;margin-top:6px;border-radius:16px;background:transparent;color:var(--sd-azul)}
+  .movil-hoja .hoja .ho-ver{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:54px;margin-top:6px;padding:0;line-height:1.3;border-radius:16px;background:transparent;color:var(--sd-azul)}
 
   /* Visor y ventanas nuevas */
   .visor .vi-fondo{touch-action:pan-x}
@@ -1376,19 +1401,19 @@ body:has(.ficha.abierta) .toast.error{background:var(--sd-rojo)}
   <nav id="bottomNav" class="sd" aria-label="Principal">
     <div>
       <div id="bnavPastilla" aria-hidden="true"></div>
-      <button type="button" data-tab="metricas" aria-current="page" onclick="setHomeTab('metricas');syncSidebarActive('metricas')">
+      <button type="button" data-tab="metricas" aria-current="page" onclick="irPestana('metricas')">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg>
         Inicio
       </button>
-      <button type="button" data-tab="stock" aria-current="false" onclick="setHomeTab('stock');syncSidebarActive('stock')">
+      <button type="button" data-tab="stock" aria-current="false" onclick="irPestana('stock')">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5v-3l2-1 1.8-3.6A1.5 1.5 0 0 1 7.6 5h4.6a1.5 1.5 0 0 1 1.2.6L16 9.2l1.5.8v3.5h-2M8 13.5h4"/><circle cx="6" cy="13.8" r="1.7"/><circle cx="14" cy="13.8" r="1.7"/></svg>
         Vehículos
       </button>
-      <button type="button" data-tab="ventas" aria-current="false" onclick="setHomeTab('ventas');syncSidebarActive('ventas')">
+      <button type="button" data-tab="ventas" aria-current="false" onclick="irPestana('ventas')">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h7l3.5 3.5V17H5zM8 9.5h4.5M8 13h4.5"/></svg>
         Ventas
       </button>
-      <button type="button" data-tab="web" aria-current="false" onclick="setHomeTab('web');syncSidebarActive('web')">
+      <button type="button" data-tab="web" aria-current="false" onclick="irPestana('web')">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4M10 2.8c2.4 2.2 3 4.6 3 7.2s-.6 5-3 7.2c-2.4-2.2-3-4.6-3-7.2s.6-5 3-7.2z"/></svg>
         Mi web
       </button>
@@ -1550,49 +1575,53 @@ const SDMov = (() => {
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Hoja del móvil: se arrastra por el asa y se cierra si baja más del 35 % o con un golpe rápido.
-  function hoja(el, alCerrar, asa = '[data-asa]') {
+  // subir (opcional): qué hacer al arrastrarla hacia arriba, con los mismos umbrales. { recorrido(), mueve(y), suelta(si) }
+  function hoja(el, alCerrar, subir, asa = '[data-asa]') {
     let d = null;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button || !e.target.closest(asa)) return;
-      d = { y: e.clientY, t: e.timeStamp, alto: el.offsetHeight }; el.style.transition = 'none';
+      if (d || e.button || !e.target.closest(asa)) return;
+      d = { id: e.pointerId, y: e.clientY, t: e.timeStamp, alto: el.offsetHeight }; el.style.transition = 'none';
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
     });
-    el.addEventListener('pointermove', (e) => { if (d) { const y = e.clientY - d.y; el.style.transform = `translateY(${y > 0 ? y : y * .2}px)`; } });
+    el.addEventListener('pointermove', (e) => {
+      if (!d || e.pointerId !== d.id) return; const y = e.clientY - d.y;
+      if (subir) subir.mueve(Math.min(0, y));
+      el.style.transition = 'none'; if (y > 0 || !subir) el.style.transform = `translateY(${y > 0 ? y : y * .2}px)`;
+    });
     const fin = (e) => {
-      if (!d) return;
-      const y = e.clientY - d.y, vel = y / Math.max(1, e.timeStamp - d.t), cierra = e.type === 'pointerup' && (y > d.alto * .35 || (vel > .5 && y > 30));
+      if (!d || e.pointerId !== d.id) return;
+      const y = e.clientY - d.y, vel = y / Math.max(1, e.timeStamp - d.t);
+      if (y < 0 && subir) { d = null; return subir.suelta(e.type === 'pointerup' && (-y > subir.recorrido() * .35 || (vel < -.5 && y < -30))); }
+      const cierra = e.type === 'pointerup' && (y > d.alto * .35 || (vel > .5 && y > 30));
       d = null; el.style.transition = ''; el.style.transform = cierra ? 'translateY(105%)' : 'translateY(0)'; if (cierra) alCerrar();
     };
     el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
   }
 
-  // Cambiar de sección con el dedo. marco: ventana visible; via: tira con las secciones en fila; ind: pastilla de la barra.
+  // Arrastrar de lado con el dedo: cambiar de sección y volver. elige(e) dice si el gesto interesa y devuelve
+  // { empieza(dx), mueve(dx), suelta(paso) }; paso es 1 (siguiente), -1 (anterior) o 0 (se queda).
   // Pasada media pantalla cambia; si no, vuelve. Un golpe rápido también cambia. El scroll vertical no se toca.
-  function secciones(marco, via, ind, { total, alCambiar }) {
-    let sec = 0, d = null, acaba = 0;
-    const coloca = (x, suave) => {
-      const t = suave && !quieto() ? `transform .4s ${CURVA}` : 'none';
-      via.style.transition = t; via.style.transform = `translateX(${-x * marco.clientWidth}px)`;
-      if (ind) { ind.style.transition = t; ind.style.transform = `translateX(${x * 100}%)`; }
-    };
-    const ir = (i) => { sec = Math.max(0, Math.min(total - 1, i)); coloca(sec, true); alCambiar && alCambiar(sec); };
-    marco.addEventListener('dragstart', (e) => e.preventDefault());
-    marco.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('[data-quieto],input,select,textarea')) return; d = { x: e.clientX, y: e.clientY, eje: null, u: [[e.timeStamp, e.clientX]] }; });
-    marco.addEventListener('pointermove', (e) => {
-      if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (!d.eje) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; if (Math.abs(dx) < Math.abs(dy) * 1.2) { d = null; return; } d.eje = 'x'; try { marco.setPointerCapture(e.pointerId); } catch (_) {} }
+  function deLado(donde, elige) {
+    let d = null, acaba = 0;
+    donde.addEventListener('pointerdown', (e) => {
+      acaba = 0; if (d || !e.isPrimary || e.button || e.pointerType === 'mouse') return;
+      const g = elige(e); if (g) d = { g, id: e.pointerId, x: e.clientX, y: e.clientY, eje: null, u: [[e.timeStamp, e.clientX]] };
+    });
+    donde.addEventListener('pointermove', (e) => {
+      if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.eje) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; if (Math.abs(dx) < Math.abs(dy) * 1.2 || d.g.empieza(dx) === false) { d = null; return; } d.eje = 'x'; }
       d.u.push([e.timeStamp, e.clientX]); if (d.u.length > 6) d.u.shift();
-      let m = -dx / marco.clientWidth; if ((sec === 0 && m < 0) || (sec === total - 1 && m > 0)) m *= .25; coloca(sec + m, false);
+      d.g.mueve(dx);
     });
     const suelta = (e) => {
-      if (!d) return; if (!d.eje) { d = null; return; }
-      const dx = e.clientX - d.x, a = d.u[0], vel = (e.clientX - a[1]) / Math.max(1, e.timeStamp - a[0]); d = null; acaba = performance.now();
-      const paso = Math.abs(dx) > marco.clientWidth / 2 || (Math.abs(vel) > .4 && Math.abs(dx) > 30 && vel * dx > 0) ? (dx < 0 ? 1 : -1) : 0;
-      ir(e.type === 'pointercancel' ? sec : sec + paso);
+      if (!d || e.pointerId !== d.id) return; if (!d.eje) { d = null; return; }
+      // Solo cuenta lo último que se ha movido: si el dedo se para antes de soltar, no es un golpe.
+      const g = d.g, dx = e.clientX - d.x, a = d.u.find((x) => e.timeStamp - x[0] < 100), vel = a ? (e.clientX - a[1]) / Math.max(1, e.timeStamp - a[0]) : 0; d = null; acaba = performance.now();
+      const paso = Math.abs(dx) > innerWidth / 2 || (Math.abs(vel) > .4 && Math.abs(dx) > 30 && vel * dx > 0) ? (dx < 0 ? 1 : -1) : 0;
+      g.suelta(e.type === 'pointercancel' ? 0 : paso);
     };
-    marco.addEventListener('pointerup', suelta); marco.addEventListener('pointercancel', suelta);
-    marco.addEventListener('click', (e) => { if (performance.now() - acaba < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
-    return { ir, actual: () => sec };
+    donde.addEventListener('pointerup', suelta); donde.addEventListener('pointercancel', suelta);
+    donde.addEventListener('click', (e) => { if (acaba && performance.now() - acaba < 300) { acaba = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
   // Gráfica de una línea. Se dibuja la primera vez (1,1 s) y al cambiar de datos se transforma (0,48 s).
@@ -1629,7 +1658,7 @@ const SDMov = (() => {
   function cifra(el, txt) { if (el.textContent === txt) return; el.textContent = txt; if (!quieto()) el.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }); }
   // Una lista que cambia de filtro u orden: entra entera, sin escalonar.
   function lista(el) { if (!quieto()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: CURVA }); }
-  return { hoja, secciones, curva, grafica, cifra, lista, CURVA };
+  return { hoja, deLado, curva, grafica, cifra, lista, quieto, CURVA };
 })();
 
 // ─── SUPABASE ─────────────────────────────────────────────────
@@ -2031,7 +2060,7 @@ async function loadData() {
 // Hay algo a medias que se perdería al redibujar: formulario, ventana de venta o un guardado.
 function hayAlgoAMedias() {
   const visible = id => !document.getElementById(id).classList.contains('hidden');
-  return S.view==='form' || visible('soldModal') || visible('loadingOverlay') || _rapidos>0;
+  return S.view==='form' || visible('soldModal') || visible('loadingOverlay') || _rapidos>0 || !!_pase;
 }
 // Actualiza los datos sin tapar la pantalla. Lo que se puede hacer se decide cuando llegan, no al pedirlos.
 async function actualizarAlVolver() {
@@ -2149,6 +2178,7 @@ const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 // ─── RENDER ──────────────────────────────────────────────────
 // Devuelve lo que se sigue cargando después de dibujar, por si hay que esperarlo.
 function render() {
+  if (_pase) { if (S.view==='home' && S.homeTab===_pase.vista) { _pase.repintar = true; return; } acabarPase(); }
   const app = document.getElementById('app'); if (!app) return;
   pintarStockMenu();
   if (fRecargar && (S.view!=='form' || fRecargar!==fNewId)) { fRecargar=null; loadData(); }
@@ -2341,7 +2371,7 @@ const textoImporte = n => +n>0 ? conCentimos(n) : '';
 function abrirFicha(id) {
   guardarNotasAlSalir();
   _seccion = '';
-  if (S.detailId!==id && _web[id]) _web[id].vieja = true;
+  if (S.detailId!==id && _web[id] && !(_sube && _web[id].pidiendo)) _web[id].vieja = true;
   if (!listaALaVista()) setHomeTab('stock', id);
   else if (S.detailId!==id) { S.detailId = id; sinMoverFila(id, () => { marcarAbierto(); pintarFicha(true); }); }
   else pintarFicha();
@@ -2413,7 +2443,8 @@ function pintarHoja(hoja, clave, html) {
 }
 function pintarFicha(anima) { dibujarFicha(anima); pintarPrecio(); revisarCapas(); }
 function dibujarFicha(anima) {
-  const v = cocheAbierto(); let f = document.getElementById('ficha');
+  if (_sube?.hecha && !cocheAbierto()) acabarSubida();
+  const v = cocheAbierto() || (_sube && !_sube.hecha ? coche(_sube.id) : null); let f = document.getElementById('ficha');
   if (v?.status==='vendido' && _seccion==='anuncio') _seccion = ''; // se ha vendido desde otro sitio
   if (!v) {
     if (S.view==='home') S.detailId = null;
@@ -2597,7 +2628,7 @@ function guardarSuelto(id, campo, accion, falla) {
   return p;
 }
 function finSuelto(id, campo) { _enCurso.delete(id+':'+campo); pintarTrasGuardar(); finGuardadoRapido(); }
-function pintarTrasGuardar() { if (listaALaVista()) pintarLista(false); pintarFicha(); }
+function pintarTrasGuardar() { if (_pase) _pase.repintar = true; if (listaALaVista()) pintarLista(false); pintarFicha(); }
 // Deja el cambio en los datos del panel, también si llega después una respuesta que se pidió antes de guardarlo.
 function apuntar(id, cambio) {
   const v = coche(id); if (v) cambio(v);
@@ -2732,6 +2763,7 @@ function abrirHoja(id) {
 }
 function cerrarHoja() {
   const h = _hoja; if (!h) return;
+  acabarSubida();
   _hoja = null;
   // Tras un fallo no se sabe si el precio llegó a guardarse: se olvida lo elegido y se mira.
   const dudoso = h.fallo && !enMarcha(h.id,'precio') && _borradores[h.id]?.precio?.dudoso;
@@ -2770,26 +2802,100 @@ function reservarHoja() {
 // El precio sin guardar pasa a la ficha, escrito y sin guardar. poner: se abre ya con el campo listo para escribir.
 function fichaDesdeHoja(poner) {
   const v = cocheHoja(); if (!v) return;
-  if (hojaCambiada(v) && !enMarcha(v.id,'precio')) borrador(v.id).precio = { ..._borradores[v.id]?.precio, texto:textoImporte(precioHoja(v)) };
+  if (!_sube && !empezarSubida()) pasarPrecio(v);
+  if (_sube) _sube.hecha = true;
   _hoja = null;
   abrirFicha(v.id);
   if (poner) cambiarPrecio(v.id);
+  if (_sube) animarSubida(1);
 }
+function pasarPrecio(v) {
+  if (hojaCambiada(v) && !enMarcha(v.id,'precio')) borrador(v.id).precio = { ..._borradores[v.id]?.precio, texto:textoImporte(precioHoja(v)) };
+}
+// ── De la hoja a la ficha ──
+// La ficha de verdad se dibuja encima de la hoja y crece con ella: la foto viaja hasta su sitio y el resto se funde.
+// Mientras se arrastra, el coche sigue en la hoja. Si se suelta a medias, no queda nada.
+let _sube = null;                  // { id, w, hoja, f, panel, foto, alto, recorrido, abre, de, a, p, hecha, antes, raf, lista }
+function empezarSubida() {
+  acabarSubida();
+  const v = cocheHoja(), w = document.getElementById('hoja'), hoja = w?.querySelector('.hoja'); if (!v || !hoja) return false;
+  hoja.style.transition = 'none'; hoja.style.transform = 'translateY(0)';
+  const alto = Math.max(0, w.clientHeight-hoja.offsetHeight), antes = _borradores[v.id]?.precio;
+  _sube = { id:v.id, w, hoja, alto, recorrido:Math.max(alto,60), abre:(w.clientWidth-hoja.offsetWidth)/2, p:0, hecha:false, antes, ancho:window.innerWidth };
+  pasarPrecio(v);
+  _seccion = '';
+  dibujarFicha();
+  const f = document.getElementById('ficha'), panel = f.querySelector('.panel'), chica = hoja.querySelector('.ho-foto'), grande = f.querySelector('.fi-foto');
+  panel.style.transition = 'none'; panel.style.transform = 'none'; f.querySelector('.pane').scrollTop = 0;
+  const sitio = (x, caja) => { const r = x.getBoundingClientRect(), c = caja.getBoundingClientRect(); return { x:r.left, y:r.top-c.top, an:r.width, al:r.height, ra:parseFloat(getComputedStyle(x).borderTopLeftRadius)||0 }; };
+  Object.assign(_sube, { f, panel, de:sitio(chica,hoja), a:sitio(grande,panel) });
+  const foto = _sube.foto = document.createElement('div'); foto.className = 'sd sd-foto vuela'; foto.innerHTML = chica.innerHTML;
+  foto.style.width = _sube.a.an+'px'; foto.style.height = _sube.a.al+'px';
+  document.body.append(foto);
+  // Al acabar se quita la foto que viaja: antes tiene que estar lista la de la ficha, o parpadearía.
+  const img = grande.querySelector('img'); if (img) img.loading = 'eager';
+  _sube.lista = img?.decode ? Promise.race([img.decode().catch(()=>{}), new Promise(r => setTimeout(r, 700))]) : null;
+  f.classList.add('sube'); w.classList.add('sube');
+  colocarSubida(0);
+  return true;
+}
+function colocarSubida(p) {
+  const s = _sube, q = 1-p, entre = (a, b) => a+(b-a)*p, entre01 = n => Math.min(1, Math.max(0, n)); s.p = p;
+  s.hoja.style.transform = `translateY(${-s.alto*p}px)`;
+  s.hoja.style.setProperty('--abre', s.abre*p+'px'); s.hoja.style.setProperty('--radio', 26*q+'px');
+  for (const x of s.hoja.children) x.style.opacity = entre01(1-p/.4);
+  s.panel.style.transform = `translateY(${s.alto*q}px)`; s.panel.style.opacity = entre01((p-.25)/.5); s.panel.style.setProperty('--final', entre01((p-.75)/.25));
+  s.panel.style.clipPath = s.abre>0 ? `inset(0 ${s.abre*q}px)` : '';
+  const an = entre(s.de.an, s.a.an), al = entre(s.de.al, s.a.al), e = Math.max(an/s.a.an, al/s.a.al), dx = (s.a.an-an/e)/2, dy = (s.a.al-al/e)/2;
+  s.foto.style.transform = `translate(${entre(s.de.x,s.a.x)-dx*e}px,${s.alto*q+entre(s.de.y,s.a.y)-dy*e}px) scale(${e})`;
+  s.foto.style.clipPath = `inset(${dy}px ${dx}px round ${entre(s.de.ra,s.a.ra)/e}px)`;
+}
+function animarSubida(hasta) {
+  const s = _sube, desde = s.p, t0 = performance.now();
+  const fin = async () => { if (hasta===1) await s.lista; if (_sube===s) acabarSubida(); };
+  if (SDMov.quieto()) return acabarSubida();
+  const paso = t => {
+    if (_sube!==s) return;
+    const q = Math.min(1, Math.max(0, (t-t0)/340));
+    colocarSubida(desde+(hasta-desde)*(1-Math.pow(1-q,3.6)));
+    if (q<1) s.raf = requestAnimationFrame(paso); else fin();
+  };
+  s.raf = requestAnimationFrame(paso); s.sola = true;
+}
+function acabarSubida() {
+  const s = _sube; if (!s) return;
+  _sube = null; cancelAnimationFrame(s.raf); s.foto?.remove();
+  if (s.hecha) {
+    s.w.remove(); s.f.classList.remove('sube');
+    s.panel.style.cssText = 'transition:none'; s.panel.offsetWidth; s.panel.style.cssText = '';
+    return;
+  }
+  s.f?.remove(); s.w.classList.remove('sube');
+  if (s.antes) borrador(s.id).precio = s.antes; else delete _borradores[s.id]?.precio;
+  s.hoja.style.cssText = ''; for (const x of s.hoja.children) x.style.opacity = '';
+}
+const SUBIR = {
+  recorrido:() => _sube?.recorrido || 60,
+  mueve(y) { if (y>=0) { if (_sube && !_sube.hecha) acabarSubida(); } else if (_sube || empezarSubida()) colocarSubida(Math.min(1, -y/_sube.recorrido)); },
+  suelta(si) { if (!_sube) return; if (si) fichaDesdeHoja(); else animarSubida(0); },
+};
 function dentroHoja(v) {
   const d = datosVehiculo(v), id = esc(v.id), precio = precioHoja(v), cambiada = hojaCambiada(v), guardando = enMarcha(v.id,'precio'), reservado = v.status==='reservado';
   const margen = Math.round(calc({...v, salePrice:precio}).margin);
   const gana = !precio ? '' : !(+v.purchasePrice>0) ? '<div class="ho-gana falta">Falta la compra</div>' : `<div class="ho-gana${margen<0?' pierde':''}">${margen<0?'Pierdes':'Ganas'} ${miles(Math.abs(margen))} €</div>`;
   const paso = (n, texto, dibujo) => `<button type="button" class="ho-paso toca" aria-label="${texto}"${guardando||!precio||(n<0&&precio<=100)?' disabled':''} onclick="moverPrecio(${n})">${icono(dibujo,24)}</button>`;
   return `<div class="ho-coche" data-asa><span class="sd-foto ho-foto">${fotoVehiculo(v)}</span><div class="ho-texto"><h2 id="hojaT">${esc(d.nombre)}</h2><p>${d.dias===null?esc(STATUS_LABEL[v.status]||v.status):`${miles(d.dias)} ${d.dias===1?'día':'días'} en stock`}</p></div></div>
-  <div class="ho-precio">${paso(-100,'Bajar 100 euros','M4 10h12')}<div class="ho-centro"><div class="ho-cifra${precio?'':' sin'}" aria-live="polite">${precio?conCentimos(precio)+' €':'Sin precio'}</div>${gana}</div>${paso(100,'Subir 100 euros','M10 4v12M4 10h12')}</div>
+  <div class="ho-precio">${paso(-100,'Bajar 100 euros','M4 10h12')}<div class="ho-centro" data-asa><div class="ho-cifra${precio?'':' sin'}" aria-live="polite">${precio?conCentimos(precio)+' €':'Sin precio'}</div>${gana}</div>${paso(100,'Subir 100 euros','M10 4v12M4 10h12')}</div>
   ${errorFicha(_hoja.fallo?'No se ha podido guardar. Pulsa Guardar otra vez.':'')}
   <div class="ho-tres"><button type="button" class="toca" aria-pressed="${reservado}" onclick="reservarHoja()">${reservado?'Reservado':'Reservar'}</button><button type="button" class="toca" onclick="conPrecioGuardado(venderCoche)">Vender</button><button type="button" class="toca ho-copiar" onclick="conPrecioGuardado(copiarAnuncio)">Copiar anuncio</button></div>
   <button type="button" class="ho-listo toca" data-id="${id}"${ocupado(guardando)} onclick="${precio?'guardarHoja()':'fichaDesdeHoja(true)'}">${!precio?'Poner precio':cambiada||guardando?`Guardar ${conCentimos(precio)} €`:'Listo'}</button>
-  <button type="button" class="ho-ver toca" onclick="fichaDesdeHoja()">Ver ficha completa</button>`;
+  <button type="button" class="ho-ver toca" onclick="fichaDesdeHoja()">${icono('M5 12.5l5-5 5 5',18,2)}Ver ficha completa</button>`;
 }
 function pintarPrecio() {
   const v = cocheHoja(); let w = document.getElementById('hoja');
   if (!v) {
+    if (_sube?.hecha) return;
+    acabarSubida();
     if (S.view!=='home' || S.homeTab!=='stock' || S.detailId || esOrdenador() || (_hoja && !coche(_hoja.id))) _hoja = null;
     if (!w || !w.classList.contains('abierta')) return;
     w.classList.remove('abierta'); w.querySelector('.hoja').style.transform = ''; // si no, manda la posición que deja el arrastre
@@ -2803,7 +2909,7 @@ function pintarPrecio() {
     w.innerHTML = '<button type="button" class="velo" aria-label="Cerrar sin guardar" tabindex="-1" onclick="cerrarHoja()"></button><div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaT" tabindex="-1"><div class="ho-asa" data-asa aria-hidden="true"><span></span></div><div class="ho-cuerpo"></div></div>';
     w.onkeydown = e => { if (e.key==='Tab') sinSalir(e, w.querySelector('.hoja')); };
     document.body.appendChild(w);
-    SDMov.hoja(w.querySelector('.hoja'), cerrarHoja);
+    SDMov.hoja(w.querySelector('.hoja'), cerrarHoja, SUBIR);
   }
   pintarHoja(w.querySelector('.ho-cuerpo'), v.id, dentroHoja(v));
   if (!w.classList.contains('abierta')) { w.offsetWidth; w.classList.add('abierta'); }
@@ -2814,6 +2920,9 @@ function pintarPrecio() {
 // modo gasta su paso. No sirve un paso único que se repone: Chrome en Android se salta los que no nacen de un toque.
 const visible = id => { const x = document.getElementById(id); return !!x && !x.classList.contains('hidden'); };
 const menuAbierto = () => ['mobileHamburgerMenu','mobileActionsMenu'].some(id => document.getElementById(id)?.classList.contains('open'));
+// En el iPhone y el iPad el panel no deja ningún paso: Safari los enseñaría con su propio gesto de pasar página, encima
+// del del panel. Allí se vuelve deslizando desde el borde izquierdo. El iPad se presenta como un Mac con pantalla táctil.
+const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 // Lo que hay abierto ahora mismo, de abajo arriba.
 function capas() {
   if (esOrdenador() || !panelAbierto()) return [];
@@ -2846,13 +2955,14 @@ function saltar(n) {
   setTimeout(() => { if (_moviendo===este) { _moviendo = 0; if (n>0) ajustarPasos(); } }, n>0 ? 600 : 4000);
 }
 function ajustarPasos() {
-  if (_moviendo || _cerrando) return;
+  if (esIOS || _moviendo || _cerrando) return;
   const n = capas().length, hay = pasoActual();
   if (n<hay) return saltar(n-hay);
   if (n>hay) history.scrollRestoration = 'manual'; // la altura de la lista la repone fijarFondo
   for (let i=hay+1; i<=n; i++) history.pushState({sd:i}, '');
 }
 function alVolverAtras(e) {
+  if (esIOS) return; // un paso que dejó una versión anterior: no cierra nada
   if (_moviendo) { _moviendo = 0; return ajustarPasos(); }
   const hay = pasoActual();
   if (e?.hasUAVisualTransition) sinAnimar(); // Safari ya ha animado el gesto
@@ -2898,11 +3008,195 @@ function fijarFondo() {
   raiz.remove('fondo-fijo'); document.body.style.top = ''; scrollTo(0, y);
 }
 
+// ── Cambiar de sección con el dedo o desde la barra (hasta 1100 px) ──
+// La pantalla de verdad se aparta sin tocarla y la que entra se monta a su lado, ya de verdad. Si el gesto se cancela
+// se quita la nueva, y la de antes sigue igual, a su misma altura. Los identificadores generales (app, homeShell y
+// homeContent) los tiene siempre una sola de las dos: la de antes hasta que se suelta y cambia.
+const PESTANAS = ['metricas','stock','ventas','web'], GENERALES = ['homeShell','homeContent'];
+let _pase = null;                  // { i, j, vista, vieja, nueva, copia, ancho, hecho, sola, repintar, reloj }
+let _dedo = 0;                     // cuándo se ha puesto el dedo; 0 si no hay
+const dedoPuesto = () => _dedo && performance.now()-_dedo<700;
+function empezarPase() {
+  acabarPase();
+  const vieja = document.getElementById('app'), i = PESTANAS.indexOf(S.homeTab);
+  if (esOrdenador() || S.view!=='home' || i<0 || !vieja?.querySelector('#homeContent')) return false;
+  _pase = { i, j:null, vista:S.homeTab, vieja, ancho:window.innerWidth };
+  vieja.style.setProperty('--hueco', vieja.offsetLeft+'px');
+  document.documentElement.classList.add('pasando');
+  return true;
+}
+const quitarPantalla = m => { m.querySelectorAll('canvas').forEach(c => window.Chart?.getChart(c)?.destroy()); m.remove(); };
+// La gráfica aparece ya dibujada.
+function sinEntrada(g) { g?.stop?.(); g?.update?.('none'); }
+function montarPase(j) {
+  const p = _pase; if (p.j===j) return;
+  if (p.nueva) quitarPantalla(p.nueva);
+  p.copia?.remove(); p.nueva = p.copia = null; p.j = j;
+  if (j===null) return;
+  const m = document.createElement('main'), franja = document.getElementById('mobileHeader');
+  m.className = 'main aparte entra'; m.inert = true;
+  S.homeTab = PESTANAS[j];
+  try { m.innerHTML = renderHome(); } finally { S.homeTab = PESTANAS[p.i]; }
+  p.suyos = GENERALES.map(id => { const x = m.querySelector('#'+id); x.removeAttribute('id'); return x; });
+  p.vieja.after(m); p.nueva = m;
+  m.style.setProperty('--hueco', m.offsetLeft+'px');
+  if (PESTANAS[j]==='metricas') initDashCharts();
+  if (PESTANAS[j]==='web' && _webEvCache) repintarWeb();
+  m.querySelectorAll('canvas').forEach(c => sinEntrada(window.Chart?.getChart(c)));
+  // Cada pantalla lleva su franja. Solo hacen falta dos si ninguna es la lista de vehículos.
+  if (PESTANAS[p.i]!=='stock' && PESTANAS[j]!=='stock') { p.copia = franja.cloneNode(true); p.copia.id = ''; p.copia.className = 'mhdr-copia'; p.copia.inert = true; franja.after(p.copia); }
+}
+// n: cuánto se ha pasado, de -1 (la anterior) a 1 (la siguiente).
+function colocarPase(n, ms) {
+  const p = _pase, lado = p.j===null ? 0 : Math.sign(p.j-p.i), t = ms ? `transform ${ms}ms ${SDMov.CURVA}` : 'none', franja = document.getElementById('mobileHeader'), pastilla = document.getElementById('bnavPastilla');
+  const pon = (x, donde) => { if (x) { x.style.transition = t; x.style.transform = `translateX(${donde*p.ancho}px)`; } };
+  pon(p.vieja, -n); pon(p.nueva, lado-n);
+  pon(franja, PESTANAS[p.i]!=='stock' || !lado ? -n : lado-n); pon(p.copia, lado-n);
+  pastilla.style.transition = t; pastilla.style.transform = `translateX(${(p.i + (lado ? Math.abs(n)*(p.j-p.i) : n))*100}%)`;
+}
+function soltarPase(cambia) {
+  const p = _pase; p.sola = true;
+  if (cambia) {
+    guardarNotasAlSalir();
+    p.hecho = true; p.vista = S.homeTab = PESTANAS[p.j]; S.detailId = null; _seccion = '';
+    GENERALES.forEach((id, k) => { document.getElementById(id).removeAttribute('id'); p.suyos[k].id = id; });
+    p.vieja.removeAttribute('id'); p.vieja.classList.add('aparte'); p.vieja.inert = true;
+    p.nueva.id = 'app'; p.nueva.inert = false;
+  }
+  if (SDMov.quieto()) { syncSidebarActive(S.homeTab); return acabarPase(); }
+  p.nueva?.offsetWidth;
+  colocarPase(cambia ? Math.sign(p.j-p.i) : 0, 340);
+  syncSidebarActive(S.homeTab);
+  p.reloj = setTimeout(() => { if (_pase===p) acabarPase(); }, 350);
+}
+function acabarPase() {
+  const p = _pase; if (!p) return;
+  _pase = null; clearTimeout(p.reloj);
+  const queda = p.hecho ? p.nueva : p.vieja, sale = p.hecho ? p.vieja : p.nueva;
+  if (sale) quitarPantalla(sale);
+  p.copia?.remove();
+  document.documentElement.classList.remove('pasando');
+  for (const x of [queda, document.getElementById('mobileHeader'), document.getElementById('bnavPastilla')]) { x.style.transition = 'none'; x.style.transform = ''; }
+  queda.classList.remove('aparte','entra'); queda.style.removeProperty('--hueco');
+  syncSidebarActive(S.homeTab);
+  if (p.hecho) scrollTo(0, 0);
+  queda.offsetWidth; document.getElementById('bnavPastilla').offsetWidth;
+  for (const x of [queda, document.getElementById('mobileHeader'), document.getElementById('bnavPastilla')]) x.style.transition = '';
+  if (p.repintar) render();
+  else if (p.hecho && S.homeTab==='web') { if (_webEvCache) loadWebAnalytics(true, true); else loadWebAnalytics(); }
+  else if (p.hecho && S.homeTab==='ventas' && S.ventasDetail) loadVentaAdjuntos(S.ventasDetail);
+  revisarPendiente();
+}
+// Desde la barra: el mismo movimiento. Entre secciones que no son vecinas pasa directo de una a otra.
+function irPestana(tab) {
+  acabarPase();
+  if (tab===S.homeTab || capas().length || !empezarPase()) { setHomeTab(tab); return syncSidebarActive(tab); }
+  montarPase(PESTANAS.indexOf(tab)); colocarPase(0);
+  soltarPase(true);
+}
+const PASAR = {
+  empieza:() => empezarPase(),
+  mueve(dx) {
+    if (!_pase) return;
+    const p = _pase, n = Math.max(-1, Math.min(1, -dx/p.ancho)), j = p.i+Math.sign(n), hay = j>=0 && j<PESTANAS.length;
+    if (n) montarPase(hay ? j : null);
+    colocarPase(hay ? n : n*.25);
+  },
+  suelta(paso) { if (_pase) soltarPase(!!paso && _pase.j===_pase.i+paso); },
+};
+
+// ── Volver con el dedo en el iPhone ──
+// Desde el borde izquierdo, la ficha o su sección se arrastra y descubre lo que hay detrás.
+const BORDE = 28;
+const VOLVER = {
+  empieza(dx) {
+    if (dx<0) return false;
+    const f = document.getElementById('ficha'); if (!f) return false;
+    this.f = f; this.dentro = !!_seccion; this.x = f.querySelector(_seccion ? '.via' : '.panel');
+    clearTimeout(this.reloj); f.classList.add('arrastra'); this.x.style.transition = 'none';
+  },
+  mueve(dx) { const n = Math.max(0, dx); this.x.style.transform = `translateX(${this.dentro ? `calc(-50% + ${n}px)` : n+'px'})`; },
+  suelta(paso) {
+    const { f, x } = this;
+    x.style.transition = '';
+    if (paso===-1 && f.classList.contains('abierta')) { if (this.dentro) irSeccion(''); else cerrarFicha(); }
+    x.style.transform = '';
+    this.reloj = setTimeout(() => f.classList.remove('arrastra'), 340);
+  },
+};
+// Lo que ya se desliza de lado por su cuenta se queda con el gesto.
+function seDesliza(x) {
+  if (x.closest('[data-quieto],input,select,textarea')) return true;
+  for (; x && x.id!=='app'; x = x.parentElement) if (x.scrollWidth>x.clientWidth+1 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return true;
+  return false;
+}
+function elegirGesto(e) {
+  if (esOrdenador() || !panelAbierto() || _sube || document.documentElement.classList.contains('ampliada')) return null;
+  const cima = capas().at(-1);
+  if (!cima) return S.view==='home' && e.target.closest('#appBody,#app,#mobileHeader,#bottomNav') && !seDesliza(e.target) ? PASAR : null;
+  return esIOS && (cima==='ficha' || cima==='seccion') && e.clientX<=BORDE && e.target.closest('#ficha') ? VOLVER : null;
+}
+
+// ── Las orillas en el iPhone ──
+// Solo si se ha llegado al panel desde otra web en la misma pestaña: Safari volvería a ella al deslizar desde el borde.
+// Para que no lo haga hay que quedarse con lo que empiece ahí, y entonces los toques y el subir y bajar los hace el panel.
+const ORILLA = 20;
+function reservarOrillas() {
+  let d = null, raf = 0;
+  const caja = (x, eje) => {
+    for (; x && x!==document.body; x = x.parentElement) {
+      const c = getComputedStyle(x);
+      if (eje==='y' ? x.scrollHeight>x.clientHeight+1 && /auto|scroll/.test(c.overflowY) : x.scrollWidth>x.clientWidth+1 && /auto|scroll/.test(c.overflowX)) return x;
+    }
+    return eje==='y' && !capas().length ? document.scrollingElement : null;
+  };
+  const mueve = (c, eje, n) => { if (eje==='y') c.scrollTop += n; else c.scrollLeft += n; };
+  document.addEventListener('touchstart', e => {
+    cancelAnimationFrame(raf); d = null;
+    const t = e.touches[0];
+    if (esOrdenador() || e.touches.length>1 || !e.cancelable || (t.clientX>=ORILLA && t.clientX<window.innerWidth-ORILLA) || e.target.closest('input,select,textarea,[ontouchstart]')) return;
+    e.preventDefault();
+    d = { en:e.target, x:t.clientX, y:t.clientY, t:e.timeStamp, eje:'', u:[] };
+  }, { passive:false });
+  document.addEventListener('touchmove', e => {
+    if (!d) return;
+    const t = e.touches[0], dx = t.clientX-d.x, dy = t.clientY-d.y;
+    if (!d.eje) {
+      if (Math.max(Math.abs(dx),Math.abs(dy))<8) return;
+      d.eje = Math.abs(dx)<Math.abs(dy)*1.2 ? 'y' : 'x';
+      d.caja = d.en.closest(d.eje==='y' ? '[data-asa],.velo' : '.vi-tira') ? null : caja(d.en, d.eje);
+      d.antes = d.eje==='y' ? t.clientY : t.clientX;
+      return;
+    }
+    const n = d.eje==='y' ? t.clientY : t.clientX;
+    if (d.caja) mueve(d.caja, d.eje, d.antes-n);
+    d.antes = n; d.u.push([e.timeStamp, n]); if (d.u.length>6) d.u.shift();
+  }, { passive:true });
+  document.addEventListener('touchend', e => {
+    const x = d; d = null; if (!x) return;
+    // El dedo no se ha movido: es un toque.
+    if (!x.eje) { if (e.timeStamp-x.t<700 && x.en.isConnected) (x.en.closest('button,a,label,[onclick]')||x.en).click?.(); return; }
+    const fin = e.changedTouches[0], dx = fin.clientX-x.x;
+    if (x.eje==='x' && _visor && x.en.closest('.vi-tira')) { const a = dx<0 ? 1 : -1; if (Math.abs(dx)>30 && _visor.meta+a>=0 && _visor.meta+a<_visor.n) moverVisor(a); return; }
+    const u = x.u.find(p => e.timeStamp-p[0]<100); if (!x.caja || !u) return; // si el dedo se ha parado antes, no sigue
+    // Al soltar sigue un poco, como en el resto de la pantalla.
+    let v = (u[1]-(x.eje==='y' ? fin.clientY : fin.clientX))/Math.max(1, e.timeStamp-u[0]), antes = performance.now(), resto = 0;
+    const paso = t => {
+      const dt = Math.max(0, t-antes); antes = t; resto += v*dt; v *= Math.exp(-dt/325);
+      const n = Math.trunc(resto); resto -= n; if (n) mueve(x.caja, x.eje, n);
+      if (Math.abs(v)>.02) raf = requestAnimationFrame(paso);
+    };
+    if (Math.abs(v)>.1 && !SDMov.quieto()) raf = requestAnimationFrame(paso);
+  });
+  document.addEventListener('touchcancel', () => { d = null; });
+}
+
 // ── Teclado del móvil ──
 // iPhone y Android dicen qué parte de la pantalla queda libre: la ficha se ajusta a ella y el campo se sube con su botón.
 const CON_BOTON = '.fi-editar,.fi-gasto';
 function medirTeclado() {
   const vv = window.visualViewport, raiz = document.documentElement, a = document.activeElement; if (!vv) return;
+  raiz.classList.toggle('ampliada', vv.scale>1.05);
   const escribe = !esOrdenador() && vv.scale<1.05 && a?.matches?.('input:not([type=checkbox]),textarea') && raiz.clientHeight-vv.height>120;
   raiz.classList.toggle('con-teclado', !!escribe);
   if (!escribe) { raiz.style.removeProperty('--alto'); raiz.style.removeProperty('--arriba'); return; }
@@ -3920,6 +4214,7 @@ function showStock() { goHome(); }
 // del botón flotante en la rama detail) — por eso no hace falta un
 // parámetro afterRender como en renderWithTransition.
 function navigateWithTransition(renderFn) {
+  acabarPase();
   const app = document.getElementById('app');
   if (!app) { renderFn(); return; }
   app.classList.add('view-leaving');
@@ -3976,6 +4271,7 @@ function cargarPestana() {
 }
 // ficha: coche que se abre al lado de la lista al llegar a Vehículos.
 function setHomeTab(tab, ficha=null) {
+  acabarPase();
   guardarNotasAlSalir();
   S.homeTab=tab; S.view='home'; S.detailId=ficha; _seccion='';
   const c = document.getElementById('homeContent');
@@ -4542,7 +4838,7 @@ function initVentasChart() {
       .reduce((t,s) => t+(+s.margen||0), 0));
   const bgImporte = months.map((_, i) => i===5 ? '#3B82F6' : '#BFDBFE');
   const bgMargen  = months.map((_, i) => i===5 ? '#1E40AF' : '#93C5FD');
-  window._ventasChart = new Chart(canvas, {
+  const grafica = window._ventasChart = new Chart(canvas, {
     type: 'bar',
     data: {
       labels: months.map(m => m.label),
@@ -4566,6 +4862,7 @@ function initVentasChart() {
       }
     }
   });
+  if (_pase) sinEntrada(grafica);
 }
 
 function renderVentaDetail(saleId) {
@@ -4833,15 +5130,17 @@ function renderWebTab() {
 </div>`;
 }
 
-// alVolver: ya hay datos en pantalla; si falla la conexión se dejan como están.
-async function loadWebAnalytics(alVolver) {
+// alVolver: ya hay datos en pantalla; si falla la conexión se dejan como están. callado: y si no han cambiado, no se repinta.
+async function loadWebAnalytics(alVolver, callado) {
   const section = document.getElementById('webAnalyticsSection');
   if (!section) return;
   try {
     const { data: ev, error: ee } = await sb.from('eventos_catalogo').select('tipo,vehiculo_id,timestamp');
     if (ee) throw ee;
+    while (_pase || dedoPuesto()) await new Promise(r => setTimeout(r, 60)); // a mitad de un gesto no se repinta, ni con el dedo recién puesto
+    const igual = callado && JSON.stringify(ev||[])===JSON.stringify(_webEvCache);
     _webEvCache = ev || [];
-    repintarWeb();
+    if (!igual) repintarWeb();
   } catch(err) {
     console.error('Web analytics:', err);
     if (alVolver) { toast('Error al cargar datos: '+(err.message||err), 4000, 'error'); return; }
@@ -5541,6 +5840,7 @@ function showEdit(id)  {
   S.view='form';S.editId=id;initForm(v);navigateWithTransition(render);irAltura(0);
 }
 function showDetail(id) {
+  acabarPase();
   const v = coche(id); if (!v) return;
   // En el móvil, tocar en la lista un coche en stock abre antes la hoja de precio.
   if (!esOrdenador() && listaALaVista() && v.status!=='vendido' && !v.archivado) abrirHoja(id); else abrirFicha(id);
@@ -6408,6 +6708,12 @@ document.addEventListener('keydown', e => {
 window.addEventListener('popstate', alVolverAtras);
 for (const t of ['resize','scroll']) window.visualViewport?.addEventListener(t, medirTeclado);
 for (const t of ['focusin','focusout']) document.addEventListener(t, () => setTimeout(medirTeclado, 0));
+SDMov.deLado(document, elegirGesto);
+// Tocar mientras algo termina de colocarse lo deja ya en su sitio.
+document.addEventListener('pointerdown', e => { if (e.isPrimary) { _dedo = performance.now(); if (_pase?.sola) acabarPase(); if (_sube?.sola) acabarSubida(); } }, true);
+for (const t of ['pointerup','pointercancel']) document.addEventListener(t, e => { if (e.isPrimary) _dedo = 0; }, true);
+window.addEventListener('resize', () => { if (_pase && _pase.ancho!==window.innerWidth) acabarPase(); if (_sube && _sube.ancho!==window.innerWidth) acabarSubida(); });
+if (esIOS && history.length>1) reservarOrillas();
 revisarCapas(); // al recargar, el historial puede traer pasos de lo que estaba abierto
 initApp();
 
@@ -6498,45 +6804,6 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
 }
-
-// ── SWIPE ENTRE TABS (mobile) ─────────────────────────────────
-(function() {
-  const TABS = ['metricas', 'stock', 'ventas', 'web'];
-  let _tx = 0, _ty = 0, _animating = false, _vale = true;
-
-  document.addEventListener('touchstart', (e) => {
-    _tx = e.touches[0].clientX;
-    _ty = e.touches[0].clientY;
-    _vale = !capas().length && !e.target.closest?.('[data-quieto]');
-  }, { passive: true });
-
-  document.addEventListener('touchend', (e) => {
-    if (window.innerWidth > 1100 || !_vale) return;
-    if (S.view !== 'home') return;
-    if (_animating) return;
-    const deltaX = _tx - e.changedTouches[0].clientX;
-    const deltaY = Math.abs(_ty - e.changedTouches[0].clientY);
-    if (Math.abs(deltaX) < 60 || deltaY > 80) return;
-    const idx = TABS.indexOf(S.homeTab);
-    if (idx === -1) return;
-    const nextIdx = deltaX > 0 ? idx + 1 : idx - 1;
-    if (nextIdx < 0 || nextIdx >= TABS.length) return;
-
-    const c = document.getElementById('homeContent');
-    if (!c) { setHomeTab(TABS[nextIdx]); return; }
-
-    // setHomeTab() ya aplica su propia transición fade+slide vía
-    // renderWithTransition — antes este handler duplicaba la lógica con
-    // sus propias clases tab-leaving/tab-entering, lo que ahora chocaría
-    // con la de setHomeTab (doble aplicación de las mismas clases sobre
-    // el mismo contenedor, causando un parpadeo). Se deja que setHomeTab
-    // gestione la animación; aquí solo se mantiene el flag _animating
-    // para no procesar swipes solapados mientras dura la transición.
-    _animating = true;
-    setHomeTab(TABS[nextIdx]);
-    setTimeout(() => { _animating = false; }, 120);
-  }, { passive: true });
-})();
 </script>
 </body>
 </html>
